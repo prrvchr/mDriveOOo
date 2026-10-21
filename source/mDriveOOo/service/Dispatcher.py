@@ -34,14 +34,11 @@ from com.sun.star.frame import XDispatchProvider
 from com.sun.star.lang import XInitialization
 from com.sun.star.lang import XServiceInfo
 
-from mdrive import Dispatch
+from mdrive.dispatch import Dispatch
 
-from mdrive import hasFrameInterface
+from mdrive.unotool.helper import hasFrameInterface
 
-from mdrive import g_identifier
-from mdrive import g_scheme
-
-import traceback
+from mdrive.configuration import g_scheme
 
 # pythonloader looks for a static g_ImplementationHelper variable
 g_ImplementationHelper = unohelper.ImplementationHelper()
@@ -64,7 +61,7 @@ class Dispatcher(unohelper.Base,
             self._frame = args[0]
 
 # XDispatchProvider
-    def queryDispatch(self, url, frame, flags):
+    def queryDispatch(self, url, _frame, _flags):
         dispatch = None
         if url.Protocol == self._protocol:
             dispatch = Dispatch(self._ctx, self._frame)
@@ -91,4 +88,3 @@ class Dispatcher(unohelper.Base,
 g_ImplementationHelper.addImplementation(Dispatcher,                      # UNO object class
                                          g_ImplementationName,            # Implementation name
                                          g_ServiceNames)                  # List of implemented services
-

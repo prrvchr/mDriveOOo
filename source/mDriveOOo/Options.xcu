@@ -31,6 +31,9 @@
   xmlns:xs="http://www.w3.org/2001/XMLSchema"
   oor:package="io.github.prrvchr"
   oor:name="mDriveOOo">
+  <prop oor:name="DisplayDirectory">
+    <value></value>
+  </prop>
   <prop oor:name="ResetSync">
     <value>0</value>
   </prop>
@@ -44,38 +47,67 @@
     <value xml:lang="en">Shared with me</value>
     <value xml:lang="fr">Partagés avec moi</value>
   </prop>
-  <prop oor:name="ReplicateTimeout">
-    <value>600</value>
-  </prop>
   <prop oor:name="SynchronizePolicy">
     <value>CLIENT_IS_MASTER</value>
   </prop>
   <prop oor:name="ResumableUpload">
     <value>true</value>
   </prop>
-  <node oor:name="Settings">
-    <node oor:name="Download" oor:op="fuse">
-      <prop oor:name="Chunk">
-        <value>262144</value>
+  <node oor:name="Download" oor:op="fuse">
+    <prop oor:name="Chunk">
+      <value>262144</value>
+    </prop>
+    <prop oor:name="Delay">
+      <value>30</value>
+    </prop>
+    <prop oor:name="Retry">
+      <value>3</value>
+    </prop>
+  </node>
+  <node oor:name="Upload" oor:op="fuse">
+    <prop oor:name="Chunk">
+      <value>262144</value>
+    </prop>
+    <prop oor:name="Delay">
+      <value>30</value>
+    </prop>
+    <prop oor:name="Retry">
+      <value>3</value>
+    </prop>
+  </node>
+  <node oor:name="Replicator" oor:op="fuse">
+    <prop oor:name="PosSize">
+      <value>-1 -1 -1 -1</value>
+    </prop>
+    <prop oor:name="Show">
+      <value>false</value>
+    </prop>
+    <prop oor:name="Timeout">
+        <value>600</value>
+    </prop>
+  </node>
+  <node oor:name="Setup" oor:op="fuse">
+    <prop oor:name="PosSize">
+      <value>-1 -1 -1 -1</value>
+    </prop>
+    <prop oor:name="Update">
+      <value>0</value>
+    </prop>
+  </node>
+  <node oor:name="DataBase">
+    <prop oor:name="CsvOptions">
+      <value>.csv;fs=|;ignore_first=true;encoding=UTF-8;quoted=true</value>
+    </prop>
+    <node oor:name="ConnectionInfos">
+      <prop oor:name="hsqldb.default_table_type" oor:type="xs:string" oor:op="fuse">
+        <value>cached</value>
       </prop>
-      <prop oor:name="Delay">
-        <value>30</value>
-      </prop>
-      <prop oor:name="Retry">
-        <value>3</value>
-      </prop>
-    </node>
-    <node oor:name="Upload" oor:op="fuse">
-      <prop oor:name="Chunk">
-        <value>262144</value>
-      </prop>
-      <prop oor:name="Delay">
-        <value>30</value>
-      </prop>
-      <prop oor:name="Retry">
-        <value>3</value>
+      <prop oor:name="ifexists" oor:type="xs:string" oor:op="fuse">
+        <value>true</value>
       </prop>
     </node>
   </node>
+  <node oor:name="Editors"/>
+  <node oor:name="Logs"/>
 </oor:component-data>
 
