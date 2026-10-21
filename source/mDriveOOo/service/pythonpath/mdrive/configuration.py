@@ -30,19 +30,19 @@
 # Provider configuration
 g_scheme = 'vnd-microsoft'
 g_extension = 'mDriveOOo'
-g_identifier = 'io.github.prrvchr.%s' % g_extension
+g_identifier = f'io.github.prrvchr.{g_extension}'
 
 g_provider = 'Microsoft'
 g_host = 'graph.microsoft.com'
-g_version = 'beta' # v1.0 or beta
-g_url = 'https://%s/%s' % (g_host, g_version)
+g_version = 'beta'  # v1.0 or beta
+g_url = f'https://{g_host}/{g_version}'
 g_upload = '%s/me/drive/items/%%s:/%%s:/createUploadSession' % g_url
 
-g_userkeys = ('id','userPrincipalName','displayName')
+g_userkeys = ('id', 'userPrincipalName', 'displayName')
 g_userfields = ','.join(g_userkeys)
-g_drivekeys = ('id','createdDateTime','lastModifiedDateTime','name')
+g_drivekeys = ('id', 'createdDateTime', 'lastModifiedDateTime', 'name')
 g_drivefields = ','.join(g_drivekeys)
-g_itemkeys = ('file','size','parentReference')
+g_itemkeys = ('file', 'size', 'parentReference')
 g_itemfields = '%s,%s' % (g_drivefields, ','.join(g_itemkeys))
 g_pages = 100
 
@@ -50,19 +50,15 @@ g_pages = 100
 g_chunk = 320 * 1024
 
 g_ucpfolder = 'application/vnd.microsoft-apps.folder'
-g_ucplink   = 'application/vnd.microsoft-apps.link'
+g_ucplink = 'application/vnd.microsoft-apps.link'
 
-g_doc_map = {'application/vnd.microsoft-apps.document':     'application/vnd.oasis.opendocument.text',
-             'application/vnd.microsoft-apps.spreadsheet':  'application/vnd.oasis.opendocument.spreadsheet',
-             'application/vnd.microsoft-apps.presentation': 'application/vnd.oasis.opendocument.presentation',
-             'application/vnd.microsoft-apps.drawing':      'application/vnd.oasis.opendocument.graphics'}
+g_doc_map = {'application/vnd.microsoft-apps.document':     'application/vnd.oasis.opendocument.text',          # noqa
+             'application/vnd.microsoft-apps.spreadsheet':  'application/vnd.oasis.opendocument.spreadsheet',   # noqa
+             'application/vnd.microsoft-apps.presentation': 'application/vnd.oasis.opendocument.presentation',  # noqa
+             'application/vnd.microsoft-apps.drawing':      'application/vnd.oasis.opendocument.graphics'}      # noqa
 
-# Resource strings files folder
-g_resource = 'resource'
 # Logging required global variable
 g_basename = 'ContentProvider'
-g_defaultlog = 'mDriveLog'
-g_errorlog = 'mDriveError'
-# Logging global variable
-g_synclog = 'mDriveSync'
-
+g_defaultlog = f'{g_identifier}.Drive'
+g_synclog = f'{g_identifier}.Replicator'
+g_errorlog = f'{g_identifier}.Error'

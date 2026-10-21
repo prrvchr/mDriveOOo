@@ -27,25 +27,17 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from com.sun.star.logging.LogLevel import INFO
+from com.sun.star.rest.ParameterType import JSON  # noqa
+from com.sun.star.rest.ParameterType import REDIRECT  # noqa
 
-from com.sun.star.rest.ParameterType import JSON
-from com.sun.star.rest.ParameterType import REDIRECT
+from com.sun.star.rest.HTTPStatusCode import ACCEPTED  # noqa
 
-from com.sun.star.rest.HTTPStatusCode import ACCEPTED
+from .ucp.provider import Provider as ProviderBase
 
-from com.sun.star.ucb import IllegalIdentifierException
+from .config.configuration import State
 
-from .ucp import Provider as ProviderBase
-from .ucp import g_ucboffice
+from .dbtool.helper import currentUnoDateTime
 
-from .dbtool import currentDateTimeInTZ
-from .dbtool import currentUnoDateTime
-
-from .unotool import generateUuid
-
-from .configuration import g_identifier
-from .configuration import g_scheme
 from .configuration import g_provider
 from .configuration import g_host
 from .configuration import g_url
@@ -56,10 +48,11 @@ from .configuration import g_itemfields
 from .configuration import g_chunk
 from .configuration import g_pages
 from .configuration import g_ucpfolder
-from .configuration import g_doc_map
 
-import ijson
-import traceback
+try:
+    import ijson
+except ImportError as e:
+    State.restart = True
 
 
 class Provider(ProviderBase):
@@ -67,12 +60,15 @@ class Provider(ProviderBase):
     @property
     def BaseUrl(self):
         return g_url
+
     @property
     def Host(self):
         return g_host
+
     @property
     def Name(self):
         return g_provider
+
     @property
     def UploadUrl(self):
         return g_upload
@@ -90,7 +86,7 @@ class Provider(ProviderBase):
     def getFirstPullRoots(self, user):
         return (user.RootId, )
 
-    def getUser(self, source, request, name):
+    def getUser(self, source, request, _name):
         user = self._getUser(source, request)
         user.update(self._getRoot(source, request))
         return user
@@ -183,20 +179,20 @@ class Provider(ProviderBase):
     # Can be rewrited method
     def initSharedDocuments(self, user, reset, datetime):
         count = download = 0
-        folder = {'Id':            user.ShareId,
-                  'Name':          self.SharedFolderName,
-                  'DateCreated':   user.DateCreated,
-                  'DateModified':  user.DateModified,
-                  'MediaType':     g_ucpfolder,
-                  'Size':          0,
-                  'Link':          '',
-                  'Trashed':       False,
-                  'CanAddChild':   False,
-                  'CanRename':     False,
-                  'IsReadOnly':    False,
-                  'IsVersionable': False,
-                  'Parents':       (user.RootId),
-                  'Path':          None}
+        folder = {'Id':            user.ShareId,                # noqa
+                  'Name':          self.SharedFolderName,       # noqa
+                  'DateCreated':   user.DateCreated,            # noqa
+                  'DateModified':  user.DateModified,           # noqa
+                  'MediaType':     g_ucpfolder,                 # noqa
+                  'Size':          0,                           # noqa
+                  'Link':          '',                          # noqa
+                  'Trashed':       False,                       # noqa
+                  'CanAddChild':   False,                       # noqa
+                  'CanRename':     False,                       # noqa
+                  'IsReadOnly':    False,                       # noqa
+                  'IsVersionable': False,                       # noqa
+                  'Parents':       (user.RootId),               # noqa
+                  'Path':          None}                        # noqa
         user.DataBase.mergeItem(user.Id, user.RootId, datetime, folder, -1)
         parameter = self.getRequestParameter(user.Request, 'getSharedFolderContent')
         items = self._parseSharedFolder(user.Request, parameter, user.ShareId)
@@ -211,7 +207,7 @@ class Provider(ProviderBase):
         parameter = self.getRequestParameter(request, 'getRoot')
         response = request.execute(parameter)
         if not response.Ok:
-            self.raiseIllegalIdentifierException(source, 571, parameter, reponse)
+            self.raiseIllegalIdentifierException(source, 100301, parameter, response)
         root = self._parseRoot(response)
         response.close()
         return root
@@ -220,7 +216,7 @@ class Provider(ProviderBase):
         parameter = self.getRequestParameter(request, 'getUser')
         response = request.execute(parameter)
         if not response.Ok:
-            self.raiseIllegalIdentifierException(source, 561, parameter, reponse)
+            self.raiseIllegalIdentifierException(source, 100201, parameter, response)
         user = self._parseUser(response)
         response.close()
         return user
@@ -277,7 +273,6 @@ class Provider(ProviderBase):
                 while iterator.hasMoreElements():
                     parser.send(iterator.nextElement().value)
                     for prefix, event, value in events:
-                        
                         if (prefix, event) == ('value.item', 'start_map'):
                             itemid = name = None
                             created = modified = timestamp
@@ -427,4 +422,3 @@ class Provider(ProviderBase):
 
     def _getPath(self, data):
         return '/drives/%s' % data.get('Link') if data.get('Link') else '/me/drive'
-

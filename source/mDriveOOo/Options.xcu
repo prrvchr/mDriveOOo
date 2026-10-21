@@ -44,8 +44,11 @@
     <value xml:lang="en">Shared with me</value>
     <value xml:lang="fr">Partagés avec moi</value>
   </prop>
-  <prop oor:name="ReplicateTimeout">
+  <prop oor:name="ReplicatorTimeout">
     <value>600</value>
+  </prop>
+  <prop oor:name="ReplicatorPosSize" oor:op="fuse">
+    <value>-1 -1 -1 -1</value>
   </prop>
   <prop oor:name="SynchronizePolicy">
     <value>CLIENT_IS_MASTER</value>
@@ -53,29 +56,48 @@
   <prop oor:name="ResumableUpload">
     <value>true</value>
   </prop>
-  <node oor:name="Settings">
-    <node oor:name="Download" oor:op="fuse">
-      <prop oor:name="Chunk">
-        <value>262144</value>
+  <prop oor:name="SetupPosSize" oor:op="fuse">
+    <value>-1 -1 -1 -1</value>
+  </prop>
+  <prop oor:name="SetupUpdate">
+    <value>0</value>
+  </prop>
+  <node oor:name="Download" oor:op="fuse">
+    <prop oor:name="Chunk">
+      <value>262144</value>
+    </prop>
+    <prop oor:name="Delay">
+      <value>30</value>
+    </prop>
+    <prop oor:name="Retry">
+      <value>3</value>
+    </prop>
+  </node>
+  <node oor:name="Upload" oor:op="fuse">
+    <prop oor:name="Chunk">
+      <value>262144</value>
+    </prop>
+    <prop oor:name="Delay">
+      <value>30</value>
+    </prop>
+    <prop oor:name="Retry">
+      <value>3</value>
+    </prop>
+  </node>
+  <node oor:name="DataBase">
+    <prop oor:name="CsvOptions">
+      <value>.csv;fs=|;ignore_first=true;encoding=UTF-8;quoted=true</value>
+    </prop>
+    <node oor:name="ConnectionInfos">
+      <prop oor:name="hsqldb.default_table_type" oor:type="xs:string" oor:op="fuse">
+        <value>cached</value>
       </prop>
-      <prop oor:name="Delay">
-        <value>30</value>
-      </prop>
-      <prop oor:name="Retry">
-        <value>3</value>
-      </prop>
-    </node>
-    <node oor:name="Upload" oor:op="fuse">
-      <prop oor:name="Chunk">
-        <value>262144</value>
-      </prop>
-      <prop oor:name="Delay">
-        <value>30</value>
-      </prop>
-      <prop oor:name="Retry">
-        <value>3</value>
+      <prop oor:name="ifexists" oor:type="xs:string" oor:op="fuse">
+        <value>true</value>
       </prop>
     </node>
   </node>
+  <node oor:name="EditorPosSizes"/>
+  <node oor:name="LogPosSizes"/>
 </oor:component-data>
 

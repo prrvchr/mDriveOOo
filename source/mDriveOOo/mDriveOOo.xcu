@@ -32,15 +32,15 @@
   oor:package="org.openoffice.ucb"
   oor:name="Configuration">
   <node oor:name="ContentProviders">
-  <node oor:name="Local">
-    <node oor:name="SecondaryKeys">
-    <node oor:name="Office">
-      <node oor:name="ProviderData">
-      <node oor:name="Provider63" oor:op="fuse">
-        <prop oor:name="ServiceName">
-        <value>io.github.prrvchr.mDriveOOo.NamedProvider</value>
-        </prop>
-        <prop oor:name="URLTemplate">
+    <node oor:name="Local">
+      <node oor:name="SecondaryKeys">
+        <node oor:name="Office">
+          <node oor:name="ProviderData">
+            <node oor:name="Provider63" oor:op="fuse">
+              <prop oor:name="ServiceName">
+                <value>io.github.prrvchr.mDriveOOo.NamedProvider</value>
+              </prop>
+              <prop oor:name="URLTemplate">
                 <value>"vnd-microsoft://"[^/?#]+""([/?#].*)?</value>
               </prop>
               <prop oor:name="Arguments">
@@ -49,8 +49,7 @@
             </node>
             <node oor:name="Provider64" oor:op="fuse">
               <prop oor:name="ServiceName">
-                <value>
-                  io.github.prrvchr.mDriveOOo.UnamedProvider</value>
+                <value>io.github.prrvchr.mDriveOOo.UnamedProvider</value>
               </prop>
               <prop oor:name="URLTemplate">
                 <value>"vnd-microsoft:///".*</value>
