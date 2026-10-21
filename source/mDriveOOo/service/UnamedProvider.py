@@ -34,19 +34,15 @@ from com.sun.star.lang import XServiceInfo
 from com.sun.star.ucb import XContentProvider
 from com.sun.star.ucb import XContentProviderSupplier
 from com.sun.star.ucb import XContentIdentifierFactory
-from com.sun.star.ucb import XParameterizedContentProvider
 
 from com.sun.star.logging.LogLevel import INFO
 
-from mdrive import ContentProvider
+from mdrive.contentprovider import ContentProvider
 
-from mdrive import getLogger
+from mdrive.logger.helper import getLogger
 
-from mdrive import g_identifier
-from mdrive import g_basename
-from mdrive import g_defaultlog
-
-import traceback
+from mdrive.configuration import g_basename
+from mdrive.configuration import g_defaultlog
 
 # pythonloader looks for a static g_ImplementationHelper variable
 g_ImplementationHelper = unohelper.ImplementationHelper()
@@ -63,11 +59,12 @@ class UnamedProvider(unohelper.Base,
         self._ctx = ctx
         self._provider = None
         self._logger = getLogger(ctx, g_defaultlog, g_basename)
-        self._logger.logprb(INFO, 'UnamedProvider', '__init__', 101, g_ImplementationName)
+        self._logger.logr(INFO, 20101, g_ImplementationName)
 
     # XContentProvider
     def queryContent(self, identifier):
         return self.getContentProvider().queryContent(identifier)
+
     def compareContentIds(self, identifier1, identifier2):
         return self.getContentProvider().compareContentIds(identifier1, identifier2)
 
@@ -82,16 +79,19 @@ class UnamedProvider(unohelper.Base,
         return self._provider
 
     # XParameterizedContentProvider
-    def registerInstance(self, template, arguments, replace):
+    def registerInstance(self, _template, _arguments, _replace):
         return None
+
     def deregisterInstance(self, scheme, authority):
         pass
 
     # XServiceInfo
     def supportsService(self, service):
         return g_ImplementationHelper.supportsService(g_ImplementationName, service)
+
     def getImplementationName(self):
         return g_ImplementationName
+
     def getSupportedServiceNames(self):
         return g_ImplementationHelper.getSupportedServiceNames(g_ImplementationName)
 
@@ -99,4 +99,3 @@ class UnamedProvider(unohelper.Base,
 g_ImplementationHelper.addImplementation(UnamedProvider,                  # UNO object class
                                          g_ImplementationName,            # Implementation name
                                          g_ServiceNames)                  # List of implemented services
-
