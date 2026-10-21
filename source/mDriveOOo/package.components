@@ -22,4 +22,22 @@
       <service name="io.github.prrvchr.mDriveOOo.Dispatcher"/>
     </implementation>
   </component>
+  <component loader="com.sun.star.loader.Python" uri="service/Setup.py">
+    <implementation name="io.github.prrvchr.mDriveOOo.Setup">
+      <service name="io.github.prrvchr.mDriveOOo.Setup"/>
+      <service name="com.sun.star.task.Job"/>
+    </implementation>
+  </component>
+  <component loader="com.sun.star.loader.Python" uri="service/Logger.py">
+    <implementation name="io.github.prrvchr.mDriveOOo.Logger">
+      <service name="io.github.prrvchr.mDriveOOo.Logger"/>
+      <service name="com.sun.star.task.Job"/>
+    </implementation>
+  </component>
+  <component loader="com.sun.star.loader.Python" uri="service/RollerHandler.py">
+    <implementation name="io.github.prrvchr.mDriveOOo.RollerHandler">
+      <service name="io.github.prrvchr.mDriveOOo.RollerHandler"/>
+      <service name="com.sun.star.logging.LogHandler"/>
+    </implementation>
+  </component>
 </components>

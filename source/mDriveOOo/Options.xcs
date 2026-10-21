@@ -37,6 +37,9 @@
       <prop oor:name="Delay" oor:type="xs:int"/>
       <prop oor:name="Retry" oor:type="xs:int"/>
     </group>
+    <group oor:name="LogPosSizeSet">
+      <prop oor:name="LogPosSize" oor:type="oor:int-list"/>
+    </group>
   </templates>
   <component>
     <prop oor:name="ResetSync" oor:type="xs:short"/>
@@ -46,7 +49,10 @@
     <prop oor:name="ReplicateTimeout" oor:type="xs:short"/>
     <prop oor:name="SynchronizePolicy" oor:type="xs:string"/>
     <prop oor:name="ResumableUpload" oor:type="xs:boolean"/>
+    <prop oor:name="SetupPosSize" oor:type="oor:int-list"/>
+    <prop oor:name="SetupUpdate" oor:type="xs:short"/>
     <set oor:name="Settings" oor:node-type="SettingSet"/>
+    <set oor:name="LogPosSizes" oor:node-type="LogPosSizeSet"/>
   </component>
 </oor:component-schema>
 
