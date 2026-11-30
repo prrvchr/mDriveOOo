@@ -33,32 +33,37 @@ from .optionsview import OptionsView
 
 from .optionshandler import OptionsListener
 
-from .option import OptionManager
+from .option.optionmanager import OptionManager
 
-from .setup import SetupHandler
-from .setup import SetupManager
+from .setup.setuphandler import SetupHandler
 
-from ..runner import DispatchListener
+from .setup.setupmanager import SetupManager
 
-from ..setup import SetupCheck
+from ..runner.listener import DispatchListener
+
+from ..setup.setupcheck import SetupCheck
+
+from ..config.configuration import State
 
 from ..helper import getExtensions
 
-from ..setup import showSetup
+from ..setup.helper import getSetupListener
+from ..setup.helper import removeSetupListener
+from ..setup.helper import showSetup
 
-from ..jdbcdriver import g_agent
-from ..jdbcdriver import g_java
-from ..jdbcdriver import g_protocol
-from ..jdbcdriver import g_script
-from ..jdbcdriver import g_service
+from ..jdbcdriver.configuration import g_agent
+from ..jdbcdriver.configuration import g_java
+from ..jdbcdriver.configuration import g_protocol
+from ..jdbcdriver.configuration import g_script
+from ..jdbcdriver.configuration import g_service
 
-from ..configuration import State
 from ..configuration import g_extension
 
 
 class OptionsManager():
     def __init__(self, ctx, window, logger):
         self._ctx = ctx
+        self._checker = None
         self._disposed = False
         self._java = g_extension, g_java, g_script
         self._agent = g_service, g_protocol, g_agent
@@ -66,43 +71,70 @@ class OptionsManager():
         self._view = OptionsView(ctx, window)
         self._manager = OptionManager(ctx, self._view.getFrame(), logger, self._model.getConfig())
         self._setup = SetupManager(ctx, self._view.getSetup(), SetupHandler(self), self._model.getConfig())
-        window.addEventListener(OptionsListener(self))
+        self._listener = OptionsListener(self)
+        window.addEventListener(self._listener)
+        self._slistener = getSetupListener(ctx, self)
         self._loadView(self.init)
         self._view.getLayout().addLayout(self._manager.getLayout()).addLayout(self._setup.getLayout())
 
     def init(self, state):
-        if not self._disposed:
-            self._setup.init()
-            self._manager.init(state)
-            self._view.initView(*self._model.getRefreshData(state))
+        self._checker = None
+        if self._disposed:
+            return
+        self._setup.init()
+        self._manager.init(state)
+        self._view.initView(*self._model.getRefreshData(state))
 
     def refresh(self, state):
-        if not self._disposed:
-            self._manager.refresh(state)
-            self._view.refreshView(*self._model.getRefreshData(state))
+        self._checker = None
+        if self._disposed:
+            return
+        self._manager.refresh(state)
+        self._view.refreshView(*self._model.getRefreshData(state))
 
     def loadSetting(self):
         self._loadView(self.init)
 
+    def closeSetup(self):
+        self._slistener = None
+        if self._disposed:
+            return
+        self._loadView(self.refresh)
+
     def saveSetting(self):
+        if self._checker:
+            self._checker.cancel()
         self._setup.saveSetting()
         if self._manager.saveSetting():
             State.restart = True
-            self._loadView(self.refresh)
 
-    def dispose(self):
+    def dispose(self, window):
+        if self._disposed:
+            return
         self._disposed = True
+        self._setup.dispose()
+        self._manager.dispose()
+        self._view.dispose()
+        window.removeEventListener(self._listener)
+        if self._slistener:
+            removeSetupListener(self._ctx, self._slistener)
+            self._slistener = None
 
     def showSetup(self):
         mode = self._setup.getSetupMode()
         showSetup(self._ctx, Dispatch=DispatchListener(self), Mode=mode)
 
     def dispatchFinished(self, _notification):
-        if not self._disposed:
-            self._loadView(self.refresh)
+        if self._disposed:
+            return
+        self._loadView(self.refresh)
 
     def _loadView(self, callback):
+        if self._disposed:
+            return
+        if self._checker:
+            self._checker.cancel()
         mode = self._setup.getSetupMode()
         database = self._manager.getDataSourceUrl()
-        setup = SetupCheck(self._ctx, callback, database=database, java=self._java, agent=self._agent, python=True, extensions=getExtensions(), mode=mode)
-        setup.start()
+        self._checker = SetupCheck(self._ctx, callback, database=database, java=self._java, agent=self._agent, python=True, extensions=getExtensions(), mode=mode)
+        self._checker.start()

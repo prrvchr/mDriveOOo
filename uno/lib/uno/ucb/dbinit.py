@@ -44,7 +44,7 @@ from .dbtool import getPrivileges
 
 from .dbqueries import getSqlQuery
 
-from .ucp import g_ucbseparator
+from .config.configuration import g_sep
 
 from .dbconfig import g_catalog
 from .dbconfig import g_folder
@@ -55,18 +55,26 @@ from .dbconfig import g_queries
 from .configuration import g_scheme
 
 
+def getDataBaseName():
+    return g_scheme
+
+
+def getDataBasePath(ctx):
+    return getConnectionUrl(ctx, g_folder + g_sep)
+
+
 def getDataBaseUrl(ctx):
-    return getConnectionUrl(ctx, g_folder + g_ucbseparator + g_scheme)
+    return getDataBasePath(ctx) + g_scheme
 
 
 def getDataSourceUrl(ctx):
-    return getConnectionUrl(ctx, g_folder + g_ucbseparator + g_scheme + '.odb')
+    return getDataBaseUrl(ctx) + '.odb'
 
 
 def getStaticTables():
-    yield 'Privileges',      {'CatalogName': g_catalog,
-                              'SchemaName':  g_schema,
-                              'Type':        'TEXT TABLE',
+    yield 'Privileges',      {'CatalogName': g_catalog,                  # noqa
+                              'SchemaName':  g_schema,                   # noqa
+                              'Type':        'TEXT TABLE',               # noqa
                               'Columns': ({'Name': 'Table',
                                            'TypeName': 'INTEGER',
                                            'Type': INTEGER,
@@ -88,7 +96,7 @@ def getStaticTables():
 
 
 def getForeignKeys():
-    yield (f'{g_catalog}.{g_schema}.Privileges', 'Table',  f'{g_catalog}.{g_schema}.Tables',  'Table',  KeyRule.CASCADE, KeyRule.CASCADE)
+    yield (f'{g_catalog}.{g_schema}.Privileges', 'Table',  f'{g_catalog}.{g_schema}.Tables',  'Table',  KeyRule.CASCADE, KeyRule.CASCADE)  # noqa
     yield (f'{g_catalog}.{g_schema}.Privileges', 'Column', f'{g_catalog}.{g_schema}.Columns', 'Column', KeyRule.CASCADE, KeyRule.CASCADE)
 
 
@@ -101,11 +109,11 @@ def getDefaultPrivileges(statement):
     yield from getTablePrivileges(statement, getPrivileges())
 
 
-def getViews(ctx, connection):
+def getViews(ctx, _connection):
     yield from _getViews(ctx, _getViewNames(), 'get%sViewCommand', g_queries, CheckOption.CASCADE)
 
 
-def getViewPrivileges(statement):
+def getViewPrivileges(_statement):
     yield from _getViewOptions(_getViewNames(), PrivilegeObject.TABLE, g_role, 1)
 
 

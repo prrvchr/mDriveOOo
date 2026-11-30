@@ -59,7 +59,7 @@ from com.sun.star.ucb import XContentCreator
 from com.sun.star.logging.LogLevel import INFO
 from com.sun.star.logging.LogLevel import SEVERE
 
-from ..unolib import PropertySetInfo
+from ..unolib.unolib import PropertySetInfo
 
 from ..unotool import getNamedValue
 from ..unotool import getProperty
@@ -517,41 +517,41 @@ class Content(unohelper.Base,
     def _getCommandInfo(self):
         commands = {}
         if self.CanAddChild:
-            commands['createNewContent']    = getCommandInfo('createNewContent',   'com.sun.star.ucb.ContentInfo')
+            commands['createNewContent']    = getCommandInfo('createNewContent',   'com.sun.star.ucb.ContentInfo')                                  # noqa
         if not self.IsRoot:
-            commands['delete']              = getCommandInfo('delete',             'boolean')
-        commands['flush']                   = getCommandInfo('flush')
-        commands['getCommandInfo']          = getCommandInfo('getCommandInfo',     'com.sun.star.ucb.XCommandInfo')
-        commands['getPropertySetInfo']      = getCommandInfo('getPropertySetInfo', 'com.sun.star.beans.XPropertySetInfo')
-        commands['getPropertyValues']       = getCommandInfo('getPropertyValues',  '[]com.sun.star.beans.Property')
-        commands['insert']                  = getCommandInfo('insert',             'com.sun.star.ucb.InsertCommandArgument2')
-        commands['open']                    = getCommandInfo('open',               'com.sun.star.ucb.OpenCommandArgument3')
-        commands['setPropertyValues']       = getCommandInfo('setPropertyValues',  '[]com.sun.star.beans.PropertyValue')
+            commands['delete']              = getCommandInfo('delete',             'boolean')                                                       # noqa
+        commands['flush']                   = getCommandInfo('flush')                                                                               # noqa
+        commands['getCommandInfo']          = getCommandInfo('getCommandInfo',     'com.sun.star.ucb.XCommandInfo')                                 # noqa
+        commands['getPropertySetInfo']      = getCommandInfo('getPropertySetInfo', 'com.sun.star.beans.XPropertySetInfo')                           # noqa
+        commands['getPropertyValues']       = getCommandInfo('getPropertyValues',  '[]com.sun.star.beans.Property')                                 # noqa
+        commands['insert']                  = getCommandInfo('insert',             'com.sun.star.ucb.InsertCommandArgument2')                       # noqa
+        commands['open']                    = getCommandInfo('open',               'com.sun.star.ucb.OpenCommandArgument3')                         # noqa
+        commands['setPropertyValues']       = getCommandInfo('setPropertyValues',  '[]com.sun.star.beans.PropertyValue')                            # noqa
         if self.IsFolder:
-            commands['transfer']            = getCommandInfo('transfer',           'com.sun.star.ucb.TransferInfo2')
+            commands['transfer']            = getCommandInfo('transfer',           'com.sun.star.ucb.TransferInfo2')                                # noqa
         return commands
 
     def _getPropertySetInfo(self):
         RO = 0 if self._isNew() else READONLY
         properties = {}
         # XXX: Although CasePreservingURL is not used, the presence of this property is necessary for LibreOffice to save files correctly.
-        properties['CasePreservingURL']     = getProperty('CasePreservingURL',     'string',                               BOUND | RO)
-        properties['ConnectionMode']        = getProperty('ConnectionMode',        'short',                                BOUND | READONLY)
-        properties['ContentType']           = getProperty('ContentType',           'string',                               BOUND | RO)
-        properties['CreatableContentsInfo'] = getProperty('CreatableContentsInfo', '[]com.sun.star.ucb.ContentInfo',       BOUND | RO)
-        properties['DateCreated']           = getProperty('DateCreated',           'com.sun.star.util.DateTime',           BOUND | READONLY)
-        properties['DateModified']          = getProperty('DateModified',          'com.sun.star.util.DateTime',           BOUND | RO)
-        properties['IsCompactDisc']         = getProperty('IsCompactDisc',         'boolean',                              BOUND | RO)
-        properties['IsDocument']            = getProperty('IsDocument',            'boolean',                              BOUND | RO)
-        properties['IsFloppy']              = getProperty('IsFloppy',              'boolean',                              BOUND | RO)
-        properties['IsFolder']              = getProperty('IsFolder',              'boolean',                              BOUND | RO)
-        properties['IsHidden']              = getProperty('IsHidden',              'boolean',                              BOUND | RO)
-        properties['IsReadOnly']            = getProperty('IsReadOnly',            'boolean',                              BOUND | RO)
-        properties['IsRemote']              = getProperty('IsRemote',              'boolean',                              BOUND | RO)
-        properties['IsRemoveable']          = getProperty('IsRemoveable',          'boolean',                              BOUND | RO)
-        properties['IsVersionable']         = getProperty('IsVersionable',         'boolean',                              BOUND | RO)
-        properties['IsVolume']              = getProperty('IsVolume',              'boolean',                              BOUND | RO)
-        properties['MediaType']             = getProperty('MediaType',             'string',                               BOUND | READONLY)
-        properties['Size']                  = getProperty('Size',                  'hyper',                                BOUND | RO)
-        properties['Title']                 = getProperty('Title',                 'string',                               BOUND | CONSTRAINED)
+        properties['CasePreservingURL']     = getProperty('CasePreservingURL',     'string',                               BOUND | RO)              # noqa
+        properties['ConnectionMode']        = getProperty('ConnectionMode',        'short',                                BOUND | READONLY)        # noqa
+        properties['ContentType']           = getProperty('ContentType',           'string',                               BOUND | RO)              # noqa
+        properties['CreatableContentsInfo'] = getProperty('CreatableContentsInfo', '[]com.sun.star.ucb.ContentInfo',       BOUND | RO)              # noqa
+        properties['DateCreated']           = getProperty('DateCreated',           'com.sun.star.util.DateTime',           BOUND | READONLY)        # noqa
+        properties['DateModified']          = getProperty('DateModified',          'com.sun.star.util.DateTime',           BOUND | RO)              # noqa
+        properties['IsCompactDisc']         = getProperty('IsCompactDisc',         'boolean',                              BOUND | RO)              # noqa
+        properties['IsDocument']            = getProperty('IsDocument',            'boolean',                              BOUND | RO)              # noqa
+        properties['IsFloppy']              = getProperty('IsFloppy',              'boolean',                              BOUND | RO)              # noqa
+        properties['IsFolder']              = getProperty('IsFolder',              'boolean',                              BOUND | RO)              # noqa
+        properties['IsHidden']              = getProperty('IsHidden',              'boolean',                              BOUND | RO)              # noqa
+        properties['IsReadOnly']            = getProperty('IsReadOnly',            'boolean',                              BOUND | RO)              # noqa
+        properties['IsRemote']              = getProperty('IsRemote',              'boolean',                              BOUND | RO)              # noqa
+        properties['IsRemoveable']          = getProperty('IsRemoveable',          'boolean',                              BOUND | RO)              # noqa
+        properties['IsVersionable']         = getProperty('IsVersionable',         'boolean',                              BOUND | RO)              # noqa
+        properties['IsVolume']              = getProperty('IsVolume',              'boolean',                              BOUND | RO)              # noqa
+        properties['MediaType']             = getProperty('MediaType',             'string',                               BOUND | READONLY)        # noqa
+        properties['Size']                  = getProperty('Size',                  'hyper',                                BOUND | RO)              # noqa
+        properties['Title']                 = getProperty('Title',                 'string',                               BOUND | CONSTRAINED)     # noqa
         return properties

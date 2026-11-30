@@ -46,7 +46,7 @@ from ..dbtool import currentDateTimeInTZ
 from ..configuration import g_identifier
 from ..configuration import g_scheme
 
-from .configuration import g_ucbseparator
+from ..config.configuration import g_sep
 
 from dateutil import parser, tz
 
@@ -224,7 +224,7 @@ class Provider():
         return self._sf
 
     def getTargetUrl(self, itemid):
-        return self._url + g_ucbseparator + itemid
+        return self._url + g_sep + itemid
 
     def getUserToken(self, user):
         token = ''

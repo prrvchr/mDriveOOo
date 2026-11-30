@@ -34,25 +34,24 @@ from .loggerpool import LoggerPool
 from ..unotool import getResourceLocation
 from ..unotool import getStringResourceWithLocation
 
+from ..config.configuration import g_resource
+
+from ..configuration import g_basename
 from ..configuration import g_extension
 from ..configuration import g_identifier
-from ..configuration import g_resource
-
-
-def getLogName(name):
-    return '%s.%s' % (g_identifier, name)
 
 
 # XXX: This LogWrapper allows using variable number of argument in Python
 # XXX: while the UNO Logging API does not allow it
 class LogWrapper():
-    def __init__(self, ctx, name, basename):
+    def __init__(self, ctx, name=None, basename=None, logger=None):
         self._ctx = ctx
+        basename = basename or g_basename
+        url, log = self._getPoolLogger(ctx, name, basename, logger)
         self._basename = basename
-        url, logger = self._getPoolLogger(name, basename)
-        self._url = url
-        self._logger = logger
+        self._logger = log
         self._level = ALL
+        self._url = url
 
     # XLogger
     @property
@@ -67,11 +66,15 @@ class LogWrapper():
     def Level(self, value):
         self._logger.Level = value
 
+    @property
+    def Logger(self):
+        return self._logger.Logger
+
     # Public getter method
     def isLoggable(self, level):
         return self._logger.isLoggable(level)
 
-    def resolveString(self, resource, /, *args):
+    def resolveString(self, resource, /, *args):  # noqa
         if self._logger.hasEntryForId(resource):
             return self._logger.resolveString(resource, args)
         else:
@@ -83,6 +86,12 @@ class LogWrapper():
 
     def removeLogHandler(self, handler):
         self._logger.removeLogHandler(handler)
+
+    def addModifyListener(self, listener):
+        self._logger.addModifyListener(listener)
+
+    def removeModifyListener(self, listener):
+        self._logger.removeModifyListener(listener)
 
     def addRollerHandler(self, handler):
         self._level = self.Level
@@ -100,13 +109,13 @@ class LogWrapper():
     def logp(self, level, clazz, method, message):
         self._logger.logp(level, clazz, method, message)
 
-    def logrb(self, level, resource, /, *args):
+    def logrb(self, level, resource, /, *args):  # noqa
         if self._logger.hasEntryForId(resource):
             self._logger.logrb(level, resource, args)
         else:
             self._logger.log(level, self._getErrorMessage(resource))
 
-    def logprb(self, level, clazz, method, resource, /, *args):
+    def logprb(self, level, clazz, method, resource, /, *args):  # noqa
         if self._logger.hasEntryForId(resource):
             self._logger.logprb(level, clazz, method, resource, args)
         else:
@@ -120,7 +129,10 @@ class LogWrapper():
     def _resolveErrorMessage(self, resolver, resource):
         return resolver.resolveString(101).format(resource, g_extension, g_resource, self._basename)
 
-    def _getPoolLogger(self, name, basename):
-        url = getResourceLocation(self._ctx, g_identifier, g_resource)
-        logger = LoggerPool(self._ctx).getLocalizedLogger(getLogName(name), url, basename)
-        return url, logger
+    def _getPoolLogger(self, ctx, name, basename, logger):
+        url = getResourceLocation(ctx, g_identifier, g_resource)
+        if logger:
+            log = LoggerPool(ctx).getLocalizedLoggerFromLogger(logger, url, basename)
+        else:
+            log = LoggerPool(ctx).getLocalizedLogger(name, url, basename)
+        return url, log

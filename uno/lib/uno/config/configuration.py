@@ -27,69 +27,29 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-import unohelper
-
-from com.sun.star.awt import XContainerWindowEventHandler
-from com.sun.star.awt import XDialogEventHandler
-
-import traceback
+from ..configuration import g_extension
+from ..configuration import g_identifier
 
 
-class WindowHandler(unohelper.Base,
-                    XContainerWindowEventHandler):
-    def __init__(self, manager):
-        self._manager = manager
+g_sep = '/'
+g_offset = 11
+g_dialog = 'dialogs'
+g_resource = 'resource'
+g_folderlog = 'log'
+g_requirements = 'requirements.txt'
 
-    # XContainerWindowEventHandler
-    def callHandlerMethod(self, _dialog, event, method):
-        try:
-            handled = False
-            if method == 'SetLogger':
-                self._manager.setLogger(event.Source.getSelectedItem())
-                handled = True
-            elif method == 'EnableLogger':
-                self._manager.enableLogger(bool(event.Source.State))
-                handled = True
-            elif method == 'ConsoleHandler':
-                self._manager.toggleHandler(1)
-                handled = True
-            elif method == 'FileHandler':
-                self._manager.toggleHandler(2)
-                handled = True
-            elif method == 'ViewLog':
-                self._manager.viewLog()
-                handled = True
-            elif method == 'SetLevel':
-                self._manager.setLevel(event.Source.getSelectedItemPos())
-                handled = True
-            return handled
-        except Exception:
-            print("WindowHandler.callHandlerMethod() ERROR: %s" % traceback.format_exc())
+# Setup frame and Job name
+g_setup = f'{g_extension}.Setup'
 
-    def getSupportedMethodNames(self):
-        return ('SetLogger',
-                'EnableLogger',
-                'ConsoleHandler',
-                'FileHandler',
-                'ViewLog',
-                'SetLevel')
+# Logger frame and Job name
+g_logger = f'{g_extension}.Logger'
+
+# RollerHandler service
+g_roller = f'{g_identifier}.RollerHandler'
+
+# Replicator frame and Job name
+g_replicator = f'{g_extension}.Replicator'
 
 
-class DialogHandler(unohelper.Base,
-                    XDialogEventHandler):
-    def __init__(self, manager):
-        self._manager = manager
-
-    # XDialogEventHandler
-    def callHandlerMethod(self, _dialog, _event, method):
-        try:
-            handled = False
-            if method == 'LogInfo':
-                self._manager.logInfos()
-                handled = True
-            return handled
-        except Exception:
-            print("DialogHandler.callHandlerMethod() ERROR: %s" % traceback.format_exc())
-
-    def getSupportedMethodNames(self):
-        return ('LogInfo', )
+class State:
+    restart = False

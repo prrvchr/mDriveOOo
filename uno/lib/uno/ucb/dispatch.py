@@ -45,8 +45,9 @@ from .unotool import getConfiguration
 from .unotool import getDesktop
 from .unotool import getLastNamedParts
 
+from .config.configuration import g_sep
+
 from .configuration import g_identifier
-from .configuration import g_sep
 
 
 class Dispatch(unohelper.Base,
@@ -66,7 +67,7 @@ class Dispatch(unohelper.Base,
         notification = uno.createUnoStruct(struct, self, state, result)
         listener.dispatchFinished(notification)
 
-    def dispatch(self, url, arguments):
+    def dispatch(self, url, _arguments):
         state = FAILURE
         result = ()
         if url.Path == 'Open':

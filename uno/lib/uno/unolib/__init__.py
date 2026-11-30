@@ -26,9 +26,3 @@
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
-
-from .unolib import Initialization
-from .unolib import PropertySet
-from .unolib import PropertySetInfo
-from .unolib import PropertiesChangeNotifier
-from .unolib import PropertySetInfoChangeNotifier

@@ -35,7 +35,7 @@ from com.sun.star.uno import Exception as UnoException
 from .optionmodel import OptionModel
 from .optionview import OptionView
 
-from ..logger import LogManager
+from ..logger.logmanager import LogManager
 
 from .optionhandler import OptionHandler
 
@@ -45,9 +45,6 @@ from ...unotool import executeDispatch
 from ...unotool import getDesktop
 from ...unotool import getFilePicker
 
-from ...configuration import g_defaultlog
-from ...configuration import g_synclog
-
 
 class OptionManager():
     def __init__(self, ctx, window, logger, config):
@@ -55,16 +52,15 @@ class OptionManager():
         self._logger = logger
         self._model = OptionModel(ctx, config)
         self._view = OptionView(ctx, window, OptionHandler(self), *self._model.getViewData())
-        self._logmanager = LogManager(ctx, self._view.getFrame(), 'requirements.txt', g_defaultlog, g_synclog)
-        self._logmanager.initView()
+        self._logmanager = LogManager(ctx, self._view.getFrame())
         self._logger.logprb(INFO, 'OptionsManager', '__init__', 151)
 
     def getLayout(self):
         return self._view.getLayout().addLayout(self._logmanager.getLayout())
 
     def init(self, state):
+        self._logmanager.init()
         self._view.initView(*self._model.getInitData(state))
-        self._logmanager.loadSetting()
         self._logger.logprb(INFO, 'OptionsManager', 'init', 161)
         if state.java and state.database:
             try:
@@ -77,6 +73,10 @@ class OptionManager():
 
     def refresh(self, state):
         self._view.refreshView(self._model.getRefreshData(state))
+
+    def dispose(self):
+        self._logmanager.dispose()
+        self._view.dispose()
 
     def saveSetting(self):
         option = self._model.setViewData(*self._view.getViewData())

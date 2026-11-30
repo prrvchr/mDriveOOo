@@ -29,6 +29,10 @@
 
 import uno
 
+from com.sun.star.beans.PropertyAttribute import READONLY
+
+from com.sun.star.logging.LogLevel import SEVERE
+
 from com.sun.star.sdbc import SQLException
 from com.sun.star.sdbc import SQLWarning
 
@@ -37,27 +41,25 @@ from com.sun.star.sdbcx import PrivilegeObject
 from com.sun.star.sdbcx.KeyType import PRIMARY
 from com.sun.star.sdbcx.KeyType import FOREIGN
 
-from com.sun.star.sdbc.DataType2 import TINYINT
-from com.sun.star.sdbc.DataType2 import SMALLINT
-from com.sun.star.sdbc.DataType2 import INTEGER
-from com.sun.star.sdbc.DataType2 import BIGINT
-from com.sun.star.sdbc.DataType2 import FLOAT
-from com.sun.star.sdbc.DataType2 import DOUBLE
-from com.sun.star.sdbc.DataType2 import CHAR
-from com.sun.star.sdbc.DataType2 import VARCHAR
-from com.sun.star.sdbc.DataType2 import LONGVARCHAR
-from com.sun.star.sdbc.DataType2 import DATE
-from com.sun.star.sdbc.DataType2 import TIME
-from com.sun.star.sdbc.DataType2 import TIME_WITH_TIMEZONE
-from com.sun.star.sdbc.DataType2 import TIMESTAMP
-from com.sun.star.sdbc.DataType2 import TIMESTAMP_WITH_TIMEZONE
-from com.sun.star.sdbc.DataType2 import BINARY
-from com.sun.star.sdbc.DataType2 import VARBINARY
-from com.sun.star.sdbc.DataType2 import LONGVARBINARY
-from com.sun.star.sdbc.DataType2 import ARRAY
-from com.sun.star.sdbc.DataType2 import BOOLEAN
-
-from com.sun.star.logging.LogLevel import SEVERE
+from com.sun.star.sdbc.DataType2 import TINYINT                  # noqa
+from com.sun.star.sdbc.DataType2 import SMALLINT                 # noqa
+from com.sun.star.sdbc.DataType2 import INTEGER                  # noqa
+from com.sun.star.sdbc.DataType2 import BIGINT                   # noqa
+from com.sun.star.sdbc.DataType2 import FLOAT                    # noqa
+from com.sun.star.sdbc.DataType2 import DOUBLE                   # noqa
+from com.sun.star.sdbc.DataType2 import CHAR                     # noqa
+from com.sun.star.sdbc.DataType2 import VARCHAR                  # noqa
+from com.sun.star.sdbc.DataType2 import LONGVARCHAR              # noqa
+from com.sun.star.sdbc.DataType2 import DATE                     # noqa
+from com.sun.star.sdbc.DataType2 import TIME                     # noqa
+from com.sun.star.sdbc.DataType2 import TIME_WITH_TIMEZONE       # noqa
+from com.sun.star.sdbc.DataType2 import TIMESTAMP                # noqa
+from com.sun.star.sdbc.DataType2 import TIMESTAMP_WITH_TIMEZONE  # noqa
+from com.sun.star.sdbc.DataType2 import BINARY                   # noqa
+from com.sun.star.sdbc.DataType2 import VARBINARY                # noqa
+from com.sun.star.sdbc.DataType2 import LONGVARBINARY            # noqa
+from com.sun.star.sdbc.DataType2 import ARRAY                    # noqa
+from com.sun.star.sdbc.DataType2 import BOOLEAN                  # noqa
 
 from .object import Object
 
@@ -78,7 +80,9 @@ from ..dbconfig import g_class
 from ..dbconfig import g_options
 from ..dbconfig import g_version
 
-from ..logger import getLogger
+from ..logger.helper import getLogger
+
+from ..jdbcdriver.configuration import g_drivers
 
 from ..configuration import g_errorlog
 from ..configuration import g_identifier
@@ -104,6 +108,47 @@ def checkConnection(connection, version, minimum, new):
     return True
 
 
+def getDriver(ctx, logger=None, level=2):
+    log = getattr(logger, 'Logger', None) if logger else None
+    return createService(ctx, g_drivers, level, log)
+
+
+def getConnection(driver, url, user='', pwd='', infos=None):
+    drvinfos = dict(infos) if infos else {}
+    if user:
+        drvinfos['user'] = user
+    if pwd:
+        drvinfos['password'] = pwd
+    props = getPropertyValueSet(drvinfos)
+    return driver.connect(getDataBaseUrl(url), props)
+
+
+def getDriverConnection(ctx, url, user='', pwd='', logger=None, infos=None, level=2):
+    driver = getDriver(ctx, logger, level)
+    return getConnection(driver, url, user, pwd, infos)
+
+
+def cleanDataBaseFolder(sf, odb, path):
+    if not sf.exists(odb) and sf.exists(path):
+        for item in sf.getFolderContents(path, True):
+            if not item.endswith('.csv'):
+                sf.kill(item)
+
+
+def createOdbDocument(ctx, connection, path):
+    service = 'com.sun.star.sdb.DatabaseContext'
+    dbcontext = createService(ctx, service)
+    datasource = dbcontext.createInstance()
+    metadata = connection.getMetaData()
+    datasource.URL = metadata.getURL()
+    infos = metadata.getConnectionInfo()
+    if infos:
+        datasource.Info = infos
+    document = datasource.DatabaseDocument
+    document.storeAsURL(path, ())
+    document.close(True)
+
+
 def getDataSourceConnection(ctx, path, name='', password='', url=None, infos=None, isolated=True):
     if url:
         # XXX: The connection infos must be given to the creation
@@ -122,7 +167,7 @@ def createDataSource(ctx, url, infos=None):
     dbcontext = createService(ctx, service)
     datasource = dbcontext.createInstance()
     datasource.URL = getDataBaseUrl(url)
-    if infos is not None:
+    if infos:
         datasource.Info = infos
     return datasource
 
@@ -627,7 +672,7 @@ def createTables(tables, items):
         table.setPropertyValue('Name', name)
         table.setPropertyValue('CatalogName', catalog)
         table.setPropertyValue('SchemaName', schema)
-        table.setPropertyValue('Type',  item.get('Type', 'TABLE'))
+        table.setPropertyValue('Type', item.get('Type', 'TABLE'))
         _createTableColumns(table.getColumns(), item.get('Columns'), catalog, schema)
         primarykeys = item.get('PrimaryKeys')
         if primarykeys is not None:
@@ -670,13 +715,20 @@ def createForeignKeys(tables, items):
         keys.appendByDescriptor(key)
 
 
+def _setPropertyValue(descriptor, info, name, value):
+    if info.hasPropertyByName(name):
+        if not (info.getPropertyByName(name).Attributes & READONLY):
+            descriptor.setPropertyValue(name, value)
+
+
 def _createTableColumns(columns, items, catalog, schema):
     for item in items:
         column = columns.createDataDescriptor()
-        column.setPropertyValue('CatalogName', catalog)
-        column.setPropertyValue('SchemaName', schema)
+        info = column.getPropertySetInfo()
+        _setPropertyValue(column, info, 'CatalogName', catalog)
+        _setPropertyValue(column, info, 'SchemaName', schema)
         for name, value in item.items():
-            column.setPropertyValue(name, value)
+            _setPropertyValue(column, info, name, value)
         columns.appendByDescriptor(column)
 
 
@@ -870,25 +922,20 @@ def _getPrivilegeType(column):
     return PrivilegeObject.TABLE if column is None else PrivilegeObject.COLUMN
 
 
-def getDriverInfos(ctx, location, options):
-    infos = {}
+# FIXME: ***
+def getDriverInfos(driver, location, options, infos=None):
+    drvinfos = dict(infos) if infos else {}
     properties = getDefaultPropertyValueSet(options, '')
-    for name, value in _getDriverPropertyInfo(ctx, location, properties, options):
-        infos[name] = value
-    return getPropertyValueSet(infos) if infos else None
+    for name, value in _getDriverPropertyInfo(driver, location, properties, options):
+        drvinfos[name] = value
+    return drvinfos if drvinfos else None
 
 
-def _getDriverPropertyInfo(ctx, location, properties, options):
+def _getDriverPropertyInfo(driver, location, properties, options):
     url = g_protocol + location
-    service = 'com.sun.star.sdbc.DriverManager'
-    drivers = createService(ctx, service).createEnumeration()
-    while drivers.hasMoreElements():
-        driver = drivers.nextElement()
-        if driver is not None and driver.acceptsURL(url):
-            for info in driver.getPropertyInfo(url, properties):
-                if info.Name in options:
-                    yield info.Name, options[info.Name](info)
-            break
+    for info in driver.getPropertyInfo(url, properties):
+        if info.Name in options:
+            yield info.Name, options[info.Name](info)
 
 
 def createUser(connection, name, password='', role=None):

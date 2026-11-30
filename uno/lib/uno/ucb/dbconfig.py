@@ -27,12 +27,13 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from .ucp import g_ucbseparator
-from .ucp import g_ucbprefix
-from .ucp import g_ucbsuffix
+from .config.configuration import g_sep
 
-from .ucp import g_ucbfolder
-from .ucp import g_ucbfile
+from .ucp.configuration import g_ucbprefix
+from .ucp.configuration import g_ucbsuffix
+
+from .ucp.configuration import g_ucbfolder
+from .ucp.configuration import g_ucbfile
 
 from .configuration import g_ucpfolder
 
@@ -49,22 +50,22 @@ g_version = '2.7.4'
 g_role = 'FrontOffice'
 
 g_catalog = 'PUBLIC'
-g_schema  = 'PUBLIC'
-g_queries = {'Users':     f'{g_catalog}.{g_schema}."Users"',
-             'Items':     f'{g_catalog}.{g_schema}."Items"',
-             'Parents':   f'{g_catalog}.{g_schema}."Parents"',
-             'Child':     f'{g_catalog}.{g_schema}."Child"',
-             'Twin':      f'{g_catalog}.{g_schema}."Twin"',
-             'Duplicate': f'{g_catalog}.{g_schema}."Duplicate"',
-             'Path':      f'{g_catalog}.{g_schema}."Path"',
-             'Children':  f'{g_catalog}.{g_schema}."Children"',
-             'Role':      g_role,
-             'Separator': g_ucbseparator,
-             'UcbFolder': g_ucbfolder,
-             'UcbFile':   g_ucbfile,
-             'UcpFolder': g_ucpfolder,
-             'Prefix':    g_ucbprefix,
-             'Suffix':    g_ucbsuffix}
+g_schema  = 'PUBLIC'                                                # noqa
+g_queries = {'Users':     f'{g_catalog}.{g_schema}."Users"',        # noqa
+             'Items':     f'{g_catalog}.{g_schema}."Items"',        # noqa
+             'Parents':   f'{g_catalog}.{g_schema}."Parents"',      # noqa
+             'Child':     f'{g_catalog}.{g_schema}."Child"',        # noqa
+             'Twin':      f'{g_catalog}.{g_schema}."Twin"',         # noqa
+             'Duplicate': f'{g_catalog}.{g_schema}."Duplicate"',    # noqa
+             'Path':      f'{g_catalog}.{g_schema}."Path"',         # noqa
+             'Children':  f'{g_catalog}.{g_schema}."Children"',     # noqa
+             'Role':      g_role,                                   # noqa
+             'Separator': g_sep,                           # noqa
+             'UcbFolder': g_ucbfolder,                              # noqa
+             'UcbFile':   g_ucbfile,                                # noqa
+             'UcpFolder': g_ucpfolder,                              # noqa
+             'Prefix':    g_ucbprefix,                              # noqa
+             'Suffix':    g_ucbsuffix}                              # noqa
 
 # XXX: If we want to be able to create DataBase we need to get some
 # XXX: DriverPropertyInfo from the driver. Here is the necessary information

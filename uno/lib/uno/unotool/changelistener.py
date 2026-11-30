@@ -27,53 +27,20 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from .loghandler import getRollerHandlerUrl
+import unohelper
 
-from ..unotool import createService
-from ..unotool import getConfiguration
-from ..unotool import getFileSequence
+from com.sun.star.util import XChangesListener
 
 
-# XXX: LogConfig allows access to the Logger configuration
-# XXX: it is used by ./dialog/LogModel and ./LogController
-class LogConfig():
-    def __init__(self, ctx):
-        self._ctx = ctx
-        self._setting = '/org.openoffice.Office.Logging/Settings'
-        self.loadSetting()
+class ChangesListener(unohelper.Base,
+                      XChangesListener):
+    def __init__(self, callback):
+        self._callback = callback
 
-    def loadSetting(self):
-        self._config = getConfiguration(self._ctx, self._setting, True)
+    # XChangesListener
+    def changesOccurred(self, event):
+        if self._callback:
+            self._callback(event)
 
-    def getLoggerUrl(self, name):
-        url = '$(userurl)/$(loggername).log'
-        settings = self.getSetting(name).getByName('HandlerSettings')
-        if settings.hasByName('FileURL'):
-            url = settings.getByName('FileURL')
-        path = createService(self._ctx, 'com.sun.star.util.PathSubstitution')
-        url = url.replace('$(loggername)', name)
-        return path.substituteVariables(url, True)
-
-    def getLoggerContent(self, name, roller=False):
-        _, text, length = self.getLoggerData(name, roller)
-        return text, length
-
-    def getLoggerData(self, name, roller=False):
-        url = self._getLoggerUrl(name, roller)
-        length, sequence = getFileSequence(self._ctx, url)
-        text = sequence.value.decode('utf-8')
-        return url, text, length
-
-    def saveSetting(self):
-        if self._config.hasPendingChanges():
-            self._config.commitChanges()
-            return True
-        return False
-
-    def getSetting(self, name):
-        if not self._config.hasByName(name):
-            self._config.insertByName(name, self._config.createInstance())
-        return self._config.getByName(name)
-
-    def _getLoggerUrl(self, name, roller=False):
-        return getRollerHandlerUrl(self._ctx, name) if roller else self.getLoggerUrl(name)
+    def disposing(self, _event):
+        self._callback = None

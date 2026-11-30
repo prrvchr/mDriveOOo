@@ -40,11 +40,11 @@ from .provider import Provider
 
 # from .replicator import Replicator
 
-from .ucp import User
+from .ucp.user import User
 
-from .setup import Check
+from .setup.setupcheck import Check
 
-from .oauth20 import getOAuth2UserName
+from .oauth20.oauth2core import getOAuth2UserName
 
 from .dbinit import getDataSourceUrl
 
@@ -54,11 +54,11 @@ from .helper import showWarning
 
 from .unotool import getUriFactory
 
-from .jdbcdriver import g_agent
-from .jdbcdriver import g_java
-from .jdbcdriver import g_protocol
-from .jdbcdriver import g_script
-from .jdbcdriver import g_service
+from .jdbcdriver.configuration import g_agent
+from .jdbcdriver.configuration import g_java
+from .jdbcdriver.configuration import g_protocol
+from .jdbcdriver.configuration import g_script
+from .jdbcdriver.configuration import g_service
 
 from .configuration import g_extension
 

@@ -27,9 +27,8 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-g_ucbseparator = '/'
-g_ucbprefix    = ' ~'
-g_ucbsuffix    = ''
+g_ucbprefix    = ' ~'   # noqa
+g_ucbsuffix    = ''     # noqa
 
 g_ucboffice = 'application/vnd.oasis.opendocument'
 

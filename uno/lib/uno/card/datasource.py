@@ -37,28 +37,26 @@ from .database import DataBase
 
 from .provider import Provider
 
-from .setup import SetupCheck
+from .setup.setupcheck import Check
 
-from .card import EventListener
-from .card import User
+from .card.listener import EventListener
 
-from .runner import DispatchListener
+from .card.user import User
 
-from .card import getSqlException
+from .runner.listener import DispatchListener
+
+from .card.helper import getSqlException
 
 from .dbinit import getDataSourceUrl
-# from .setup import showSetup
 
 from .helper import getExtensions
 from .helper import startReplication
 
-from .jdbcdriver import g_agent
-from .jdbcdriver import g_java
-from .jdbcdriver import g_protocol
-from .jdbcdriver import g_script
-from .jdbcdriver import g_service
+from .jdbcdriver.configuration import g_java
+from .jdbcdriver.configuration import g_script
 
 from .configuration import g_extension
+from .configuration import g_protocol
 
 import json
 
@@ -70,7 +68,7 @@ class DataSource():
         logger.logprb(INFO, self._cls, mtd, 1201)
         self._ctx = ctx
         self._maps = {}
-        database = DataBase(ctx)
+        database = DataBase(ctx, logger)
         provider = Provider(ctx, database, source)
         self._users = {}
         self._database = database
@@ -94,6 +92,9 @@ class DataSource():
         print("DataSource.dispatchFinished() state: %s - result: %s" % (notification.State, notification.Result))
 
 # Procedures called by Driver
+    def getAdminConnection(self):
+        return self._database.getConnection()
+
     def getConnection(self, source, logger, url, scheme, server, username, token=''):
         mtd = 'getConnection'
         uri = self._provider.getUserUri(server, username)
@@ -101,7 +102,7 @@ class DataSource():
             name = self._maps.get(uri)
             user = self._users.get(name)
             if not user.Request.isAuthorized():
-                raise getSqlException(self._ctx, source, 1002, 1401, self._cls, mtd, name, g_extension)
+                raise getSqlException(self._ctx, source, 1003, 1401, self._cls, mtd, name, g_extension)
         else:
             user = User(self._ctx, source, logger, self._database, self._provider, scheme, url, server, username, token)
             name = user.getName()
@@ -109,10 +110,10 @@ class DataSource():
             try:
                 self._provider.initAddressbooks(self._database, user)
             except UnoException as ex:
-                e = getSqlException(self._ctx, source, 1001, 1402, self._cls, mtd, name, g_extension)
+                e = getSqlException(self._ctx, source, 1003, 1402, self._cls, mtd, name, g_extension)
                 e.NextException = ex
                 raise e
-        connection = self._database.getConnection(name)
+        connection = self._database.getConnection(user=name, infos=self._getUserInfos(name))
         # XXX: New users are cached only if the connection is successful.
         if uri not in self._maps:
             self._users[name] = user
@@ -121,9 +122,11 @@ class DataSource():
         # User and/or AddressBooks has been initialized and the connection to the database is done...
         # We can start the database replication in a background task.
         connection.addEventListener(self._listener)
-        # showSetup(self._ctx, Dispatch=DispatchListener(self), Mode=0)
         startReplication(self._ctx, Dispatch=DispatchListener(self), Args=self._getUserSessions())
         return connection
+
+    def _getUserInfos(self, user):
+        return {'Url': f'{g_protocol}:{user}'}
 
     def _getUserSessions(self):
         users = []
@@ -134,8 +137,7 @@ class DataSource():
     @classmethod
     def checkSetup(cls, ctx, source):
         java = g_extension, g_java, g_script
-        agent = g_service, g_protocol, g_agent
         database = getDataSourceUrl(ctx)
-        state = SetupCheck.getState(ctx, database=database, java=java, agent=agent, python=True, extensions=getExtensions())
+        state = Check.getState(ctx, database=database, java=java, python=True, extensions=getExtensions())
         if not state.runnable:
             raise SQLException(state.getMessage(ctx), source, '08001', state.code, None)

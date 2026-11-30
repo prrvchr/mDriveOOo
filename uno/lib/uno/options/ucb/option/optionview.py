@@ -27,9 +27,11 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from ...unotool import Layout
-from ...unotool import LinkListener
-from ...unotool import SubLayout
+from ...unotool.layout import Layout
+
+from ...unotool.linklistener import LinkListener
+
+from ...unotool.sublayout import SubLayout
 
 from ...unotool import getContainerWindow
 
@@ -72,6 +74,14 @@ class OptionView():
         return int(self._getChunk(index).Value)
 
 # OptionView setter methods
+    def dispose(self):
+        if self._layout:
+            self._layout.dispose()
+            self._layout = None
+        if self._link:
+            self._link.dispose()
+            self._link = None
+
     def initView(self, reset, support, share, name, index, timeout, download, upload, macro, state):
         try:
             self._getResetSync().State = int(reset != 0)

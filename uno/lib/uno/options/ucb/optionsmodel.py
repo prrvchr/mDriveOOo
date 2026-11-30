@@ -39,7 +39,7 @@ class OptionsModel():
         self._ctx = ctx
         self._config = getConfiguration(ctx, g_identifier, True)
         self._resolver = getStringResource(ctx, g_identifier, 'dialogs', 'OptionsDialog')
-        self._resources = {'Link':  'OptionsDialog.Label1.Url.%s'}
+        self._resources = {'Link': 'OptionsDialog.Label1.Url.%s'}
 
 # OptionsModel getter methods
     def getConfig(self):

@@ -40,7 +40,7 @@ from com.sun.star.ucb import XContentIdentifierFactory
 from com.sun.star.ucb import XContentProvider
 from com.sun.star.ucb import IllegalIdentifierException
 
-from .ucp import Identifier
+from .ucp.identifier import Identifier
 
 from .datasource import DataSource
 

@@ -83,9 +83,11 @@ class Layout(unohelper.Base,
             (fixed size).
         bottoms (tuple[XControl, ...], optional): Controls anchored to the bottom-right corner
             (fixed size).
+        footers (tuple[XControl, ...], optional): Controls anchored to the bottom, left, and right
+            edges (stretches width horizontally and moves vertically with the bottom edge).
     """
 
-    def __init__(self, window, /, size=None, controls=(), columns=(), rows=(), links=(), horizontals=(), verticals=(), tops=(), lefts=(), bottoms=()):
+    def __init__(self, window, /, size=None, controls=(), columns=(), rows=(), links=(), horizontals=(), verticals=(), tops=(), lefts=(), bottoms=(), footers=()):  # noqa
         self.window = window
         self.size = window.convertSizeToPixel(size, APPFONT) if size else window.getPosSize()
         controls = list(controls)
@@ -97,6 +99,7 @@ class Layout(unohelper.Base,
         tops = list(tops)
         lefts = list(lefts)
         bottoms = list(bottoms)
+        footers = list(footers)
 
         self._controls = []
         for ctrl in controls:
@@ -160,13 +163,20 @@ class Layout(unohelper.Base,
             pos = ctrl.getPosSize()
             self._bottoms.append((ctrl, Point(self.size.Width - pos.X, self.size.Height - pos.Y)))
 
+        self._footers = []
+        for ctrl in footers:
+            pos = ctrl.getPosSize()
+            right = self.size.Width - (pos.X + pos.Width)
+            bottom = self.size.Height - pos.Y
+            self._footers.append((ctrl, Rectangle(pos.X, bottom, right, pos.Height)))
+
         self._statics = []
         flat_columns = []
         for item in columns:
             flat_columns.extend([item[0], item[1]])
         flat_rows = [ctrl for row in rows for ctrl in row]
         flat_links = [item[0] for item in links]
-        handled = set(controls + flat_columns + flat_rows + horizontals + verticals + tops + lefts + bottoms + flat_links)
+        handled = set(controls + flat_columns + flat_rows + horizontals + verticals + tops + lefts + bottoms + footers + flat_links)
         for ctrl in window.getControls():
             if ctrl not in handled:
                 pos = ctrl.getPosSize()
@@ -235,6 +245,11 @@ class Layout(unohelper.Base,
 
         for ctrl, point in self._bottoms:
             ctrl.setPosSize(W - point.X, H - point.Y, 0, 0, POS)
+
+        for ctrl, possize in self._footers:
+            y = H - possize.Y
+            width = W - possize.X - possize.Width
+            ctrl.setPosSize(possize.X, y, width, possize.Height, POSSIZE)
 
         updated_parents = {}
 

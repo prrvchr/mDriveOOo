@@ -33,18 +33,18 @@ from .optionview import OptionView
 
 from .optionhandler import OptionHandler
 
-from ..logger import LogManager
+from ..logger.logmanager import LogManager
 
 
 class OptionManager():
-    def __init__(self, ctx, window, config, logger, *loggers):
+    def __init__(self, ctx, window, config):
         self._model = OptionModel(config)
         self._view = OptionView(ctx, window, OptionHandler(self))
-        self._logmanager = LogManager(ctx, self._view.getFrame(), 'requirements.txt', logger, *loggers)
-        self._logmanager.initView()
+        self._logmanager = LogManager(ctx, self._view.getFrame())
         self._view.getLayout().addLayout(self._logmanager.getLayout())
 
     def init(self, state):
+        self._logmanager.init()
         self._view.initView(*self._model.getInitData(state))
 
     def refresh(self, state):

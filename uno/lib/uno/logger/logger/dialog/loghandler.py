@@ -27,4 +27,54 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from .logmanager import LogManager
+import unohelper
+
+from com.sun.star.awt import XContainerWindowEventHandler
+
+from com.sun.star.util import XCloseListener
+
+import traceback
+
+
+class WindowHandler(unohelper.Base,
+                    XContainerWindowEventHandler):
+    def __init__(self, manager):
+        self._manager = manager
+
+    # XContainerWindowEventHandler
+    def callHandlerMethod(self, _dialog, _event, method):
+        try:
+            handled = False
+            if method == 'LogInfos':
+                self._manager.logInfos()
+                handled = True
+            elif method == 'ClearLog':
+                self._manager.clearLog()
+                handled = True
+            elif method == 'CloseLog':
+                self._manager.closeLog()
+                handled = True
+            return handled
+        except Exception:
+            print("DialogHandler.callHandlerMethod() ERROR: %s" % traceback.format_exc())
+
+    def getSupportedMethodNames(self):
+        return ('LogInfos',
+                'ClearLog',
+                'CloseLog')
+
+
+class CloseListener(unohelper.Base,
+                    XCloseListener):
+    def __init__(self, manager):
+        self._manager = manager
+
+    # XCloseListener
+    def queryClosing(self, event, ownership):
+        self._manager.queryClosing(event.Source, ownership)
+
+    def notifyClosing(self, event):
+        self._manager.notifyClosing(event.Source)
+
+    def disposing(self, event):
+        pass

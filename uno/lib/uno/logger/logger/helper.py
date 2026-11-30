@@ -28,15 +28,59 @@
 """
 
 from .logwrapper import LogWrapper
-from .logwrapper import getLogName
 
-from ..configuration import g_defaultlog
+from ..unotool import executeDesktopDispatch
+from ..unotool import getConfiguration
+from ..unotool import getPathSubstitution
+from ..unotool import getResourceLocation
+from ..unotool import getStreamSequence
+
+from ..config.configuration import g_folderlog
+from ..config.configuration import g_roller
+
 from ..configuration import g_basename
+from ..configuration import g_defaultlog
+from ..configuration import g_identifier
 
 
-def getLogger(ctx, logger=g_defaultlog, basename=g_basename):
-    return LogWrapper(ctx, logger, basename)
+def getLogger(ctx, name=g_defaultlog, basename=g_basename, logger=None):
+    return LogWrapper(ctx, name, basename, logger)
 
 
-def getLoggerName(name):
-    return getLogName(name)
+def getAvailableLoggers(settings, identifier):
+    return sorted(name for name in settings.getElementNames() if name.startswith(identifier))
+
+
+def showLogger(ctx, listener=None, /, **kwargs):  # noqa
+    url = f'vnd.sun.star.job:service={g_identifier}.Logger'
+    executeDesktopDispatch(ctx, url, listener, **kwargs)
+
+
+def getLoggerContent(sf, url):
+    return getStreamSequence(sf.openFileRead(url)).value.decode('utf-8')
+
+
+def getLoggerUrl(ctx, name):
+    setting = getConfiguration(ctx, '/org.openoffice.Office.Logging/Settings')
+    if setting.hasByName(name):
+        logger = setting.getByName(name)
+        handler = logger.DefaultHandler
+        if handler == 'com.sun.star.logging.FileHandler':
+            return getLoggerHandlerUrl(ctx, logger, name), False
+        if handler == g_roller:
+            return getRollerHandlerUrl(ctx, name), True
+    return None, None
+
+
+def getLoggerHandlerUrl(ctx, logger, name):
+    url = '$(userurl)/$(loggername).log'
+    handler = logger.getByName('HandlerSettings')
+    if handler.hasByName('FileURL'):
+        url = handler.getByName('FileURL')
+    url = url.replace('$(loggername)', name)
+    return getPathSubstitution(ctx, url)
+
+
+def getRollerHandlerUrl(ctx, name):
+    path = '%s/%s.log' % (g_folderlog, name)
+    return getResourceLocation(ctx, g_identifier, path)

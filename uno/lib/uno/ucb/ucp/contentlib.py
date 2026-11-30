@@ -42,7 +42,7 @@ from com.sun.star.ucb import UnsupportedCommandException
 
 from .identifier import Identifier
 
-from ..unolib import PropertySet
+from ..unolib.unolib import PropertySet
 
 from ..unotool import getProperty
 
@@ -104,61 +104,61 @@ class Row(unohelper.Base,
         return self._isnull
 
     def getString(self, index):
-        return self._getValue(index -1)
+        return self._getValue(index - 1)
 
     def getBoolean(self, index):
-        return self._getValue(index -1)
+        return self._getValue(index - 1)
 
     def getByte(self, index):
-        return self._getValue(index -1)
+        return self._getValue(index - 1)
 
     def getShort(self, index):
-        return self._getValue(index -1)
+        return self._getValue(index - 1)
 
     def getInt(self, index):
-        return self._getValue(index -1)
+        return self._getValue(index - 1)
 
     def getLong(self, index):
-        return self._getValue(index -1)
+        return self._getValue(index - 1)
 
     def getFloat(self, index):
-        return self._getValue(index -1)
+        return self._getValue(index - 1)
 
     def getDouble(self, index):
-        return self._getValue(index -1)
+        return self._getValue(index - 1)
 
     def getBytes(self, index):
-        return self._getValue(index -1)
+        return self._getValue(index - 1)
 
     def getDate(self, index):
-        return self._getValue(index -1)
+        return self._getValue(index - 1)
 
     def getTime(self, index):
-        return self._getValue(index -1)
+        return self._getValue(index - 1)
 
     def getTimestamp(self, index):
-        return self._getValue(index -1)
+        return self._getValue(index - 1)
 
     def getBinaryStream(self, index):
-        return self._getValue(index -1)
+        return self._getValue(index - 1)
 
     def getCharacterStream(self, index):
-        return self._getValue(index -1)
+        return self._getValue(index - 1)
 
     def getObject(self, index, _typmap):
-        return self._getValue(index -1)
+        return self._getValue(index - 1)
 
     def getRef(self, index):
-        return self._getValue(index -1)
+        return self._getValue(index - 1)
 
     def getBlob(self, index):
-        return self._getValue(index -1)
+        return self._getValue(index - 1)
 
     def getClob(self, index):
-        return self._getValue(index -1)
+        return self._getValue(index - 1)
 
     def getArray(self, index):
-        return self._getValue(index -1)
+        return self._getValue(index - 1)
 
     def _getValue(self, index):
         value = None
@@ -362,6 +362,6 @@ class ContentResultSet(unohelper.Base,
     def _getPropertySetInfo(self):
         properties = {}
         readonly = uno.getConstantByName('com.sun.star.beans.PropertyAttribute.READONLY')
-        properties['RowCount'] = getProperty('RowCount', 'long',   readonly)
+        properties['RowCount'] = getProperty('RowCount', 'long', readonly)
         properties['IsRowCountFinal'] = getProperty('IsRowCountFinal', 'boolean', readonly)
         return properties

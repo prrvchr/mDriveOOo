@@ -27,113 +27,26 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-import unohelper
+from .card.driver import Driver as DriverBase
 
-from com.sun.star.lang import XServiceInfo
+from .card.helper import getLogException
 
-from com.sun.star.logging.LogLevel import INFO
-
-from com.sun.star.sdbc import SQLException
-from com.sun.star.sdbc import XDriver
-
-from com.sun.star.sdbcx import XCreateCatalog
-from com.sun.star.sdbcx import XDataDefinitionSupplier
-from com.sun.star.sdbcx import XDropCatalog
-
-from .datasource import DataSource
-
-from .card import getLogException
-
-from .dbtool import getDriverPropertyInfos
-
-from .configuration import g_protocol
 from .configuration import g_scheme
 from .configuration import g_scope
 from .configuration import g_host
 
 import validators
-import traceback
 
 
-class Driver(unohelper.Base,
-             XCreateCatalog,
-             XDataDefinitionSupplier,
-             XDriver,
-             XDropCatalog,
-             XServiceInfo):
-    def __init__(self, ctx, logger, implementation, services):
-        self._ctx = ctx
-        self._cls = 'Driver'
-        self._logger = logger
-        self._implementation = implementation
-        self._services = services
-        self._supportedProtocol = g_protocol
-        self._datasource = None
+class Driver(DriverBase):
+    def _getProtocols(self, url, mtd):
+        protocols = url.strip().split(':')
+        if len(protocols) != 4 or not all(protocols):
+            raise getLogException(self._logger, self, 1000, 1113, self._cls, mtd, url)
+        return protocols
 
-    @property
-    def DataSource(self):
-        if self._datasource is None:
-            DataSource.checkSetup(self._ctx, self)
-            self._datasource = DataSource(self._ctx, self._logger, self)
-        return self._datasource
-
-# XCreateCatalog
-    def createCatalog(self, info):
-        pass
-
-# XDataDefinitionSupplier
-    def getDataDefinitionByConnection(self, connection):
-        return connection
-
-    def getDataDefinitionByURL(self, url, infos):
-        return self.connect(url, infos)
-
-# XDriver
-    def connect(self, url, _infos):
-        try:
-            mtd = 'connect'
-            self._logger.logprb(INFO, self._cls, mtd, 1111, url)
-            protocols = url.strip().split(':')
-            if len(protocols) != 4 or not all(protocols):
-                raise getLogException(self._logger, self, 1000, 1112, self._cls, mtd, url)
-            username = protocols[3]
-            if not validators.email(username):
-                raise getLogException(self._logger, self, 1001, 1114, self._cls, mtd, username)
-            connection = self.DataSource.getConnection(self, self._logger, g_scope, g_scheme, g_host, username)
-            metadata = connection.getMetaData()
-            self._logger.logprb(INFO, self._cls, mtd, 1115, metadata.getDriverVersion(), metadata.getUserName())
-            return connection
-        except SQLException as e:
-            raise e
-        except Exception as e:
-            raise getLogException(self._logger, self, 1005, 1116, self._cls, mtd, str(e), traceback.format_exc())
-
-    def acceptsURL(self, url):
-        accept = url.startswith(self._supportedProtocol)
-        return accept
-
-    def getPropertyInfo(self, url, _infos):
-        properties = ()
-        if self.acceptsURL(url):
-            properties = getDriverPropertyInfos()
-        return properties
-
-    def getMajorVersion(self):
-        return 1
-
-    def getMinorVersion(self):
-        return 0
-
-# XDropCatalog
-    def dropCatalog(self, name, info):
-        pass
-
-# XServiceInfo
-    def supportsService(self, service):
-        return service in self._services
-
-    def getImplementationName(self):
-        return self._implementation
-
-    def getSupportedServiceNames(self):
-        return self._services
+    def _getConnectionParams(self, protocols, _url, _infos, mtd):
+        username = protocols[3]
+        if not validators.email(username):
+            raise getLogException(self._logger, self, 1000, 1117, self._cls, mtd, username)
+        return g_scope, g_scheme, g_host, username

@@ -1,0 +1,78 @@
+#!
+# -*- coding: utf-8 -*-
+
+"""
+╔════════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                    ║
+║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║                                                                                    ║
+║   Permission is hereby granted, free of charge, to any person obtaining            ║
+║   a copy of this software and associated documentation files (the "Software"),     ║
+║   to deal in the Software without restriction, including without limitation        ║
+║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
+║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
+║   is furnished to do so, subject to the following conditions:                      ║
+║                                                                                    ║
+║   The above copyright notice and this permission notice shall be included in       ║
+║   all copies or substantial portions of the Software.                              ║
+║                                                                                    ║
+║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
+║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
+║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
+║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
+║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
+║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
+║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║                                                                                    ║
+╚════════════════════════════════════════════════════════════════════════════════════╝
+"""
+
+import unohelper
+
+from com.sun.star.awt import XContainerWindowEventHandler
+
+import traceback
+
+
+class WindowHandler(unohelper.Base,
+                    XContainerWindowEventHandler):
+    def __init__(self, manager):
+        self._manager = manager
+
+    # XContainerWindowEventHandler
+    def callHandlerMethod(self, _dialog, event, method):
+        try:
+            handled = False
+            if method == 'SetLogger':
+                self._manager.setLogger(event.Source.getSelectedItem())
+                handled = True
+            elif method == 'EnableLogger':
+                self._manager.enableLogger(event.Source.State)
+                handled = True
+            elif method == 'ConsoleHandler':
+                self._manager.toggleHandler(0)
+                handled = True
+            elif method == 'FileHandler':
+                self._manager.toggleHandler(1)
+                handled = True
+            elif method == 'ToggleRoller':
+                self._manager.toggleRoller(event.Source.State)
+                handled = True
+            elif method == 'ViewLog':
+                self._manager.viewLog()
+                handled = True
+            elif method == 'SetLevel':
+                self._manager.setLevel(event.Source.getSelectedItemPos())
+                handled = True
+            return handled
+        except Exception:
+            print("WindowHandler.callHandlerMethod() ERROR: %s" % traceback.format_exc())
+
+    def getSupportedMethodNames(self):
+        return ('SetLogger',
+                'EnableLogger',
+                'ConsoleHandler',
+                'FileHandler',
+                'ToggleRoller',
+                'ViewLog',
+                'SetLevel')

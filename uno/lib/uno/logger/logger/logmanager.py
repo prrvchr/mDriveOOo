@@ -27,64 +27,54 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-import uno
+import unohelper
 
-from com.sun.star.logging.LogLevel import SEVERE
+from com.sun.star.lang import XServiceInfo
 
-from .logwrapper import LogWrapper
+from com.sun.star.task import XAsyncJob
 
-from .logconfig import LogConfig
+from .dialog.logmanager import LogManager as Manager
 
-from .loghandler import RollerHandler
+from ..unotool import getJobArguments
+from ..unotool import findFrame
+from ..unotool import notifyDispatch
 
-from ..unotool import getStringResourceWithLocation
-
-from ..configuration import g_basename
+import traceback
 
 
-# XXX: This LogController allows to use a deletable log file as used in eMailerOOo
-class LogController(LogWrapper):
-    def __init__(self, ctx, name, basename=g_basename, listener=None):
-        super().__init__(ctx, name, basename)
-        self._listener = listener
-        self._setting = None
-        self._config = LogConfig(ctx)
-        self._handler = None
-        if listener:
-            self._logger.addModifyListener(listener)
+class LogManager(unohelper.Base,
+                 XServiceInfo,
+                 XAsyncJob):
+    def __init__(self, ctx):
+        self._ctx = ctx
 
-    # Public getter method
-    def getLogContent(self, roller=False):
-        return self._config.getLoggerContent(self.Name, roller)
+    # XAsyncJob
+    def executeAsync(self, arguments, listener):
+        try:
+            kwargs = getJobArguments(arguments)
+            name = kwargs.get('name', None)
+            if name:
+                frame = findFrame(self._ctx, name)
+                if frame:
+                    frame.getContainerWindow().toFront()
+                    notifyDispatch(self, kwargs.get('dispatch'))
+                else:
+                    Manager(self._ctx, self, **kwargs)
+        except Exception:
+            # FIXME: It is essential to notify LibreOffice of
+            # FIXME: the Job's completion so as not to block its loading.
+            print("LoggerService.executeAsync() ERROR: %s" % traceback.format_exc())
+        finally:
+            if listener is not None:
+                listener.jobFinished(self, None)
+        return None
 
-    # Public setter method
-    def dispose(self):
-        if self._listener is not None:
-            self._logger.removeModifyListener(self._listener)
+    # XServiceInfo
+    def supportsService(self, service):
+        return service in self.getSupportedServiceNames()
 
-    def addRollerHandler(self, handler=None):
-        if handler is None:
-            handler = RollerHandler(self._ctx, self.Name)
-        super().addRollerHandler(handler)
-        self._handler = handler
-        if self._listener:
-            event = uno.createUnoStruct('com.sun.star.lang.EventObject', self._logger)
-            self._listener.modified(event)
+    def getImplementationName(self):
+        raise NotImplementedError
 
-    def removeRollerHandler(self, handler=None):
-        if handler is None:
-            handler = self._handler
-        super().removeRollerHandler(handler)
-
-    def clearLogger(self):
-        if self._handler:
-            self._handler.clearLogger()
-            resolver = getStringResourceWithLocation(self._ctx, self._url, 'Logger')
-            msg = resolver.resolveString(111)
-            self._logger.logp(SEVERE, 'Logger', 'clearLogger', msg)
-
-    def addModifyListener(self, listener):
-        self._logger.addModifyListener(listener)
-
-    def removeModifyListener(self, listener):
-        self._logger.removeModifyListener(listener)
+    def getSupportedServiceNames(self):
+        raise NotImplementedError

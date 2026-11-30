@@ -42,13 +42,13 @@ from .unotool import getProperty
 from .unotool import getPropertyValue
 from .unotool import parseUrl
 
-from .oauth20 import g_identifier as g_identifier1
-from .oauth20 import g_extension as g_extension1
-from .oauth20 import g_version as g_version1
+from .oauth20.configuration import g_identifier as g_identifier1
+from .oauth20.configuration import g_extension as g_extension1
+from .oauth20.configuration import g_version as g_version1
 
-from .jdbcdriver import g_identifier as g_identifier2
-from .jdbcdriver import g_extension as g_extension2
-from .jdbcdriver import g_version as g_version2
+from .jdbcdriver.configuration import g_identifier as g_identifier2
+from .jdbcdriver.configuration import g_extension as g_extension2
+from .jdbcdriver.configuration import g_version as g_version2
 
 
 def getExtensions():
@@ -165,7 +165,7 @@ def getInteractiveAugmentedIOException(message, source, classification, code, ar
     return e
 
 
-def notifyContentListener(ctx, content, action, identifier=None):
+def notifyContentListener(_ctx, content, action, identifier=None):
     if action == INSERTED:
         identifier = content.getIdentifier()
         parent = identifier.getParent()

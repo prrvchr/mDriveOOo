@@ -36,8 +36,8 @@ from com.sun.star.ucb.ContentInfoAttribute import KIND_FOLDER
 
 from com.sun.star.ucb import IllegalIdentifierException
 
-from ..oauth20 import getRequest
-from ..oauth20 import g_service
+from ..oauth20.oauth2tool import getRequest
+from ..oauth20.configuration import g_service
 
 from ..dbtool import currentDateTimeInTZ
 from ..dbtool import currentUnoDateTime
@@ -56,7 +56,8 @@ from .content import Content
 
 from .configuration import g_ucbfolder
 from .configuration import g_ucbfile
-from .configuration import g_ucbseparator
+
+from ..config.configuration import g_sep
 
 from ..configuration import g_extension
 from ..configuration import g_ucpfolder
@@ -183,11 +184,11 @@ class User():
     # method called from Content.getParent()
     def getContentByParent(self, authority, itemid, path):
         isroot = itemid == self.RootId
-        return self._getContent(authority, path.rstrip(g_ucbseparator), isroot)
+        return self._getContent(authority, path.rstrip(g_sep), isroot)
 
     # method called from DataSource.queryContent()
     def getContentByUri(self, authority, uri):
-        path = uri.getPath().rstrip(g_ucbseparator)
+        path = uri.getPath().rstrip(g_sep)
         return self._getContent(authority, path, not path)
 
     def setLock(self):
@@ -222,7 +223,7 @@ class User():
             # Start Replicator for pushing changes…
             self._sync.set()
 
-    def insertNewContent(self, authority, content):
+    def insertNewContent(self, _authority, content):
         timestamp = currentDateTimeInTZ()
         inserted = self.DataBase.insertNewContent(self.Id, content, timestamp)
         if inserted:
@@ -245,7 +246,7 @@ class User():
         return self.DataBase.updateConnectionMode(self.Id, itemid, mode)
 
     def getRootMetaData(self):
-        return self._getContentMetaData(self.RootId, g_ucbseparator, '', None, True, True,
+        return self._getContentMetaData(self.RootId, g_sep, '', None, True, True,
                                         g_ucbfolder, self.DateCreated, self.DateModified)
 
     # Private methods
@@ -271,8 +272,8 @@ class User():
     def _composePath(self, path, title):
         path += title
         # XXX: If the path doesn't end with a slash, we need to add one
-        if not path.endswith(g_ucbseparator):
-            path += g_ucbseparator
+        if not path.endswith(g_sep):
+            path += g_sep
         return path
 
     def _getNewContent(self, parentid, path, title, contentype):
@@ -284,33 +285,33 @@ class User():
                                         isfolder, contentype, timestamp, timestamp)
 
     def _getContentMetaData(self, itemid, path, title, parentid, isroot, isfolder, contentype, created, modified):
-        return {'Id':                   itemid,
-                'ObjectId':             itemid,
-                'Path':                 path,
-                'Name':                 title,
-                'Title':                title,
-                'ParentId':             parentid,
-                'DateCreated':          created,
-                'DateModified':         modified,
-                'ContentType':          contentype,
-                'MediaType':            g_ucpfolder if isfolder else '',
-                'Size':                 0,
-                'Link':                 '',
-                'Trashed':              False,
-                'IsRoot':               isroot,
-                'IsFolder':             isfolder,
-                'IsDocument':           (not isfolder),
-                'CanAddChild':          isfolder,
-                'CanRename':            (not isroot),
-                'IsReadOnly':           False,
-                'IsVersionable':        (not isfolder),
-                'ConnectionMode':       1,
-                'IsHidden':             False,
-                'IsVolume':             False,
-                'IsRemote':             False,
-                'IsRemoveable':         False,
-                'IsFloppy':             False,
-                'IsCompactDisc':        False}
+        return {'Id':                   itemid,                                 # noqa
+                'ObjectId':             itemid,                                 # noqa
+                'Path':                 path,                                   # noqa
+                'Name':                 title,                                  # noqa
+                'Title':                title,                                  # noqa
+                'ParentId':             parentid,                               # noqa
+                'DateCreated':          created,                                # noqa
+                'DateModified':         modified,                               # noqa
+                'ContentType':          contentype,                             # noqa
+                'MediaType':            g_ucpfolder if isfolder else '',        # noqa
+                'Size':                 0,                                      # noqa
+                'Link':                 '',                                     # noqa
+                'Trashed':              False,                                  # noqa
+                'IsRoot':               isroot,                                 # noqa
+                'IsFolder':             isfolder,                               # noqa
+                'IsDocument':           (not isfolder),                         # noqa
+                'CanAddChild':          isfolder,                               # noqa
+                'CanRename':            (not isroot),                           # noqa
+                'IsReadOnly':           False,                                  # noqa
+                'IsVersionable':        (not isfolder),                         # noqa
+                'ConnectionMode':       1,                                      # noqa
+                'IsHidden':             False,                                  # noqa
+                'IsVolume':             False,                                  # noqa
+                'IsRemote':             False,                                  # noqa
+                'IsRemoveable':         False,                                  # noqa
+                'IsFloppy':             False,                                  # noqa
+                'IsCompactDisc':        False}                                  # noqa
 
     def _getUriFactory(self):
         if self._factory is None:

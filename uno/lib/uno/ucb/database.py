@@ -35,7 +35,7 @@ from com.sun.star.sdb.CommandType import QUERY
 
 from com.sun.star.sdbc.DataType import VARCHAR
 
-from .dbtool import Array
+from .dbtool.array import Array
 
 from .unotool import generateUuid
 
@@ -48,7 +48,7 @@ from .dbtool import getDataSourceCall
 from .dbtool import getDataSourceConnection
 from .dbtool import getDataFromResult
 
-from .logger import getLogger
+from .logger.helper import getLogger
 
 from .dbconfig import g_role
 
@@ -181,17 +181,17 @@ class DataBase():
                 'Columns': ', '.join(self._getChildrenColumns(properties))}
 
     def _getChildrenColumns(self, properties):
-        columns = {'Title':         'C."Title"',
-                   'Size':          'C."Size"',
-                   'DateModified':  'C."DateModified"',
-                   'DateCreated':   'C."DateCreated"',
-                   'IsFolder':      'C."IsFolder"',
-                   'TargetURL':     '? || C."Path" || C."Title"',
-                   'IsHidden':      'FALSE',
-                   'IsVolume':      'FALSE',
-                   'IsRemote':      'C."ConnectionMode" < 0',
-                   'IsRemoveable':  'FALSE',
-                   'IsFloppy':      'FALSE',
+        columns = {'Title':         'C."Title"',                    # noqa
+                   'Size':          'C."Size"',                     # noqa
+                   'DateModified':  'C."DateModified"',             # noqa
+                   'DateCreated':   'C."DateCreated"',              # noqa
+                   'IsFolder':      'C."IsFolder"',                 # noqa
+                   'TargetURL':     '? || C."Path" || C."Title"',   # noqa
+                   'IsHidden':      'FALSE',                        # noqa
+                   'IsVolume':      'FALSE',                        # noqa
+                   'IsRemote':      'C."ConnectionMode" < 0',       # noqa
+                   'IsRemoveable':  'FALSE',                        # noqa
+                   'IsFloppy':      'FALSE',                        # noqa
                    'IsCompactDisc': 'FALSE'}
         return ('%s AS "%s"' % (columns[p.Name], p.Name) for p in properties if p.Name in columns)
 
@@ -445,7 +445,7 @@ class DataBase():
         call.setString(9, item.get('MediaType'))
         size = item.get('Size')
         if os.name == 'nt':
-            mx = 2 ** 32 / 2 -1
+            mx = 2 ** 32 / 2 - 1
             if size > mx:
                 size = min(size, mx)
                 getLogger(self._ctx, g_defaultlog).logprb(SEVERE, 'DataBase', '_mergeItem', 401, os.name, item.get('Size'), size)

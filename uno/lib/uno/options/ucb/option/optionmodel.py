@@ -27,7 +27,7 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from ...setup import SetupState
+from ...setup.setupstate import SetupState
 
 from ...dbinit import getDataSourceUrl
 
@@ -36,7 +36,7 @@ from ...unotool import getResourceLocation
 from ...unotool import getSimpleFile
 from ...unotool import getStringResource
 
-from ...ucp import g_ucbseparator
+from ...config.configuration import g_sep
 
 from ...configuration import g_extension
 from ...configuration import g_identifier
@@ -56,7 +56,7 @@ class OptionModel():
         self._hasfile = sf.exists(self.getFileUrl())
         self._resolver = getStringResource(ctx, g_identifier, 'dialogs', 'OptionDialog')
         self._resources = {'Title': 'OptionDialog.FixedLine1.Label',
-                           'Link':  'OptionDialog.Label8.Url'}
+                           'Link': 'OptionDialog.Label8.Url'}
 
     @property
     def _ResetSync(self):
@@ -128,7 +128,7 @@ class OptionModel():
         return self._path
 
     def getFileUrl(self):
-        folder = g_ucbseparator + g_scheme
+        folder = g_sep + g_scheme
         return self._url + folder
 
 # OptionsModel setter methods

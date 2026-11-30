@@ -29,7 +29,7 @@
 
 from com.sun.star.logging.LogLevel import SEVERE
 
-from .logger import getLogger
+from .logger.helper import getLogger
 
 from .configuration import g_defaultlog
 

@@ -41,34 +41,33 @@ from .replicatorhandler import CloseListener
 from .replicatorhandler import WindowHandler
 from .replicatorhandler import TerminateListener
 
-from ..task import Replicator
+from ..task.replicator import Replicator
 
 from ...dbsetup import DBSetup
 
-from ...logger import LogController
+from ...logger.logwrapper import LogWrapper
 
-from ...runner import Cancel
-from ...runner import Runner
+from ...runner.cancel import Cancel
 
-from ...unotool import CallBack
+from ...runner.runner import Runner
 
-# from ...setup import SetupCheck
-from ...setup import SetupManager
+from ...unotool.callback import CallBack
 
-from ...logger import ViewHandler
+from ...setup.dialog.setupmanager import SetupManager
 
-# from ...dbinit import getDataSourceUrl
+from ...logger.loghandler import ViewHandler
 
 from ...helper import getExtensions
 
 from ...unotool import getCallBack
 from ...unotool import getDesktop
 
-from ...jdbcdriver import g_java
-from ...jdbcdriver import g_script
+from ...jdbcdriver.configuration import g_java
+from ...jdbcdriver.configuration import g_script
+
+from ...config.configuration import g_setup
 
 from ...configuration import g_extension
-from ...configuration import g_setup
 from ...configuration import g_synclog
 
 from threading import Timer
@@ -78,7 +77,7 @@ class ReplicatorManager():
     def __init__(self, ctx, job, queue):
         print("ReplicatorManager.__init__() 1")
         self._ctx = ctx
-        self._job =job
+        self._job = job
         self._queue = queue
         self._data = set()
         self._model = ReplicatorModel(ctx)
@@ -89,7 +88,7 @@ class ReplicatorManager():
         self._view = ReplicatorView(ctx, WindowHandler(self), self._closelistener, *self._model.getViewData())
         self._terminatelistener = TerminateListener(self)
         getDesktop(ctx).addTerminateListener(self._terminatelistener)
-        self._logger = LogController(ctx, g_synclog)
+        self._logger = LogWrapper(ctx, g_synclog)
         self._logger.addRollerHandler()
         self._handler = ViewHandler(ctx, self.updateLog)
         self._logger.addLogHandler(self._handler)
@@ -166,7 +165,7 @@ class ReplicatorManager():
         if not self._running:
             self._close()
 
-    def onReplicationEnd(self, success=True):
+    def onReplicationEnd(self, success=True, _error=None):
         print("ReplicatorManager.onReplicationEnd() 1 success: %s" % success)
         self._running = False
         if self._cancel.isSet():
