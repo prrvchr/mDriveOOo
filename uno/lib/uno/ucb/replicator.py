@@ -32,14 +32,14 @@ import uno
 from com.sun.star.logging.LogLevel import INFO
 from com.sun.star.logging.LogLevel import SEVERE
 
-from com.sun.star.ucb.ChangeAction import INSERT
-from com.sun.star.ucb.ChangeAction import UPDATE
-from com.sun.star.ucb.ChangeAction import MOVE
-from com.sun.star.ucb.ChangeAction import DELETE
+from com.sun.star.ucb.ChangeAction import INSERT  # noqa
+from com.sun.star.ucb.ChangeAction import UPDATE  # noqa
+from com.sun.star.ucb.ChangeAction import MOVE  # noqa
+from com.sun.star.ucb.ChangeAction import DELETE  # noqa
 
-from com.sun.star.ucb.ContentProperties import TITLE
-from com.sun.star.ucb.ContentProperties import CONTENT
-from com.sun.star.ucb.ContentProperties import TRASHED
+from com.sun.star.ucb.ContentProperties import TITLE  # noqa
+from com.sun.star.ucb.ContentProperties import CONTENT  # noqa
+from com.sun.star.ucb.ContentProperties import TRASHED  # noqa
 
 from .unotool import getConfiguration
 
@@ -48,7 +48,7 @@ from .dbtool import getDateTimeToString
 
 from .database import DataBase
 
-from .logger import getLogger
+from .logger.helper import getLogger
 
 from .configuration import g_identifier
 from .configuration import g_synclog
