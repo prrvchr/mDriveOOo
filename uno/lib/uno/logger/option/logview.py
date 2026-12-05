@@ -47,9 +47,6 @@ class LogView():
     def getLogger(self):
         return self._getLoggers().getSelectedItem()
 
-    def getLogLevel(self):
-        return self._getLevel().getSelectedItemPos()
-
     def getRollerHandler(self):
         return self._getRollerHandler().State
 
