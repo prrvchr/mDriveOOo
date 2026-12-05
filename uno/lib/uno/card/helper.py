@@ -27,10 +27,10 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from .unotool import createService
-from .unotool import executeDesktopDispatch
-from .unotool import getDesktop
-from .unotool import getNamedValue
+from .unotool.helper import createService
+from .unotool.helper import executeDesktopDispatch
+from .unotool.helper import getDesktop
+from .unotool.helper import getNamedValue
 
 from .oauth20.configuration import g_identifier as g_identifier1
 from .oauth20.configuration import g_extension as g_extension1

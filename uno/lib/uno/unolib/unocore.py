@@ -31,7 +31,7 @@ import unohelper
 
 from com.sun.star.beans import XPropertyContainer
 
-from ..unotool import getProperty
+from ..unotool.helper import getProperty
 
 
 class PropertyContainer(unohelper.Base,

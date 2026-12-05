@@ -44,8 +44,8 @@ from ...runner.cancel import Cancel
 
 from ...unotool.transferable import Factory as Transferable
 
-from ...unotool import getSystemClipboard
-from ...unotool import notifyDispatch
+from ...unotool.helper import getSystemClipboard
+from ...unotool.helper import notifyDispatch
 
 
 class SetupManager():

@@ -52,7 +52,7 @@ from .helper import getExceptionMessage
 from .helper import getExtensions
 from .helper import showWarning
 
-from .unotool import getUriFactory
+from .unotool.helper import getUriFactory
 
 from .jdbcdriver.configuration import g_agent
 from .jdbcdriver.configuration import g_java

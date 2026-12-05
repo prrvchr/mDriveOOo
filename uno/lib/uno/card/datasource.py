@@ -73,7 +73,6 @@ class DataSource():
         self._users = {}
         self._database = database
         self._provider = provider
-        self._listener = EventListener(self)
         logger.logprb(INFO, self._cls, mtd, 1202)
 
     @property
@@ -81,11 +80,10 @@ class DataSource():
         return self._database
 
 # Procedures called by EventListener
-    def closeConnection(self, connection):
-        name = connection.getMetaData().getUserName()
+    def closeConnection(self, name, session):
         if name in self._users:
             user = self._users.get(name)
-            user.removeSession(self._database.getSessionId(connection))
+            user.removeSession(session)
 
 # Procedures called by DispatchListener
     def dispatchFinished(self, notification):
@@ -118,10 +116,11 @@ class DataSource():
         if uri not in self._maps:
             self._users[name] = user
             self._maps[uri] = name
-        user.addSession(self._database.getSessionId(connection))
+        session = self._database.getSessionId(connection)
+        user.addSession(session)
         # User and/or AddressBooks has been initialized and the connection to the database is done...
         # We can start the database replication in a background task.
-        connection.addEventListener(self._listener)
+        connection.addEventListener(EventListener(name, session, self.closeConnection))
         startReplication(self._ctx, Dispatch=DispatchListener(self), Args=self._getUserSessions())
         return connection
 

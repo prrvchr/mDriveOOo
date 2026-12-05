@@ -35,7 +35,7 @@ from .book import Book
 from ..helper import getUserId
 from ..helper import getUserSchema
 
-from ...unotool import getConnectionMode
+from ...unotool.helper import getConnectionMode
 
 from ...config.configuration import g_sep
 

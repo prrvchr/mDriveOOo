@@ -39,6 +39,9 @@ from com.sun.star.awt import Point
 from com.sun.star.awt import Rectangle
 from com.sun.star.awt import XWindowListener
 
+from contextlib import contextmanager
+from threading import Timer
+
 
 class Layout(unohelper.Base,
              XWindowListener):
@@ -90,6 +93,8 @@ class Layout(unohelper.Base,
     def __init__(self, window, /, size=None, controls=(), columns=(), rows=(), links=(), horizontals=(), verticals=(), tops=(), lefts=(), bottoms=(), footers=()):  # noqa
         self.window = window
         self.size = window.convertSizeToPixel(size, APPFONT) if size else window.getPosSize()
+        self._suspended = False
+        self._disposed = False
         controls = list(controls)
         columns = list(columns)
         rows = list(rows)
@@ -182,6 +187,34 @@ class Layout(unohelper.Base,
                 pos = ctrl.getPosSize()
                 self._statics.append((ctrl, Point(pos.X, pos.Y)))
 
+    @property
+    def isSuspended(self):
+        return self._suspended
+
+    @property
+    def isDisposed(self):
+        return self._disposed
+
+    @contextmanager
+    def suspended(self, delay=0.05, resize=False):
+        self.setSuspended(True)
+        try:
+            yield
+        finally:
+            if delay > 0:
+                timer = Timer(delay, self.setSuspended, args=(False, resize))
+                timer.daemon = True
+                timer.start()
+            else:
+                self.setSuspended(False, resize)
+
+    def setSuspended(self, suspended, resize=False):
+        if self._disposed:
+            return
+        self._suspended = suspended
+        if not suspended and resize:
+            self._resize(self.window.getPosSize())
+
     def updateControl(self, control):
         """Recalculates and updates stored anchor margins for a dynamically modified control.
 
@@ -192,6 +225,8 @@ class Layout(unohelper.Base,
         Args:
             control (XControl): The UNO control whose anchor margins need refreshing.
         """
+        if self._disposed:
+            return
         pos = control.getPosSize()
         name = control.Model.Name
         possize = self.window.getPosSize()
@@ -203,6 +238,10 @@ class Layout(unohelper.Base,
                 return
 
     def dispose(self):
+        if self._disposed:
+            return
+        self._disposed = True
+        self._suspended = True
         if self.window:
             self.window.removeWindowListener(self)
             self.window = None
@@ -213,48 +252,51 @@ class Layout(unohelper.Base,
         Args:
             event (WindowEvent): The UNO window resize event.
         """
+        if self._disposed or self._suspended:
+            return
         size = event.Source.getPosSize()
 
         if size.Width < self.size.Width or size.Height < self.size.Height:
-            W = max(size.Width, self.size.Width)
-            H = max(size.Height, self.size.Height)
-            self.window.setPosSize(0, 0, W, H, SIZE)
+            width = max(size.Width, self.size.Width)
+            height = max(size.Height, self.size.Height)
+            self.window.setPosSize(0, 0, width, height, SIZE)
             return
 
-        W = size.Width
-        H = size.Height
+        self._resize(size)
+
+    def _resize(self, size):
 
         for ctrl, point in self._statics:
             ctrl.setPosSize(point.X, point.Y, 0, 0, POS)
 
         for ctrl, possize in self._horizontals:
-            width = W - possize.X - possize.Width
+            width = size.Width - possize.X - possize.Width
             if width > 0:
                 ctrl.setPosSize(possize.X, possize.Y, width, possize.Height, POSSIZE)
 
         for ctrl, possize in self._verticals:
-            height = H - possize.Y - possize.Height
+            height = size.Height - possize.Y - possize.Height
             if height > 0:
                 ctrl.setPosSize(possize.X, possize.Y, possize.Width, height, POSSIZE)
 
         for ctrl, point in self._tops:
-            ctrl.setPosSize(W - point.X, point.Y, 0, 0, POS)
+            ctrl.setPosSize(size.Width - point.X, point.Y, 0, 0, POS)
 
         for ctrl, point in self._lefts:
-            ctrl.setPosSize(point.X, H - point.Y, 0, 0, POS)
+            ctrl.setPosSize(point.X, size.Height - point.Y, 0, 0, POS)
 
         for ctrl, point in self._bottoms:
-            ctrl.setPosSize(W - point.X, H - point.Y, 0, 0, POS)
+            ctrl.setPosSize(size.Width - point.X, size.Height - point.Y, 0, 0, POS)
 
         for ctrl, possize in self._footers:
-            y = H - possize.Y
-            width = W - possize.X - possize.Width
+            y = size.Height - possize.Y
+            width = size.Width - possize.X - possize.Width
             ctrl.setPosSize(possize.X, y, width, possize.Height, POSSIZE)
 
         updated_parents = {}
 
         if self._columns:
-            delta_w = W - self.size.Width
+            delta_w = size.Width - self.size.Width
             half_delta = delta_w // 2
 
             for c1, x1, w1, y1, h1, b1, c2, x2, w2, y2, h2, b2, grow_y in self._columns:
@@ -262,8 +304,8 @@ class Layout(unohelper.Base,
                 new_w1 = w1 + half_delta
                 new_x2 = x2 + half_delta
                 new_w2 = w2 + half_delta
-                new_h1 = H - y1 - b1 if grow_y else h1
-                new_h2 = H - y2 - b2 if grow_y else h2
+                new_h1 = size.Height - y1 - b1 if grow_y else h1
+                new_h2 = size.Height - y2 - b2 if grow_y else h2
 
                 if new_w1 > 0 and new_h1 > 0:
                     c1.setPosSize(new_x1, y1, new_w1, new_h1, POSSIZE)
@@ -273,7 +315,7 @@ class Layout(unohelper.Base,
                     c2.setPosSize(new_x2, y2, new_w2, new_h2, POSSIZE)
                     updated_parents[c2] = (new_x2, new_w2)
 
-        delta_w = max(0, W - self.size.Width)
+        delta_w = max(0, size.Width - self.size.Width)
         for items in self._rows:
             n = len(items)
             for i, (ctrl, orig_x, y, w, h) in enumerate(items):
@@ -291,8 +333,8 @@ class Layout(unohelper.Base,
             ctrl.setPosSize(parent_x + parent_width + x, y, width, height, POSSIZE)
 
         for ctrl, possize in self._controls:
-            width = W - possize.X - possize.Width
-            height = H - possize.Y - possize.Height
+            width = size.Width - possize.X - possize.Width
+            height = size.Height - possize.Y - possize.Height
             if width > 0 and height > 0:
                 ctrl.setPosSize(possize.X, possize.Y, width, height, POSSIZE)
 

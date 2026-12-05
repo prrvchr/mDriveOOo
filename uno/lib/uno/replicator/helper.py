@@ -29,7 +29,7 @@
 
 from .dialog.replicatormanager import ReplicatorManager
 
-from ..unotool import findFrame
+from ..unotool.helper import findFrame
 
 from ..config.configuration import g_replicator
 

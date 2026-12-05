@@ -43,8 +43,8 @@ from .helper import parseRequirements
 from .helper import getRequirementsUrl
 from .helper import getSetupUpdateMode
 
-from ...unotool import checkInternet
-from ...unotool import getResourceLocation
+from ...unotool.helper import checkInternet
+from ...unotool.helper import getResourceLocation
 
 from ...configuration import g_identifier
 

@@ -41,11 +41,13 @@ from .replicatorhandler import CloseListener
 from .replicatorhandler import WindowHandler
 from .replicatorhandler import TerminateListener
 
-from ..task.replicator import Replicator
+from ...synchronize import Synchronize
 
 from ...dbsetup import DBSetup
 
 from ...logger.logwrapper import LogWrapper
+
+from ...logger.loggerpool import LoggerPool
 
 from ...runner.cancel import Cancel
 
@@ -55,12 +57,12 @@ from ...unotool.callback import CallBack
 
 from ...setup.dialog.setupmanager import SetupManager
 
-from ...logger.loghandler import ViewHandler
-
 from ...helper import getExtensions
 
-from ...unotool import getCallBack
-from ...unotool import getDesktop
+from ...logger.helper import showLogger
+
+from ...unotool.helper import getCallBack
+from ...unotool.helper import getDesktop
 
 from ...jdbcdriver.configuration import g_java
 from ...jdbcdriver.configuration import g_script
@@ -89,11 +91,7 @@ class ReplicatorManager():
         self._terminatelistener = TerminateListener(self)
         getDesktop(ctx).addTerminateListener(self._terminatelistener)
         self._logger = LogWrapper(ctx, g_synclog)
-        self._logger.addRollerHandler()
-        self._handler = ViewHandler(ctx, self.updateLog)
-        self._logger.addLogHandler(self._handler)
         self._logger.logp(INFO, 'ReplicatorManager', '__init__', 'initialization completed')
-        self._view.initLogger(*self._logger.getLogContent(True))
         self._delai = 60
         self._java = g_extension, g_java, g_script
         self._extensions = getExtensions()
@@ -119,9 +117,6 @@ class ReplicatorManager():
             self._model.initReplicator()
             self._view.setToggleState(*self._model.initToggleState(0))
             self._view.enableButtons(True)
-
-    def updateLog(self, msg):
-        self._view.updateLog(msg)
 
 # XCloseListener
     def queryClosing(self, _source, ownership):
@@ -152,13 +147,9 @@ class ReplicatorManager():
         self._dispose()
         print("ReplicatorManager.notifyTermination() 1")
 
-    def clearLog(self):
-        self._logger.clearLogger()
-        self._view.initLogger(*self._logger.getLogContent(True))
-
-    def showLog(self, state):
-        print("ReplicatorManager.showLog() 1 state: %s" % state)
-        self._view.setLogState(*self._model.getLogState(state))
+    def viewLog(self):
+        logger = LoggerPool(self._ctx).getNamedLogger(g_synclog)
+        showLogger(self._ctx, Name=g_synclog, Logger=logger)
 
     def closeReplicator(self):
         self._shutDown()
@@ -192,7 +183,7 @@ class ReplicatorManager():
         indicator = self._view.getIndicator()
         print("ReplicatorManager._startReplicator() 2")
 
-        task = Replicator(self._ctx, self.onReplicationEnd, self._data)
+        task = Synchronize(self._ctx, self.onReplicationEnd, self._data)
         runner = Runner(self._ctx, task, self._cancel, indicator, self._logger)
         runner.start()
 
@@ -203,8 +194,6 @@ class ReplicatorManager():
         self._cancel.set(disposed=terminate)
         self._view.setLabelState(self._model.getLabelState(2))
         self._cancelTimer()
-        self._logger.removeLogHandler(self._handler)
-        self._logger.removeRollerHandler()
 
     def _dispose(self):
         self._view.enableButtons(False)

@@ -29,18 +29,18 @@
 
 from ...unotool.layout import Layout
 
-from ...unotool import getContainerWindow
+from ...unotool.helper import getContainerWindow
 
 from ...configuration import g_identifier
 
 
-class LogWindow():
+class LogView():
     def __init__(self, ctx, window, handler):
         self._window = getContainerWindow(ctx, window.getPeer(), handler, g_identifier, 'LogOption')
         self._layout = Layout(self._window, **self._getLayouts())
         self._window.setVisible(True)
 
-# LogWindow getter methods
+# LogView getter methods
     def getLayout(self):
         return self._layout
 
@@ -53,7 +53,7 @@ class LogWindow():
     def getRollerHandler(self):
         return self._getRollerHandler().State
 
-# LogWindow setter methods
+# LogView setter methods
     def dispose(self):
         if self._layout:
             self._layout.dispose()
@@ -75,29 +75,28 @@ class LogWindow():
     def updateLoggers(self, loggers):
         self._getLoggers().Model.StringItemList = loggers
 
-    def setLogSetting(self, enabled, level, index, roller):
-        self._getHandler(index + 1).State = 1
-        self._getRollerHandler().State = int(roller)
-        self._getLevel().selectItemPos(level, True)
-        self.enableLogger(enabled)
-
-    def enableViewer(self, enabled):
-        self._getViewer().Model.Enabled = enabled
-
-    def enableRoller(self, enabled):
-        self._getRollerHandler().Model.Enabled = enabled
-
-    def enableLogger(self, enabled):
+    def setLogSetting(self, enabled, index, handler, roller):
         self._getLogger().State = int(enabled)
-        self._getLevelLabel().Model.Enabled = enabled
-        self._getLevel().Model.Enabled = enabled
+        self._setLogHandler(handler)
+        self._getRollerHandler().State = int(roller)
+        self.enableLogger(enabled, index)
+
+    def enableLogger(self, enabled, index):
+        self._enableLogLevel(enabled, index)
         self._getConsoleHandler().Model.Enabled = enabled
         control = self._getFileHandler()
         control.Model.Enabled = enabled
         isfile = enabled and control.State
-        self._getRollerHandler().Model.Enabled = isfile
+        self.enableRoller(isfile)
         self.enableViewer(isfile)
 
+    def enableRoller(self, enabled):
+        self._getRollerHandler().Model.Enabled = enabled
+
+    def enableViewer(self, enabled):
+        self._getViewer().Model.Enabled = enabled
+
+# LogView private methods
     def _getLayouts(self):
         return {'horizontals': self._getHorizontals(),
                 'tops': self._getTops()}
@@ -110,7 +109,21 @@ class LogWindow():
     def _getTops(self):
         yield self._getLogger()
 
-# LogWindow private control methods
+    def _enableLogLevel(self, enabled, index):
+        self._getLevelLabel().Model.Enabled = enabled
+        control = self._getLevel()
+        control.Model.Enabled = enabled
+        position = index if enabled else control.getSelectedItemPos()
+        if position != -1:
+            control.selectItemPos(position, enabled)
+
+    def _setLogHandler(self, handler):
+        if handler:
+            self._getFileHandler().State = 1
+        else:
+            self._getConsoleHandler().State = 1
+
+# LogView private control methods
     def _getFixedLine(self):
         return self._window.getControl('FixedLine1')
 
@@ -128,9 +141,6 @@ class LogWindow():
 
     def _getLevel(self):
         return self._window.getControl('ListBox2')
-
-    def _getHandler(self, index):
-        return self._window.getControl(f'OptionButton{index}')
 
     def _getConsoleHandler(self):
         return self._window.getControl('OptionButton1')

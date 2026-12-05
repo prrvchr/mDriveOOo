@@ -31,7 +31,7 @@ from ...unotool.layout import Layout
 
 from ...unotool.sublayout import SubLayout
 
-from ...unotool import getContainerWindow
+from ...unotool.helper import getContainerWindow
 
 from ...configuration import g_identifier
 

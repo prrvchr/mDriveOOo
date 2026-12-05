@@ -49,7 +49,7 @@ from ..datasource import DataSource
 
 from ..config.configuration import State
 
-from ..dbtool import getDriverPropertyInfos
+from ..dbtool.helper import getDriverPropertyInfos
 
 from ..configuration import g_protocol
 from ..configuration import g_version

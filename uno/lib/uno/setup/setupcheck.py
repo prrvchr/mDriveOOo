@@ -33,10 +33,10 @@ from com.sun.star.awt import XCallback
 
 from .setupstate import SetupState
 
-from ..unotool import getCallBack
-from ..unotool import getResourceLocation
-from ..unotool import getSimpleFile
-from ..unotool import getStringResource
+from ..unotool.helper import getCallBack
+from ..unotool.helper import getResourceLocation
+from ..unotool.helper import getSimpleFile
+from ..unotool.helper import getStringResource
 
 from .task.helper import checkAgent
 from .task.helper import checkExtension
@@ -143,12 +143,12 @@ class SetupCheck(unohelper.Base,
                  Check):
     def __init__(self, ctx, callback, /, database=None, java=None, agent=None, python=False, extensions=None, mode=None, progress=None, **kwargs):  # noqa
         Check.__init__(self, ctx, database=database, java=java, agent=agent, python=python, extensions=extensions, mode=mode)
-        self._delai = 0.1
+        self._delai = 0.05
         self._callback = callback
         self._progress = progress
         self._kwargs = kwargs
         self._resolver = getStringResource(ctx, g_identifier, g_resource, 'SetupCheck') if progress else None
-        self._asyncCall = getCallBack(ctx) if callback else None
+        self._asyncCall = getCallBack(ctx)
         self._timer = None
         self._cancelled = False
         self._step = 0
@@ -156,7 +156,7 @@ class SetupCheck(unohelper.Base,
         self._total += sum(1 for x in (database, java, java, java and agent, python) if x)
 
     def start(self):
-        self._call()
+        self._schedule(0.01)
 
     def cancel(self):
         self._cancelled = True
@@ -167,34 +167,55 @@ class SetupCheck(unohelper.Base,
             self._timer.cancel()
             self._timer = None
 
-    def notify(self, _data):
+    # XCallback (always executed on the VCL UI thread)
+    def notify(self, data):
+        if self._cancelled:
+            return
+        action, payload = data
+        if action == 'start':
+            if self._progress:
+                self._progress.start(self._resolver.resolveString(10101), self._total)
+        elif action == 'step':
+            if self._progress:
+                step, resource, args = payload
+                self._progress.setText(self._resolver.resolveString(resource) % args)
+                self._progress.setValue(step)
+        elif action == 'done':
+            if self._callback:
+                self._callback(self._state, **self._kwargs)
+
+    # Execution of steps on a worker thread (never on the VCL thread)
+    def _run(self):
         try:
             if self._cancelled:
                 return
             if self._progress and self._step == 0:
-                self._progress.start(self._resolver.resolveString(10101), self._total)
+                self._call(('start', None))
 
             resource, args, call, *kwargs = next(self._steps)
             call(*kwargs)
 
             if self._cancelled:
                 return
+            self._step += 1
             if self._progress:
-                self._step += 1
-                self._progress.setText(self._resolver.resolveString(resource) % args)
-                self._progress.setValue(self._step)
-            self._timer = Timer(self._delai, self._call)
-            self._timer.start()
+                self._call(('step', (self._step, resource, args)))
+            self._schedule(self._delai)
 
         except StopIteration:
-            if self._callback:
-                self._callback(self._state, **self._kwargs)
+            self._call(('done', None))
 
         except Exception:
-            if self._callback:
-                self._callback(SetupState(False), **self._kwargs)
+            self._state = SetupState(False)
+            self._call(('done', None))
 
-    def _call(self):
+    def _schedule(self, delay):
+        if not self._cancelled:
+            self._timer = Timer(delay, self._run)
+            self._timer.daemon = True
+            self._timer.start()
+
+    def _call(self, data):
         call = self._asyncCall
         if not self._cancelled and call is not None:
-            call.addCallback(self, None)
+            call.addCallback(self, data)

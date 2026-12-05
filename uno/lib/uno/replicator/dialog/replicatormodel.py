@@ -29,9 +29,9 @@
 
 from com.sun.star.awt import Rectangle
 
-from ...unotool import getConfiguration
-from ...unotool import getStringResource
-from ...unotool import saveWindowPosSize
+from ...unotool.helper import getConfiguration
+from ...unotool.helper import getStringResource
+from ...unotool.helper import saveWindowPosSize
 
 from ...configuration import g_extension
 from ...configuration import g_identifier

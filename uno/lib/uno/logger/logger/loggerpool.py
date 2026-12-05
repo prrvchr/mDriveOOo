@@ -34,7 +34,7 @@ from com.sun.star.logging import XLoggerPool2  # @UnresolvedImport
 
 from .logger import Logger
 
-from ..unotool import getStringResourceWithLocation
+from ..unotool.helper import getStringResourceWithLocation
 
 from threading import Lock
 

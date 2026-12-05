@@ -42,11 +42,11 @@ from ..unotool.layout import Layout
 
 from ..unotool.sublayout import SubLayout
 
-from ..unotool import getContainerWindow
-from ..unotool import getDialog
-from ..unotool import getParentWindow
-from ..unotool import setWindowPosSize
-from ..unotool import getTopWindow
+from ..unotool.helper import getContainerWindow
+from ..unotool.helper import getDialog
+from ..unotool.helper import getParentWindow
+from ..unotool.helper import setWindowPosSize
+from ..unotool.helper import getTopWindow
 
 from ..configuration import g_identifier
 
@@ -183,7 +183,6 @@ class WizardView():
         service = 'com.sun.star.awt.UnoControlRoadmapModel'
         model = self._window.Model.createInstance(service)
         model.Name = self._name
-        model.Text = title
         frame = self._getRoadmapFrame().Model
         model.PositionX = frame.PositionX + 1
         model.PositionY = frame.PositionY + 1
@@ -191,6 +190,7 @@ class WizardView():
         model.Height = frame.Height - 2
         model.Width = frame.Width - 2
         model.TabIndex = tabindex
+        model.Text = title
         return model
 
     def _getLayout(self):

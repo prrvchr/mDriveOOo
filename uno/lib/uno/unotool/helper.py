@@ -457,15 +457,6 @@ def getParentWindow(ctx, parent=None):
     return parent
 
 
-def getDialogPosSize1(ctx, extension, xdl, point=None, unit=APPFONT):
-    dialog = getDialog(ctx, extension, xdl)
-    size = dialog.convertSizeToPixel(Size(dialog.Model.Width, dialog.Model.Height), unit)
-    dialog.dispose()
-    if point is None:
-        point = Point(0, 0)
-    return Rectangle(point.X, point.Y, size.Width, size.Height)
-
-
 def getTopWindow(ctx, name):
     service = 'com.sun.star.frame.TaskCreator'
     arguments = {'FrameName': name}
@@ -548,11 +539,11 @@ def saveWindowPosSize(config, possize, prop):
         config.commitChanges()
 
 
-def getWindowHeight(frame, offset):
+def getWindowHeight(frame, height, offset):
     window = frame.getContainerWindow()
-    size = window.getPosSize()
+    height = height if height else window.getPosSize().Height
     point = window.convertPointToPixel(Point(0, offset), APPFONT)
-    return Point(size.Height, point.Y)
+    return Point(height, point.Y)
 
 
 def setWindowHeight(frame, point, factor=1):

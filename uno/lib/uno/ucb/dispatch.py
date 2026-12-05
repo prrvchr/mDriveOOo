@@ -40,10 +40,10 @@ from com.sun.star.frame import XNotifyingDispatch
 from com.sun.star.frame.DispatchResultState import SUCCESS
 from com.sun.star.frame.DispatchResultState import FAILURE
 
-from .unotool import createService
-from .unotool import getConfiguration
-from .unotool import getDesktop
-from .unotool import getLastNamedParts
+from .unotool.helper import createService
+from .unotool.helper import getConfiguration
+from .unotool.helper import getDesktop
+from .unotool.helper import getLastNamedParts
 
 from .config.configuration import g_sep
 

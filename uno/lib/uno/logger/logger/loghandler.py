@@ -37,11 +37,8 @@ from com.sun.star.awt import XCallback
 
 from com.sun.star.logging import XLogHandler
 
-from .helper import getRollerHandlerUrl
-
-from ..unotool import createService
-from ..unotool import getCallBack
-from ..unotool import getSimpleFile
+from ..unotool.helper import createService
+from ..unotool.helper import getCallBack
 
 from threading import Lock
 from threading import Timer
@@ -84,7 +81,7 @@ class BaseHandler(unohelper.Base,
         pass
 
     def publish(self, _record):
-        return False
+        raise NotImplementedError
 
     # XComponent
     def dispose(self):
@@ -99,46 +96,6 @@ class BaseHandler(unohelper.Base,
         self._listeners.discard(listener)
 
 
-class RollerHandler(BaseHandler):
-    def __init__(self, ctx, name, level=ALL):
-        super().__init__(ctx, level)
-        self._url = getRollerHandlerUrl(ctx, name)
-        self._sf = getSimpleFile(ctx)
-        self._out = createService(ctx, 'com.sun.star.io.TextOutputStream')
-        self._out.setEncoding(self._encoding)
-
-# XLogHandler
-    @BaseHandler.Encoding.setter
-    def Encoding(self, value):
-        self._encoding = value
-        self._out.setEncoding(value)
-
-    def publish(self, record):
-        if self._level <= record.Level < OFF:
-            self._publishRecord(record)
-            return True
-        return False
-
-    def clearLogger(self):
-        if self._sf.exists(self._url):
-            self._sf.kill(self._url)
-
-    def _publishRecord(self, record):
-        if not self._sf.exists(self._url):
-            msg = self._formatter.getHead()
-            self._publishMessage(msg)
-        msg = self._formatter.format(record)
-        self._publishMessage(msg)
-
-    def _publishMessage(self, msg):
-        output = self._sf.openFileWrite(self._url)
-        output.seek(output.getLength())
-        self._out.setOutputStream(output)
-        self._out.writeString(msg)
-        self._out.getOutputStream().flush()
-        self._out.getOutputStream().closeOutput()
-
-
 class ViewHandler(BaseHandler):
     def __init__(self, ctx, callback, level=ALL, delay=0.05):
         super().__init__(ctx, level)
@@ -147,11 +104,19 @@ class ViewHandler(BaseHandler):
         self._async = getCallBack(ctx)
         self._lock = Lock()
         self._buffer = []
+        self._reset = False
         self._scheduled = False
         self._timer = None
 
-    def setHead(self):
-        self._publish(self._formatter.getHead())
+    def reset(self, content=''):
+        with self._lock:
+            if self._timer:
+                self._timer.cancel()
+                self._timer = None
+            self._buffer.insert(0, content)
+            self._reset = True
+            self._scheduled = True
+            self._scheduleAsync()
 
     def publish(self, record):
         if self._level <= record.Level < OFF and self._callback:
@@ -162,10 +127,12 @@ class ViewHandler(BaseHandler):
     def flush(self):
         with self._lock:
             text = ''.join(self._buffer)
+            reset = self._reset
             self._buffer.clear()
+            self._reset = False
             self._scheduled = False
-        if text and self._callback:
-            self._callback(text)
+        if (text or reset) and self._callback:
+            self._callback(text, reset)
 
     def dispose(self):
         with self._lock:

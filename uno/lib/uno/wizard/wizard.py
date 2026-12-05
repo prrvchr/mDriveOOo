@@ -58,7 +58,7 @@ from .wizardhandler import WindowHandler
 
 from ..logger.helper import getLogger
 
-from ..unotool import hasInterface
+from ..unotool.helper import hasInterface
 
 from ..configuration import g_extension
 

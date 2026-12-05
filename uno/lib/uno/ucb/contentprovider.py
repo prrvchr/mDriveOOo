@@ -46,7 +46,7 @@ from .datasource import DataSource
 
 # from .ucp import ErrorContent
 
-from .unotool import getUrlTransformer
+from .unotool.helper import getUrlTransformer
 
 from .helper import getPresentationUrl
 

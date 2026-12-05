@@ -59,8 +59,8 @@ from .helper import getDataBaseTables
 from .helper import getDriver
 from .helper import getDriverInfos
 
-from ..unotool import checkVersion
-from ..unotool import getSimpleFile
+from ..unotool.helper import checkVersion
+from ..unotool.helper import getSimpleFile
 
 from ..dbconfig import g_catalog
 from ..dbconfig import g_csv

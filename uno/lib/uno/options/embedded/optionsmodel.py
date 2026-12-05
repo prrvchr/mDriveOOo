@@ -32,9 +32,9 @@ from com.sun.star.logging.LogLevel import SEVERE
 
 from com.sun.star.uno import Exception as UnoException
 
-from ..unotool import createService
-from ..unotool import getConfiguration
-from ..unotool import getStringResource
+from ..unotool.helper import createService
+from ..unotool.helper import getConfiguration
+from ..unotool.helper import getStringResource
 
 from ..jdbcdriver.configuration import g_service as jdbc
 

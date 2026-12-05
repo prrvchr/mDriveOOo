@@ -31,12 +31,12 @@ import uno
 
 from ...runner.error import RunnerException
 
-from ...unotool import checkVersion
-from ...unotool import createService
-from ...unotool import getExtensionVersion
-from ...unotool import getConfiguration
-from ...unotool import getPathSubstitution
-from ...unotool import getPropertyValueSet
+from ...unotool.helper import checkVersion
+from ...unotool.helper import createService
+from ...unotool.helper import getExtensionVersion
+from ...unotool.helper import getConfiguration
+from ...unotool.helper import getPathSubstitution
+from ...unotool.helper import getPropertyValueSet
 
 from ...configuration import g_extension
 

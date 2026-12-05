@@ -63,13 +63,13 @@ from com.sun.star.sdbc.DataType2 import BOOLEAN                  # noqa
 
 from .object import Object
 
-from ..unotool import checkVersion
-from ..unotool import createService
-from ..unotool import getDefaultPropertyValueSet
-from ..unotool import getPropertyValueSet
-from ..unotool import getResourceLocation
-from ..unotool import getUrlPresentation
-from ..unotool import hasInterface
+from ..unotool.helper import checkVersion
+from ..unotool.helper import createService
+from ..unotool.helper import getDefaultPropertyValueSet
+from ..unotool.helper import getPropertyValueSet
+from ..unotool.helper import getResourceLocation
+from ..unotool.helper import getUrlPresentation
+from ..unotool.helper import hasInterface
 
 from ..dbqueries import getSqlQuery
 

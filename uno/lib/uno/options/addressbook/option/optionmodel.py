@@ -27,8 +27,8 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from ...unotool import createService
-from ...unotool import getStringResource
+from ...unotool.helper import createService
+from ...unotool.helper import getStringResource
 
 from ...dbinit import getDataSourceUrl
 

@@ -29,8 +29,8 @@
 
 from .dialog.setuphandler import SetupListener
 
-from ..unotool import executeDesktopDispatch
-from ..unotool import findFrame
+from ..unotool.helper import executeDesktopDispatch
+from ..unotool.helper import findFrame
 
 from ..config.configuration import g_setup
 

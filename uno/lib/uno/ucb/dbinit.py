@@ -38,9 +38,10 @@ from com.sun.star.sdbc import KeyRule
 from com.sun.star.sdbcx import CheckOption
 from com.sun.star.sdbcx import PrivilegeObject
 
-from .dbtool import getConnectionUrl
-from .dbtool import getTablePrivileges
-from .dbtool import getPrivileges
+from .dbtool.dbinit import getPrivileges
+
+from .dbtool.helper import getConnectionUrl
+from .dbtool.helper import getTablePrivileges
 
 from .dbqueries import getSqlQuery
 

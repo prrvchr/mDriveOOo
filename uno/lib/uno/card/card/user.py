@@ -37,7 +37,7 @@ from .helper import getSqlException
 from .helper import getUserId
 from .helper import getUserSchema
 
-from ..unotool import getConnectionMode
+from ..unotool.helper import getConnectionMode
 
 from ..configuration import g_extension
 

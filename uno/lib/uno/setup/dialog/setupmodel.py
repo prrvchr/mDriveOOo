@@ -39,10 +39,10 @@ from ...config.configuration import State
 
 from ...runner.runner import Runner
 
-from ...unotool import deregisterStartupJob
-from ...unotool import getConfiguration
-from ...unotool import getStringResource
-from ...unotool import saveWindowPosSize
+from ...unotool.helper import deregisterStartupJob
+from ...unotool.helper import getConfiguration
+from ...unotool.helper import getStringResource
+from ...unotool.helper import saveWindowPosSize
 
 from ...configuration import g_extension
 from ...configuration import g_identifier

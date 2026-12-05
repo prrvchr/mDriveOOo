@@ -37,16 +37,16 @@ from com.sun.star.sdbc.DataType import VARCHAR
 
 from .dbtool.array import Array
 
-from .unotool import generateUuid
+from .unotool.helper import generateUuid
 
 from .dbqueries import getSqlQuery
 
-from .dbtool import createUser
-from .dbtool import currentDateTimeInTZ
-from .dbtool import currentUnoDateTime
-from .dbtool import getDataSourceCall
-from .dbtool import getDataSourceConnection
-from .dbtool import getDataFromResult
+from .dbtool.helper import createUser
+from .dbtool.helper import currentDateTimeInTZ
+from .dbtool.helper import currentUnoDateTime
+from .dbtool.helper import getDataSourceCall
+from .dbtool.helper import getDataSourceConnection
+from .dbtool.helper import getDataFromResult
 
 from .logger.helper import getLogger
 

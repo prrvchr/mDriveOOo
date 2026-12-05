@@ -44,14 +44,11 @@ class WindowHandler(unohelper.Base,
         self._manager = manager
 
     # XContainerWindowEventHandler
-    def callHandlerMethod(self, _dialog, event, method):
+    def callHandlerMethod(self, _dialog, _event, method):
         try:
             handled = False
-            if method == 'ClearLog':
-                self._manager.clearLog()
-                handled = True
-            elif method == 'ShowLog':
-                self._manager.showLog(event.Source.Model.State)
+            if method == 'ViewLog':
+                self._manager.viewLog()
                 handled = True
             elif method == 'CloseReplicator':
                 self._manager.closeReplicator()
@@ -61,8 +58,7 @@ class WindowHandler(unohelper.Base,
             print("WindowHandler.callHandlerMethod() ERROR: %s" % traceback.format_exc())
 
     def getSupportedMethodNames(self):
-        return ('ClearLog',
-                'ShowLog',
+        return ('ViewLog',
                 'CloseReplicator')
 
 

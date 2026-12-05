@@ -34,8 +34,8 @@ from com.sun.star.awt import XContainerWindowEventHandler
 import traceback
 
 
-class WindowHandler(unohelper.Base,
-                    XContainerWindowEventHandler):
+class LogHandler(unohelper.Base,
+                 XContainerWindowEventHandler):
     def __init__(self, manager):
         self._manager = manager
 
@@ -47,7 +47,7 @@ class WindowHandler(unohelper.Base,
                 self._manager.setLogger(event.Source.getSelectedItem())
                 handled = True
             elif method == 'EnableLogger':
-                self._manager.enableLogger(event.Source.State)
+                self._manager.enableLogger(bool(event.Source.State))
                 handled = True
             elif method == 'ConsoleHandler':
                 self._manager.toggleHandler(0)
@@ -66,7 +66,7 @@ class WindowHandler(unohelper.Base,
                 handled = True
             return handled
         except Exception:
-            print("WindowHandler.callHandlerMethod() ERROR: %s" % traceback.format_exc())
+            print("LogHandler.callHandlerMethod() ERROR: %s" % traceback.format_exc())
 
     def getSupportedMethodNames(self):
         return ('SetLogger',

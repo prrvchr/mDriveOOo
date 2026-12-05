@@ -27,8 +27,8 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from ..unotool import getPropertyValueSet
-from ..unotool import getInteractionHandler
+from ..unotool.helper import getPropertyValueSet
+from ..unotool.helper import getInteractionHandler
 
 from .oauth2lib import InteractionRequest
 

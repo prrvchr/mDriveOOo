@@ -34,21 +34,19 @@ from com.sun.star.frame import DispatchResultEvent
 
 from com.sun.star.uno import Exception as UnoException
 
-from ...database import DataBase
+from .database import DataBase
 
-from ...provider import Provider
+from .provider import Provider
 
-from ...runner.task import Task
+from .runner.task import Task
 
-from ...user import User
-
-from ...unotool import getNamedValue
-from ...unotool import getJobArguments
+from .unotool.helper import getNamedValue
+from .unotool.helper import getJobArguments
 
 import json
 
 
-class Replicator(Task):
+class Synchronize(Task):
     def __init__(self, ctx, callback, data):
         super().__init__(ctx, 'Replicator')
         print("Replicator.__init__() 1")
@@ -87,8 +85,9 @@ class Replicator(Task):
             self._database = DataBase(ctx)
         if self._provider is None:
             self._provider = Provider(ctx, self._database)
-        for session in sessions:
-            user = User(ctx, self._provider, self._database, **session)
+        for _session in sessions:
+            # user = User(ctx, self._provider, self._database, **session)
+            user = None
             if user.isOffLine():
                 continue
             users.add(user)

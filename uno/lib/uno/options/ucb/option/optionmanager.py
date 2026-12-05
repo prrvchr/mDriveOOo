@@ -39,11 +39,11 @@ from ..logger.logmanager import LogManager
 
 from .optionhandler import OptionHandler
 
-from ...dbtool import getDataSourceConnection
+from ...dbtool.helper import getDataSourceConnection
 
-from ...unotool import executeDispatch
-from ...unotool import getDesktop
-from ...unotool import getFilePicker
+from ...unotool.helper import executeDispatch
+from ...unotool.helper import getDesktop
+from ...unotool.helper import getFilePicker
 
 
 class OptionManager():

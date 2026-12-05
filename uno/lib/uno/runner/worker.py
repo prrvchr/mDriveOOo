@@ -31,7 +31,7 @@ import unohelper
 
 from com.sun.star.awt import XCallback
 
-from ..unotool import getCallBack
+from ..unotool.helper import getCallBack
 
 from threading import Timer
 import time

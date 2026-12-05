@@ -29,9 +29,9 @@
 
 import uno
 
-from ..unotool import createService
-from ..unotool import executeDesktopDispatch
-from ..unotool import getExtensionVersion
+from ..unotool.helper import createService
+from ..unotool.helper import executeDesktopDispatch
+from ..unotool.helper import getExtensionVersion
 
 from ..config.configuration import State
 

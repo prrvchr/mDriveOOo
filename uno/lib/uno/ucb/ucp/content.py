@@ -61,9 +61,9 @@ from com.sun.star.logging.LogLevel import SEVERE
 
 from ..unolib.unolib import PropertySetInfo
 
-from ..unotool import getNamedValue
-from ..unotool import getProperty
-from ..unotool import hasInterface
+from ..unotool.helper import getNamedValue
+from ..unotool.helper import getProperty
+from ..unotool.helper import hasInterface
 
 from ..helper import getCommandInfo
 from ..helper import getMimeType

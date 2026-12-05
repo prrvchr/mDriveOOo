@@ -27,8 +27,8 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from ..unotool import getStringResource
-from ..unotool import hasInterface
+from ..unotool.helper import getStringResource
+from ..unotool.helper import hasInterface
 
 from ..configuration import g_identifier
 

@@ -40,13 +40,13 @@ from com.sun.star.document import XStorageChangeListener
 
 from com.sun.star.util import XCloseListener
 
-from .unotool import createService
-from .unotool import getDesktop
-from .unotool import getSimpleFile
-from .unotool import getUriFactory
-from .unotool import getUrlTransformer
-from .unotool import hasInterface
-from .unotool import parseUrl
+from .unotool.helper import createService
+from .unotool.helper import getDesktop
+from .unotool.helper import getSimpleFile
+from .unotool.helper import getUriFactory
+from .unotool.helper import getUrlTransformer
+from .unotool.helper import hasInterface
+from .unotool.helper import parseUrl
 
 from .configuration import g_protocol
 from .configuration import g_catalog

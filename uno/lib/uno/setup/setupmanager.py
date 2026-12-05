@@ -35,9 +35,9 @@ from com.sun.star.task import XAsyncJob
 
 from .dialog.setupmanager import SetupManager as Manager
 
-from ..unotool import findFrame
-from ..unotool import getJobArguments
-from ..unotool import notifyDispatch
+from ..unotool.helper import findFrame
+from ..unotool.helper import getJobArguments
+from ..unotool.helper import notifyDispatch
 
 import traceback
 

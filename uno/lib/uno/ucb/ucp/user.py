@@ -39,12 +39,12 @@ from com.sun.star.ucb import IllegalIdentifierException
 from ..oauth20.oauth2tool import getRequest
 from ..oauth20.configuration import g_service
 
-from ..dbtool import currentDateTimeInTZ
-from ..dbtool import currentUnoDateTime
+from ..dbtool.helper import currentDateTimeInTZ
+from ..dbtool.helper import currentUnoDateTime
 
-from ..unotool import generateUuid
-from ..unotool import getProperty
-from ..unotool import getUriFactory
+from ..unotool.helper import generateUuid
+from ..unotool.helper import getProperty
+from ..unotool.helper import getUriFactory
 
 from ..database import DataBase
 

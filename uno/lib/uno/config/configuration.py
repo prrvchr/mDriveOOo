@@ -35,7 +35,6 @@ g_sep = '/'
 g_offset = 11
 g_dialog = 'dialogs'
 g_resource = 'resource'
-g_folderlog = 'log'
 g_requirements = 'requirements.txt'
 
 # Setup frame and Job name

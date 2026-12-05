@@ -43,9 +43,9 @@ from .config.configuration import State
 
 from .helper import getException
 
-from .unotool import createService
-from .unotool import getPropertyValueSet
-from .unotool import getResourceLocation
+from .unotool.helper import createService
+from .unotool.helper import getPropertyValueSet
+from .unotool.helper import getResourceLocation
 
 from .logger.helper import getLogger
 

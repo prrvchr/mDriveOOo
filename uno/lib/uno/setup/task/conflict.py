@@ -36,7 +36,7 @@ from .helper import getInstalledPackages
 from .helper import getOsLocation
 from .helper import parsePackageName
 
-from ...unotool import getResourceLocation
+from ...unotool.helper import getResourceLocation
 
 from ...configuration import g_identifier
 

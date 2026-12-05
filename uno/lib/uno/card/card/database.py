@@ -36,16 +36,16 @@ from com.sun.star.sdbcx.PrivilegeObject import TABLE
 
 from ..dbtool.array import Array
 
-from ..dbtool import createUser
-from ..dbtool import createViews
-from ..dbtool import currentDateTimeInTZ
-from ..dbtool import getDataFromResult
-from ..dbtool import getDataSourceCall
-from ..dbtool import getDriverConnection
-from ..dbtool import getSequenceFromResult
-from ..dbtool import getValueFromResult
+from ..dbtool.helper import createUser
+from ..dbtool.helper import createViews
+from ..dbtool.helper import currentDateTimeInTZ
+from ..dbtool.helper import getDataFromResult
+from ..dbtool.helper import getDataSourceCall
+from ..dbtool.helper import getDriverConnection
+from ..dbtool.helper import getSequenceFromResult
+from ..dbtool.helper import getValueFromResult
 
-from ..unotool import getConfiguration
+from ..unotool.helper import getConfiguration
 
 from ..configuration import g_identifier
 from ..configuration import g_host

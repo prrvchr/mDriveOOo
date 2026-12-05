@@ -31,10 +31,10 @@ from ...setup.setupstate import SetupState
 
 from ...dbinit import getDataSourceUrl
 
-from ...unotool import getConfiguration
-from ...unotool import getResourceLocation
-from ...unotool import getSimpleFile
-from ...unotool import getStringResource
+from ...unotool.helper import getConfiguration
+from ...unotool.helper import getResourceLocation
+from ...unotool.helper import getSimpleFile
+from ...unotool.helper import getStringResource
 
 from ...config.configuration import g_sep
 

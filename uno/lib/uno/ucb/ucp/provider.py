@@ -36,12 +36,12 @@ from com.sun.star.ucb.ConnectionMode import ONLINE
 
 from com.sun.star.ucb import IllegalIdentifierException
 
-from ..unotool import getConnectionMode
-from ..unotool import getConfiguration
-from ..unotool import getResourceLocation
-from ..unotool import getSimpleFile
+from ..unotool.helper import getConnectionMode
+from ..unotool.helper import getConfiguration
+from ..unotool.helper import getResourceLocation
+from ..unotool.helper import getSimpleFile
 
-from ..dbtool import currentDateTimeInTZ
+from ..dbtool.helper import currentDateTimeInTZ
 
 from ..configuration import g_identifier
 from ..configuration import g_scheme

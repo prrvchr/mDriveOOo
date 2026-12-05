@@ -38,12 +38,12 @@ from com.sun.star.sdbc import KeyRule
 
 from com.sun.star.sdbcx import CheckOption
 
-from .unotool import getPropertyValueSet
+from .unotool.helper import getPropertyValueSet
 
-from .dbtool import getConnectionUrl
-from .dbtool import getDataSourceCall
-from .dbtool import getDataSourceConnection
-from .dbtool import getDriverInfos
+from .dbtool.helper import getConnectionUrl
+from .dbtool.helper import getDataSourceCall
+from .dbtool.helper import getDataSourceConnection
+from .dbtool.helper import getDriverInfos
 
 from .dbconfig import g_catalog
 from .dbconfig import g_folder

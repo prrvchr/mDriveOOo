@@ -33,7 +33,7 @@ from ..setup.setupcheck import Check
 
 from ..dbinit import getDataSourceUrl
 
-from ..dbtool import getSqlException as getException
+from ..dbtool.helper import getSqlException as getException
 
 from ..logger.helper import getLogger
 

@@ -37,8 +37,8 @@ from .optionhandler import OptionHandler
 
 from ..logger.logmanager import LogManager
 
-from ...unotool import createService
-from ...unotool import getDesktop
+from ...unotool.helper import createService
+from ...unotool.helper import getDesktop
 
 from ...configuration import g_implementation
 from ...configuration import g_protocol

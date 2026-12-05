@@ -39,8 +39,9 @@ from .error import RunnerException
 
 from .indicators import Indicators
 
-from ..unotool import getCallBack
+from ..unotool.helper import getCallBack
 
+from queue import SimpleQueue
 from threading import Timer
 import time
 import traceback
@@ -54,6 +55,7 @@ class Runner(unohelper.Base,
         self._indicators = Indicators(task.getMessage(1), cancel, indicator)
         self._logger = logger
         self._total = task.total
+        self._queue = SimpleQueue()
         self._asyncCall = getCallBack(ctx)
 
     def addStatusIndicator(self, indicator):
@@ -63,111 +65,130 @@ class Runner(unohelper.Base,
         self._indicators.removeIndicator(indicator)
 
     def start(self):
-        self._call()
+        self._schedule(0.01)
 
+    # XCallback (always executed on the VCL UI thread)
     def notify(self, _data):
         try:
-            start = time.perf_counter()
+            action, payload = self._queue.get_nowait()
+            if action == 'init':
+                total, step = payload
+                if self._indicators.init(total, step) and self._logger:
+                    self._logger.logp(INFO, 'Runner', 'start', self._task.getMessage(1))
+            elif action == 'extend':
+                total, step = payload
+                if self._indicators.hasIndicator():
+                    msg = self._task.getMessage(2)
+                    self._indicators.start(msg, total)
+                    self._indicators.set(msg, step)
+                    if self._logger:
+                        self._logger.logp(INFO, 'Runner', 'extended', msg)
+            elif action == 'step':
+                resource, options, step = payload
+                if self._indicators.hasIndicator():
+                    msg = self._task.resolveString(resource, *options)
+                    self._indicators.set(msg, step)
+                    if self._logger:
+                        self._logger.logp(INFO, *self._getLogInfos(resource, msg))
+            elif action == 'value':
+                self._indicators.setValue(payload)
+            elif action == 'skip':
+                if self._indicators.hasIndicator():
+                    msg = self._task.getMessage(3)
+                    self._indicators.set(msg, payload)
+                    if self._logger:
+                        self._logger.logp(SEVERE, 'Runner', 'skipSteps', msg)
+            elif action == 'finalize':
+                resource, options, total = payload
+                if self._indicators.hasIndicator():
+                    msg = self._task.resolveString(resource, *options)
+                    self._indicators.set(msg, total)
+                    if self._logger:
+                        self._logger.logp(INFO, *self._getLogInfos(resource, msg))
+            elif action == 'stop':
+                if self._indicators.hasIndicator():
+                    self._indicators.end()
+                    if self._logger:
+                        self._logger.logp(INFO, 'Runner', 'stop', self._task.getMessage(4))
+                self._task.callback()
+            elif action == 'cancel':
+                if self._indicators.hasIndicator():
+                    self._indicators.end()
+                    if self._logger:
+                        self._logger.logp(SEVERE, 'Runner', 'CancelException', self._task.getMessage(5))
+                self._task.callback(False)
+            elif action == 'error':
+                err, cause, trace = payload
+                if self._indicators.hasIndicator():
+                    self._indicators.end()
+                    if self._logger:
+                        msg = self._task.getMessage(6, cause, trace)
+                        self._logger.logp(SEVERE, 'Runner', err.__class__.__name__, msg)
+                self._task.callback(False, err)
+        except Exception:
+            print("Runner.notify() ERROR: %s" % traceback.format_exc())
 
-            if self._indicators.init(self._total, self._task.step) and self._logger:
-                self._logger.logp(INFO, 'Runner', 'start', self._task.getMessage(1))
+    # Worker thread (never on the VCL thread)
+    def _run(self):
+        call = None
+        try:
+            start = time.perf_counter()
+            self._call(('init', (self._total, self._task.step)))
 
             if self._cancel.isSet():
                 raise CancelException()
 
             if self._task.isExtended(self._total):
                 self._total = self._task.total
-                if self._indicators.hasIndicator():
-                    msg = self._task.getMessage(2)
-                    self._indicators.start(msg, self._task.total)
-                    self._indicators.set(msg, self._task.step)
-                    if self._logger:
-                        self._logger.logp(INFO, 'Runner', 'extended', msg)
+                self._call(('extend', (self._total, self._task.step)))
 
             resource, options, call, *args = next(self._task.steps)
-
-            if self._indicators.hasIndicator():
-                msg = self._task.resolveString(resource, *options)
-                self._indicators.set(msg, self._task.step)
-                if self._logger:
-                    self._logger.logp(INFO, *self._getLogInfos(resource, msg))
+            self._call(('step', (resource, options, self._task.step)))
 
             call(*args)
             self._task.step += 1
             delay = (time.perf_counter() - start) * self._task.delay
 
-            # FIXME: If we want an indicator that reaches the end, we must update its value separately.
-            # FIXME: If it’s too fast, it might give the impression that the progress bar does not reach the end.
             if self._indicators.hasIndicator():
                 if self._task.step == self._total:
                     delay = max(0.1, delay)
-                self._indicators.setValue(self._task.step)
-            Timer(delay, self._call).start()
+                self._call(('value', self._task.step))
+
+            self._schedule(delay)
 
         except StopIteration:
-            try:
-                if self._indicators.hasIndicator():
-                    self._indicators.end()
-                    if self._logger:
-                        msg = self._task.getMessage(4)
-                        self._logger.logp(INFO, 'Runner', 'stop', msg)
-                self._task.callback()
-            except Exception:
-                print("Runner.notify() StopIteration ERROR: %s" % traceback.format_exc())
+            self._call(('stop', None))
 
         except CancelException:
-            try:
-                self._finalize()
-                if self._indicators.hasIndicator():
-                    self._indicators.end()
-                    if self._logger:
-                        msg = self._task.getMessage(5)
-                        self._logger.logp(SEVERE, 'Runner', 'CancelException', msg)
-                print("Runner.CancelException msg: %s" % self._task.getMessage(5))
-                self._task.callback(False)
-            except Exception:
-                print("Runner.notify() CancelException ERROR: %s" % traceback.format_exc())
+            self._finalize()
+            self._call(('cancel', None))
 
         except RunnerException as e:
-            try:
-                self._finalize()
-                if self._indicators.hasIndicator():
-                    self._indicators.end()
-                    if self._logger:
-                        msg = self._task.getMessage(6, e.cause, e.trace)
-                        self._logger.logp(SEVERE, 'Runner', 'RunnerException', msg)
-                self._task.callback(False, e)
-            except Exception:
-                print("Runner.notify() RunnerException ERROR: %s" % e.trace)
-            print("Runner.notify() RunnerException ERROR: %s" % e.trace)
+            self._finalize()
+            self._call(('error', (e, e.cause, e.trace)))
 
         except Exception as e:
             try:
                 skipped = self._task.skipSteps()
                 if skipped > 0:
                     self._task.step += skipped
-                    if self._indicators.hasIndicator():
-                        msg = self._task.getMessage(3)
-                        self._indicators.set(msg, self._task.step)
-                        if self._logger:
-                            self._logger.logp(SEVERE, 'Runner', 'skipSteps', msg)
-                    Timer(self._task.delay, self._call).start()
+                    self._call(('skip', self._task.step))
+                    self._schedule(self._task.delay)
                 else:
                     self._finalize()
                     trace = traceback.format_exc()
-                    if self._indicators.hasIndicator():
-                        self._indicators.end()
-                        if self._logger:
-                            error = e.__class__.__name__
-                            msg = self._task.getMessage(6, error, trace)
-                            self._logger.logp(SEVERE, 'Runner', 'Exception', msg)
-                    self._task.callback(False, RunnerException(e, trace))
+                    self._call(('error', (RunnerException(e, trace), e.__class__.__name__, trace)))
             except Exception:
-                print("Runner.notify() Exception ERROR: %s" % traceback.format_exc())
-            print("Runner.notify() Exception call: %s" % call)
-            print("Runner.notify() Exception ERROR: %s" % traceback.format_exc())
+                print("Runner._run() Exception ERROR: %s" % traceback.format_exc())
+            print("Runner._run() Exception call: %s" % call)
 
-    def _call(self):
+    def _schedule(self, delay):
+        timer = Timer(delay, self._run)
+        timer.daemon = True
+        timer.start()
+
+    def _call(self, data):
+        self._queue.put(data)
         self._asyncCall.addCallback(self, None)
 
     def _finalize(self):
@@ -176,11 +197,7 @@ class Runner(unohelper.Base,
             return
         resource, options, call, *args = step
         call(*args)
-        if self._indicators.hasIndicator():
-            msg = self._task.resolveString(resource, *options)
-            self._indicators.set(msg, self._total)
-            if self._logger:
-                self._logger.logp(INFO, *self._getLogInfos(resource, msg))
+        self._call(('finalize', (resource, options, self._total)))
 
     def _getLogInfos(self, resource, msg):
         return self._task.getClass(resource), self._task.getMethod(resource), msg

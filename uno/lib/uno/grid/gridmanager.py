@@ -37,9 +37,9 @@ from .gridview import GridView
 
 from .gridhandler import WindowHandler
 
-from ...unotool import createService
-from ...unotool import getConfiguration
-from ...unotool import getPropertyValue
+from ...unotool.helper import createService
+from ...unotool.helper import getConfiguration
+from ...unotool.helper import getPropertyValue
 
 from ...configuration import g_identifier
 

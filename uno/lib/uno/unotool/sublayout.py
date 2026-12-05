@@ -35,6 +35,9 @@ from com.sun.star.awt import WindowEvent
 
 from com.sun.star.awt import XWindowListener
 
+from contextlib import contextmanager
+from threading import Timer
+
 
 class SubLayout(unohelper.Base,
                 XWindowListener):
@@ -61,6 +64,36 @@ class SubLayout(unohelper.Base,
         """Rectangle: The factory dimensions of the root layout."""
         return self._layout.size
 
+    @property
+    def isSuspended(self):
+        return self._layout.isSuspended
+
+    @property
+    def isDisposed(self):
+        return self._layout.isDisposed
+
+    @contextmanager
+    def suspended(self, delay=0.05, resize=False):
+        self.setSuspended(True)
+        try:
+            yield
+        finally:
+            if delay > 0:
+                timer = Timer(delay, self.setSuspended, args=(False, resize))
+                timer.daemon = True
+                timer.start()
+            else:
+                self.setSuspended(False, resize)
+
+    def setSuspended(self, suspended, resize=False):
+        if self._layout.isDisposed:
+            return
+        self._layout.setSuspended(suspended, resize)
+        for layout in self._subs:
+            layout.setSuspended(suspended, resize)
+        if not suspended and resize:
+            self._resize()
+
     def addLayout(self, layout):
         """Registers a child layout and immediately synchronizes it with current window deltas.
 
@@ -73,6 +106,8 @@ class SubLayout(unohelper.Base,
         Returns:
             SubLayout: Returns `self` to enable method chaining.
         """
+        if self._layout.isDisposed:
+            return
         if layout not in self._subs:
             self._subs.append(layout)
             event = WindowEvent()
@@ -84,6 +119,11 @@ class SubLayout(unohelper.Base,
         self._layout.updateControl(control)
 
     def dispose(self):
+        if self._layout.isDisposed:
+            return
+        for layout in self._subs:
+            layout.dispose()
+        self._subs.clear()
         self._layout.dispose()
 
     def windowResized(self, event):
@@ -92,8 +132,12 @@ class SubLayout(unohelper.Base,
         Args:
             event (WindowEvent): The UNO window resize event.
         """
+        if self._layout.isDisposed or self._layout.isSuspended:
+            return
         self._layout.windowResized(event)
+        self._resize()
 
+    def _resize(self):
         possize = self.window.getPosSize()
         width = possize.Width - self.size.Width
         height = possize.Height - self.size.Height

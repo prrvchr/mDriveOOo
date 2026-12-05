@@ -37,7 +37,7 @@ from com.sun.star.util.MeasureUnit import APPFONT
 
 from ...unotool.layout import Layout
 
-from ...unotool import getContainerWindow
+from ...unotool.helper import getContainerWindow
 
 from ...configuration import g_identifier
 

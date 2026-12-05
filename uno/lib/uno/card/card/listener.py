@@ -35,20 +35,21 @@ from com.sun.star.lang import XEventListener
 
 from com.sun.star.task import XJobListener
 
-
 import traceback
 
 
 class EventListener(unohelper.Base,
                     XEventListener):
-    def __init__(self, datasource):
-        self._datasource = datasource
+    def __init__(self, name, session, callback):
+        self._name = name
+        self._session = session
+        self._callback = callback
 
 # XEventListener
-    def disposing(self, event):
+    def disposing(self, _event):
         try:
-            print("EventListener.disposing() ******************")
-            self._datasource.closeConnection(event.Source)
+            self._callback(self._name, self._session)
+            self._callback = None
         except Exception:
             print("EventListener.disposing() Error: %s" % traceback.format_exc())
 

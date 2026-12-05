@@ -44,7 +44,7 @@ from .identifier import Identifier
 
 from ..unolib.unolib import PropertySet
 
-from ..unotool import getProperty
+from ..unotool.helper import getProperty
 
 
 class CommandInfo(unohelper.Base,

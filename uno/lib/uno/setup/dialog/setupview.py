@@ -31,14 +31,14 @@ from ...unotool.layout import Layout
 
 from ...runner.progress import Progress
 
-from ...unotool import getContainerWindow
-from ...unotool import getDesktop
-from ...unotool import getDialog
-from ...unotool import getDialogPosSize
-from ...unotool import getTopWindow
-from ...unotool import getWindowPosSize
-from ...unotool import setDialogPosition
-from ...unotool import setWindowPosSize
+from ...unotool.helper import getContainerWindow
+from ...unotool.helper import getDesktop
+from ...unotool.helper import getDialog
+from ...unotool.helper import getDialogPosSize
+from ...unotool.helper import getTopWindow
+from ...unotool.helper import getWindowPosSize
+from ...unotool.helper import setDialogPosition
+from ...unotool.helper import setWindowPosSize
 
 from ...configuration import g_identifier
 

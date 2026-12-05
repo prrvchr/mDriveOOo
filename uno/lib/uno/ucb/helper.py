@@ -37,10 +37,10 @@ from com.sun.star.ucb import InteractiveAugmentedIOException
 
 from com.sun.star.sdb import ParametersRequest
 
-from .unotool import createMessageBox
-from .unotool import getProperty
-from .unotool import getPropertyValue
-from .unotool import parseUrl
+from .unotool.helper import createMessageBox
+from .unotool.helper import getProperty
+from .unotool.helper import getPropertyValue
+from .unotool.helper import parseUrl
 
 from .oauth20.configuration import g_identifier as g_identifier1
 from .oauth20.configuration import g_extension as g_extension1
