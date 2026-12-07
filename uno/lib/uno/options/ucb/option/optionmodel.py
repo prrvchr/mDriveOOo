@@ -77,7 +77,7 @@ class OptionModel():
 
     @property
     def _Timeout(self):
-        timeout = self._config.getByName('ReplicateTimeout')
+        timeout = self._config.getByName('ReplicatorTimeout')
         return timeout // self._factors['Timeout']
 
     @property
@@ -184,7 +184,7 @@ class OptionModel():
 
     def _setTimeout(self, timeout):
         if timeout != self._Timeout:
-            self._config.replaceByName('ReplicateTimeout', timeout * self._factors['Timeout'])
+            self._config.replaceByName('ReplicatorTimeout', timeout * self._factors['Timeout'])
 
     def _setDownload(self, setting):
         if setting != self._Download:

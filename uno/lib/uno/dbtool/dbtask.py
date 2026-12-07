@@ -52,7 +52,7 @@ from .helper import createRoleAndPrivileges
 from .helper import createViews
 from .helper import executeQueries
 from .helper import getConnection
-from .helper import getConnectionInfos
+from .helper import getCreateTableInfos
 from .helper import getDataBaseForeignKeys
 from .helper import getDataBaseIndexes
 from .helper import getDataBaseTables
@@ -60,19 +60,21 @@ from .helper import getDriver
 from .helper import getDriverInfos
 
 from ..unotool.helper import checkVersion
+from ..unotool.helper import getConfiguration
 from ..unotool.helper import getSimpleFile
 
-from ..dbconfig import g_catalog
-from ..dbconfig import g_csv
-from ..dbconfig import g_drvinfos
-from ..dbconfig import g_schema
-from ..dbconfig import g_version
+from ..configuration import g_identifier
+
+from .configuration import g_catalog
+from .configuration import g_drvinfos
+from .configuration import g_schema
+from .configuration import g_version
 
 import traceback
 
 
 class DBTask(Task):
-    def __init__(self, ctx, path, dbname, user, pwd, infos=None):
+    def __init__(self, ctx, path, dbname, user, pwd, **infos):
         super().__init__(ctx, 'dbtool')
         self._path = path
         self._url = path + dbname
@@ -193,16 +195,17 @@ class DBTask(Task):
             trace = traceback.format_exc()
             raise RunnerException(e, trace)
 
-    def stepSetStaticTable(self):
+    def stepSetStaticTable(self, ctx):
         try:
-            setStaticTable(self._statement, self._statics, g_csv, True)
+            csv = getConfiguration(ctx, g_identifier).DataBase.CsvOptions
+            setStaticTable(self._statement, self._statics, csv, True)
         except Exception as e:
             trace = traceback.format_exc()
             raise RunnerException(e, trace)
 
     def stepCreateTables(self):
         try:
-            infos = getConnectionInfos(self._connection, 'AutoIncrementCreation', 'RowVersionCreation')
+            infos = getCreateTableInfos(self._connection, 'AutoIncrementCreation', 'RowVersionCreation')
             createTables(self._tables, getDataBaseTables(self._connection, self._statement, getTables(), getTableNames(), *infos))
         except Exception as e:
             trace = traceback.format_exc()
@@ -286,8 +289,8 @@ class DBTask(Task):
     def _getStepCreateStaticForeignKeys(self, foreignkeys=None):
         return 10901, (), self.stepCreateStaticForeignKeys, foreignkeys
 
-    def _getStepSetStaticTable(self):
-        return 11001, (), self.stepSetStaticTable
+    def _getStepSetStaticTable(self, ctx):
+        return 11001, (), self.stepSetStaticTable, ctx
 
     def _getStepCreateTables(self):
         return 11101, (), self.stepCreateTables

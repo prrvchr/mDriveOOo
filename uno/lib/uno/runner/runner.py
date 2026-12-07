@@ -180,7 +180,7 @@ class Runner(unohelper.Base,
                     self._call(('error', (RunnerException(e, trace), e.__class__.__name__, trace)))
             except Exception:
                 print("Runner._run() Exception ERROR: %s" % traceback.format_exc())
-            print("Runner._run() Exception call: %s" % call)
+            print("Runner._run() Exception call: %s" % traceback.format_exc())
 
     def _schedule(self, delay):
         timer = Timer(delay, self._run)

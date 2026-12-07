@@ -56,22 +56,19 @@ class EventListener(unohelper.Base,
 
 class TerminateListener(unohelper.Base,
                         XTerminateListener):
-    def __init__(self, replicator):
-        self._replicator = replicator
+    def __init__(self, datasource):
+        self._datasource = datasource
 
-# XTerminateListener
-    def queryTermination(self, _event):
-        try:
-            self._replicator.dispose()
-        except Exception:
-            msg = "TerminateListener.queryTermination() Error: %s" % traceback.format_exc()
-            print(msg)
-
-    def notifyTermination(self, event):
+    def queryTermination(self, event):
         pass
 
-    def disposing(self, source):
-        pass
+    def notifyTermination(self, _event):
+        if self._datasource is not None:
+            self._datasource.dispose()
+            self._datasource = None
+
+    def disposing(self, _event):
+        self._datasource = None
 
 
 class JobListener(unohelper.Base,

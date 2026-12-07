@@ -54,8 +54,11 @@ def createStaticForeignKeys(catalog, schema, tables, foreignkeys):
     createForeignKeys(tables, _getForeignKeyItems(catalog, schema, foreignkeys))
 
 
-def setStaticTable(statement, tables, csv, readonly=False):
-    _setStaticTable(statement, tables, csv, readonly)
+def setStaticTable(statement, tables, options, readonly=False):
+    for table in tables:
+        statement.executeUpdate(_getTableSource(table, table + options))
+        if readonly:
+            statement.executeUpdate(_getTableReadOnly(table))
 
 
 def getTableNames():
@@ -135,13 +138,6 @@ def getPrivileges():
     g = '"T"."CatalogName", "T"."SchemaName", "T"."Name", "C"."Column", "P"."Role"'
     s = (','.join(c), ' '.join(f), g)
     return 'SELECT %s FROM %s GROUP BY %s;' % s
-
-
-def _setStaticTable(statement, tables, csv, readonly):
-    for table in tables:
-        statement.executeUpdate(_getTableSource(table, csv % table))
-        if readonly:
-            statement.executeUpdate(_getTableReadOnly(table))
 
 
 def _getTableItems(catalog, schema, statics=None):

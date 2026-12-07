@@ -32,13 +32,14 @@ from com.sun.star.logging.LogLevel import OFF
 
 from ...logger.loggerpool import LoggerPool
 
+from ...config.helper import isRollerHandler
+
 from ...logger.helper import getAvailableLoggers
 from ...logger.helper import getDefaultHandler
 from ...logger.helper import getHandlerIndex
 from ...logger.helper import getIndexLevel
 from ...logger.helper import getLevelIndex
 from ...logger.helper import getLogHandlers
-from ...logger.helper import isRollerHandler
 
 from ...unotool.helper import getConfiguration
 
@@ -91,7 +92,7 @@ class LogModel():
                 config.LogLevel = level
                 self._pool.getNamedLogger(name).Level = level
             if handler != config.DefaultHandler:
-                self._pool.setLoggerRestart(name, config.DefaultHandler, handler)
+                self._pool.setLoggerRestart(name, self._getOldConfig(config), self._getConfig(config, handler))
                 config.DefaultHandler = handler
         if self._config.hasPendingChanges():
             self._config.commitChanges()
@@ -118,5 +119,11 @@ class LogModel():
         self._settings[name][2] = self._getLogHandler(index, roller)
 
 # Private getter method
+    def _getOldConfig(self, config):
+        return self._getConfig(config, config.DefaultHandler)
+
+    def _getConfig(self, config, handler):
+        return handler, config.HandlerSettings.Level
+
     def _getLogHandler(self, index, roller):
         return getLogHandlers()[index * (index + roller)]

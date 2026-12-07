@@ -59,11 +59,11 @@ from com.sun.star.ucb import XContentCreator
 from com.sun.star.logging.LogLevel import INFO
 from com.sun.star.logging.LogLevel import SEVERE
 
-from ..unolib.unolib import PropertySetInfo
-
 from ..unotool.helper import getNamedValue
 from ..unotool.helper import getProperty
 from ..unotool.helper import hasInterface
+
+from ..lib.unolib import PropertySetInfo
 
 from ..helper import getCommandInfo
 from ..helper import getMimeType

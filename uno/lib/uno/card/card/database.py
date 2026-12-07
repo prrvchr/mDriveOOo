@@ -39,6 +39,7 @@ from ..dbtool.array import Array
 from ..dbtool.helper import createUser
 from ..dbtool.helper import createViews
 from ..dbtool.helper import currentDateTimeInTZ
+from ..dbtool.helper import getConnectionInfos
 from ..dbtool.helper import getDataFromResult
 from ..dbtool.helper import getDataSourceCall
 from ..dbtool.helper import getDriverConnection
@@ -54,8 +55,8 @@ from ..dbqueries import getSqlQuery
 
 from ..dbinit import getDataBaseUrl
 
-from ..dbconfig import g_catalog
-from ..dbconfig import g_schema
+from ..dbtool.configuration import g_catalog
+from ..dbtool.configuration import g_schema
 
 from collections import OrderedDict
 import json
@@ -83,11 +84,12 @@ class DataBase():
     def Url(self):
         return self._url
 
-    def getConnection(self, user='', pwd='', infos=None):
-        return getDriverConnection(self._ctx, self._url, user=user, pwd=pwd, logger=self._logger, infos=infos)
+    def getConnection(self, user='', pwd='', **infos):
+        return getDriverConnection(self._ctx, self._url, user=user, pwd=pwd,
+                                   logger=self._logger, infos=getConnectionInfos(self._ctx, **infos))
 
     def dispose(self):
-        if self._statement is not None:
+        if self._statement:
             connection = self._statement.getConnection()
             self._statement.close()
             self._statement = None
@@ -95,10 +97,10 @@ class DataBase():
             print("gContact.DataBase.dispose() ***************** database: %s closed!!!" % g_host)
 
     def shutdownDataBase(self, compact=False):
-        if self._statement is not None:
-            query = getSqlQuery(self._ctx, 'shutdown', compact)
-            self._statement.execute(query)
-            self._dispose()
+        if self._statement:
+            query = 'shutdownCompact' if compact else 'shutdown'
+            self._statement.execute(getSqlQuery(self._ctx, query))
+        self.dispose()
 
     def getColumnIndexes(self, default=None):
         indexes = {} if default is None else default

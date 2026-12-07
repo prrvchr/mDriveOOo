@@ -55,7 +55,7 @@
     <dlg:button dlg:id="CommandButton3" dlg:tab-index="7" dlg:left="5" dlg:top="180" dlg:width="45" dlg:height="15" dlg:help-text="&amp;LogWindow.CommandButton3.HelpText" dlg:value="&amp;LogWindow.CommandButton3.Label" dlg:toggled="1">
       <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.UNO:ShowOptions" script:language="UNO"/>
     </dlg:button>
-    <dlg:text dlg:style-id="0" dlg:id="Label3" dlg:tab-index="8" dlg:left="60" dlg:top="175" dlg:width="230" dlg:height="25" dlg:help-text="&amp;LogWindow.Label3.HelpText" dlg:value="&amp;LogWindow.Label3.Label" dlg:align="center" dlg:valign="center" dlg:multiline="true"/>
+    <dlg:text dlg:style-id="0" dlg:id="Label3" dlg:tab-index="8" dlg:left="60" dlg:top="175" dlg:width="230" dlg:height="25" dlg:help-text="&amp;LogWindow.Label3.HelpText" dlg:value="&amp;LogWindow.Label3.Label.0" dlg:align="center" dlg:valign="center" dlg:multiline="true"/>
     <dlg:button dlg:id="CommandButton4" dlg:tab-index="9" dlg:left="300" dlg:top="180" dlg:width="45" dlg:height="15" dlg:help-text="&amp;LogWindow.CommandButton4.HelpText" dlg:value="&amp;LogWindow.CommandButton4.Label" dlg:default="true">
       <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.UNO:CloseLog" script:language="UNO"/>
     </dlg:button>

@@ -36,6 +36,8 @@ from com.sun.star.ucb.ContentInfoAttribute import KIND_FOLDER
 
 from com.sun.star.ucb import IllegalIdentifierException
 
+from ..lib.user import User as BaseUser
+
 from ..oauth20.oauth2tool import getRequest
 from ..oauth20.configuration import g_service
 
@@ -66,7 +68,7 @@ from ..configuration import g_scheme
 from threading import Event
 
 
-class User():
+class User(BaseUser):
     def __init__(self, ctx, source, logger, database, provider, sync, name, password=''):
         self._ctx = ctx
         self._name = name
@@ -170,6 +172,7 @@ class User():
     # method called from DataSource
     def dispose(self):
         self.DataBase.dispose()
+        self.releaseLock()
 
     # method called from Replicator
     def releaseLock(self):

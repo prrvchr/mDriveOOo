@@ -33,7 +33,6 @@ from com.sun.star.awt import Rectangle
 
 from com.sun.star.logging.LogLevel import ALL
 from com.sun.star.logging.LogLevel import INFO
-from com.sun.star.logging.LogLevel import OFF
 from com.sun.star.logging.LogLevel import SEVERE
 
 from ..loggerpool import LoggerPool
@@ -45,7 +44,8 @@ from ..helper import getHandlerUrl
 from ..helper import getIndexLevel
 from ..helper import getLevelIndex
 from ..helper import getLoggerContent
-from ..helper import isRollerHandler
+
+from ...config.helper import isRollerHandler
 
 from ...setup.task.helper import isLinuxDistribution
 from ...setup.task.helper import parseRequirements
@@ -75,6 +75,7 @@ class LogModel():
         self._ctx = ctx
         self._name = logger.Name
         self._info = INFO
+        self._pool = LoggerPool(ctx)
         self._sf = getSimpleFile(ctx)
         self._config = getConfiguration(ctx, g_identifier, True)
         self._logger = LogWrapper(ctx, basename='Logger', logger=logger)
@@ -82,17 +83,15 @@ class LogModel():
         self._logconfig = getConfiguration(ctx, path, True)
         self._logconfig.addChangesListener(listener)
         self._listener = listener
+        self._level = self._getHandlerSettings('Level', ALL)
+        self._maxsize = self._getHandlerSettings('MaxSize', 0)
         self._url, self._handler = getDefaultHandlerUrl(ctx, self._logconfig, logger.Name)
         self._resolver = getStringResource(ctx, g_identifier, g_dialog, 'LogWindow')
-        self._resources = {'RestartMsg': 'LogWindow.Label3.Label.1'}
+        self._resources = {'RestartMsg': 'LogWindow.Label3.Label.%s'}  # noqa
 
     @property
     def _index(self):
-        return getLevelIndex(self._getLevel())
-
-    @property
-    def _maxsize(self):
-        return self._getHandlerSettings('MaxSize', 0)
+        return getLevelIndex(self._level)
 
 # Public getter method
     def getInitData(self):
@@ -104,14 +103,6 @@ class LogModel():
 
     def changeLogLevel(self):
         return self._getOptionData()
-
-    def getRestartMsg(self):
-        if LoggerPool(self._ctx).isLoggerRestart(self._logger.Name):
-            return self._getRestartMsg()
-        return ''
-
-    def isRoller(self):
-        return isRollerHandler(self._handler)
 
     def getLogIndex(self, level):
         return getLevelIndex(level)
@@ -126,15 +117,26 @@ class LogModel():
 
 # Public setter method
     def saveOptions(self, index, maxsize):
-        if index != self._index:
-            self._setHandlerSettings('Level', getIndexLevel(index))
-        if maxsize != self._maxsize:
+        level = getIndexLevel(index)
+        if level != self._level:
+            self._pool.setLoggerRestart(self._name, self._getOldConfig(), self._getNewConfig(level))
+            self._setHandlerSettings('Level', level)
+            self._level = level
+        if self._isRoller() and maxsize != self._maxsize:
             self._setHandlerSettings('MaxSize', maxsize)
+            self._maxsize = maxsize
         if self._logconfig.hasPendingChanges():
             self._logconfig.commitChanges()
+        return self._getRestartMsg()
+
+    def _getOldConfig(self):
+        return self._handler, self._level
+
+    def _getNewConfig(self, level):
+        return self._handler, level
 
     def clearLogger(self):
-        if self.isRoller():
+        if self._isRoller():
             self._setHandlerSettings('RollerURL', self._url)
             self._logconfig.commitChanges()
 
@@ -185,7 +187,8 @@ class LogModel():
                 config.insertByName(name, value)
 
     def _getRestartMsg(self):
-        resource = self._resources.get('RestartMsg')
+        state = self._pool.getLoggerRestart(self._name)
+        resource = self._resources.get('RestartMsg') % state
         return self._resolver.resolveString(resource)
 
     def _logRequirements(self, default, cls, mtd, url):
@@ -207,13 +210,11 @@ class LogModel():
             self._logger.logp(level, cls, mtd, msg)
 
 # Private getter method
-    def _getLevel(self, level=OFF):
-        if self.isRoller():
-            level = self._getHandlerSettings('Level', ALL)
-        return level
+    def _isRoller(self):
+        return isRollerHandler(self._handler)
 
     def _getOptionData(self):
-        return self.isRoller(), self.getRestartMsg(), self._maxsize, *self._getLevelData()
+        return self._isRoller(), self._getRestartMsg(), self._maxsize, *self._getLevelData()
 
     def _getLevelData(self):
         return self._index, self._logger.Level <= self._info

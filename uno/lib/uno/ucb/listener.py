@@ -29,8 +29,28 @@
 
 import unohelper
 
+from com.sun.star.frame import XTerminateListener
+
 from com.sun.star.util import XCloseListener
+
 from com.sun.star.util import CloseVetoException
+
+
+class TerminateListener(unohelper.Base,
+                        XTerminateListener):
+    def __init__(self, datasource):
+        self._datasource = datasource
+
+    def queryTermination(self, event):
+        pass
+
+    def notifyTermination(self, _event):
+        if self._datasource is not None:
+            self._datasource.dispose()
+            self._datasource = None
+
+    def disposing(self, _event):
+        self._datasource = None
 
 
 class CloseListener(unohelper.Base,

@@ -39,25 +39,25 @@ from .dbinit import getStaticTables
 from .dbinit import getViews
 from .dbinit import getViewPrivileges
 
-from .dbconfig import g_queries
+from .dbinit import getQueries
 
 
 class DBSetup(DBTask):
     def __init__(self, ctx, user='', pwd=''):
-        super().__init__(ctx, getDataBasePath(ctx), getDataBaseName(), user, pwd)
+        super().__init__(ctx, getDataBasePath(ctx), getDataBaseName(), user, pwd, ifexist='false', shutdown='true')
 
     def _getSetupSteps(self, ctx, count=False):
         yield self._getStepCreateStaticTables(getStaticTables())
         if count or self._statics:
             yield self._getStepCreateStaticIndexes()
             yield self._getStepCreateStaticForeignKeys(getForeignKeys())
-            yield self._getStepSetStaticTable()
+            yield self._getStepSetStaticTable(ctx)
             yield self._getStepCreateTables()
             yield self._getstepCreateIndexes()
             yield self._getstepCreateForeignKeys()
             yield self._getstepCreateRoleAndPrivileges(getDefaultPrivileges)
-            yield self._getStepCreateFunctions(ctx, getFunctions(), g_queries)
+            yield self._getStepCreateFunctions(ctx, getFunctions(), getQueries())
             yield self._getStepCreateViews(ctx, getViews)
             yield self._getstepCreateRoleAndPrivileges(getViewPrivileges)
-            yield self._getStepCreateProcedures(ctx, getProcedures(), g_queries)
+            yield self._getStepCreateProcedures(ctx, getProcedures(), getQueries())
             self._created = not count

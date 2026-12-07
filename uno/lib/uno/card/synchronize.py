@@ -27,11 +27,6 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from com.sun.star.frame.DispatchResultState import FAILURE
-from com.sun.star.frame.DispatchResultState import SUCCESS
-
-from com.sun.star.frame import DispatchResultEvent
-
 from com.sun.star.uno import Exception as UnoException
 
 from .database import DataBase
@@ -40,58 +35,45 @@ from .provider import Provider
 
 from .runner.task import Task
 
-from .user import User
-
-from .unotool.helper import getNamedValue
-from .unotool.helper import getJobArguments
-
-import json
+from .lib.users import Users
 
 
 class Synchronize(Task):
-    def __init__(self, ctx, callback, data):
-        super().__init__(ctx, 'Replicator')
+    def __init__(self, ctx, callback):
+        super().__init__(ctx, 'Replicator', callback)
         print("Synchronize.__init__() 1")
-        self._job = None
-        self._listener = None
+        self._users = Users()
         self._timeout = None
         self._database = None
         self._provider = None
-        self.callback = callback
         self.total = 2
         self.status = 'SUCCESS'
         self.error_cause = None
 
         self.stats_card = {'users': 0, 'pages': 0, 'count': 0}
         self.stats_group = {'users': 0, 'pages': 0, 'count': 0}
-        self.steps = self.getSteps(ctx, data)
+        self.steps = self.getSteps(ctx)
 
-    def getSteps(self, ctx, data):
-        size = len(data)
-        yield self.getStepInitialize(len(data))
-        for job, listener, arguments in data:
-            kwargs = getJobArguments(arguments)
-            yield from self._getJobStepsCount(size, ctx, job, listener, **kwargs)
-            yield from self.getJobSteps(ctx, job, listener, **kwargs)
+    def getSteps(self, ctx):
+        size = len(self._users)
+        yield self.getStepInitialize(size)
+        yield from self._getJobStepsCount(size, ctx)
+        yield from self.getJobSteps(ctx)
         yield (10104, (), self._finalize)
 
-    def _getJobStepsCount(self, size, ctx, job, listener, **kwargs):
-        total = sum(1 for _ in self.getJobSteps(ctx, job, listener, **kwargs)) * size
+    def _getJobStepsCount(self, size, ctx):
+        total = sum(1 for _ in self.getJobSteps(ctx)) * size
         yield (10102, (total, ), self._setStepsCount, total)
 
-    def getJobSteps(self, ctx, _job, _listener, /, args, **_kwargs):  # noqa
+    def getJobSteps(self, ctx):
         # --- PHASE 1 : SYNCHRONISATION DES CARTES
-        users = set()
-        sessions = json.loads(args)
         if self._database is None:
             self._database = DataBase(ctx)
         if self._provider is None:
             self._provider = Provider(ctx, self._database)
-        for session in sessions:
-            user = User(ctx, self._provider, self._database, **session)
+        for user in self._users.getUsers():
             if user.isOffLine():
                 continue
-            users.add(user)
             for book in user.getBooks():
                 if book.isNew():
                     yield (11103, (user.Name,), self._execFirstPull, user, book)
@@ -102,7 +84,7 @@ class Synchronize(Task):
 
         # --- PHASE 2 : SYNCHRONISATION DES GROUPES ---
         if self._provider.supportGroup():
-            for user in users:
+            for user in self._users.getUsers():
                 if user.isOffLine():
                     continue
                 for book in user.getBooks():
@@ -150,19 +132,6 @@ class Synchronize(Task):
 
     def getStepFinalize(self):
         return (10104, (), self._finalize)
-
-    def callback(self, success=True, error=None):
-        result = DispatchResultEvent()
-        result.Result = self.status
-        if not success:
-            result.State = FAILURE
-            self.error_cause = error
-        else:
-            result.State = SUCCESS
-        result = getNamedValue('SendDispatchResult', result)
-
-        if self._listener is not None:
-            self._listener.jobFinished(self._job, (result, ))
 
     def _finalize(self):
         if self._database:

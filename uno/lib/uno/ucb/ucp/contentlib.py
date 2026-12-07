@@ -42,7 +42,7 @@ from com.sun.star.ucb import UnsupportedCommandException
 
 from .identifier import Identifier
 
-from ..unolib.unolib import PropertySet
+from ..lib.unolib import PropertySet
 
 from ..unotool.helper import getProperty
 

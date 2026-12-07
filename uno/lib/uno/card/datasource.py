@@ -41,16 +41,21 @@ from .setup.setupcheck import Check
 
 from .card.listener import EventListener
 
+from .lib.users import Users
+
 from .card.user import User
 
-from .runner.listener import DispatchListener
+from .card.listener import TerminateListener
 
 from .card.helper import getSqlException
+
+from .replicator.helper import startReplication
+
+from .unotool.helper import getDesktop
 
 from .dbinit import getDataSourceUrl
 
 from .helper import getExtensions
-from .helper import startReplication
 
 from .jdbcdriver.configuration import g_java
 from .jdbcdriver.configuration import g_script
@@ -58,7 +63,7 @@ from .jdbcdriver.configuration import g_script
 from .configuration import g_extension
 from .configuration import g_protocol
 
-import json
+import traceback
 
 
 class DataSource():
@@ -70,9 +75,11 @@ class DataSource():
         self._maps = {}
         database = DataBase(ctx, logger)
         provider = Provider(ctx, database, source)
-        self._users = {}
+        self._users = Users()
         self._database = database
         self._provider = provider
+        self._listener = TerminateListener(self)
+        getDesktop(ctx).addTerminateListener(self._listener)
         logger.logprb(INFO, self._cls, mtd, 1202)
 
     @property
@@ -81,8 +88,8 @@ class DataSource():
 
 # Procedures called by EventListener
     def closeConnection(self, name, session):
-        if name in self._users:
-            user = self._users.get(name)
+        user = self._users.getUser(name)
+        if user:
             user.removeSession(session)
 
 # Procedures called by DispatchListener
@@ -93,17 +100,19 @@ class DataSource():
     def getAdminConnection(self):
         return self._database.getConnection()
 
-    def getConnection(self, source, logger, url, scheme, server, username, token=''):
+    def getConnection(self, source, logger, url, scheme, server, username, pwd=''):
         mtd = 'getConnection'
         uri = self._provider.getUserUri(server, username)
-        if uri in self._maps:
-            name = self._maps.get(uri)
-            user = self._users.get(name)
+        name = self._maps.get(uri)
+        user = self._users.getUser(name) if name is not None else None
+
+        if user is not None:
             if not user.Request.isAuthorized():
                 raise getSqlException(self._ctx, source, 1003, 1401, self._cls, mtd, name, g_extension)
         else:
-            user = User(self._ctx, source, logger, self._database, self._provider, scheme, url, server, username, token)
-            name = user.getName()
+            user = User(self._ctx, source, logger, self._database, self._provider, scheme, url, server, username, pwd)
+            name = user.Name
+
         if user.isOnLine():
             try:
                 self._provider.initAddressbooks(self._database, user)
@@ -111,27 +120,36 @@ class DataSource():
                 e = getSqlException(self._ctx, source, 1003, 1402, self._cls, mtd, name, g_extension)
                 e.NextException = ex
                 raise e
+
         connection = self._database.getConnection(user=name, infos=self._getUserInfos(name))
         # XXX: New users are cached only if the connection is successful.
         if uri not in self._maps:
-            self._users[name] = user
+            self._users.addUser(user)
             self._maps[uri] = name
+
         session = self._database.getSessionId(connection)
         user.addSession(session)
         # User and/or AddressBooks has been initialized and the connection to the database is done...
         # We can start the database replication in a background task.
         connection.addEventListener(EventListener(name, session, self.closeConnection))
-        startReplication(self._ctx, Dispatch=DispatchListener(self), Args=self._getUserSessions())
+        startReplication(self._ctx)
         return connection
 
     def _getUserInfos(self, user):
         return {'Url': f'{g_protocol}:{user}'}
 
-    def _getUserSessions(self):
-        users = []
-        for user in self._users.values():
-            users.append({'url': user.Url, 'server': user.Server, 'name': user.Name, 'token': user.Token, 'new': user.New})
-        return json.dumps(users)
+    # called from XTerminateListener
+    def dispose(self):
+        try:
+            print("DataSource.dispose() 1")
+            if self._listener:
+                getDesktop(self._ctx).removeTerminateListener(self._listener)
+                self._listener = None
+            for user in self._users.getUsers():
+                user.dispose()
+            self.DataBase.shutdownDataBase()
+        except Exception:
+            print("DataSource.dispose() ERROR: %s" % traceback.format_exc())
 
     @classmethod
     def checkSetup(cls, ctx, source):

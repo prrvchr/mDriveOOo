@@ -27,21 +27,11 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from .dialog.replicatormanager import ReplicatorManager
+from ..unotool.helper import executeDesktopDispatch
 
-from ..unotool.helper import findFrame
-
-from ..config.configuration import g_replicator
-
-import traceback
+from ..configuration import g_identifier
 
 
-def showReplicator(ctx, job, queue):
-    try:
-        frame = findFrame(ctx, g_replicator)
-        if frame:
-            frame.getContainerWindow().toFront()
-        else:
-            ReplicatorManager(ctx, job, queue)
-    except Exception:
-        print("helper.showReplicator() ERROR: %s" % traceback.format_exc())
+def startReplication(ctx, listener=None, /, **kwargs):  # noqa
+    url = f'vnd.sun.star.job:service={g_identifier}.Replicator'
+    executeDesktopDispatch(ctx, url, listener, **kwargs)

@@ -65,6 +65,7 @@ from .object import Object
 
 from ..unotool.helper import checkVersion
 from ..unotool.helper import createService
+from ..unotool.helper import getConfiguration
 from ..unotool.helper import getDefaultPropertyValueSet
 from ..unotool.helper import getPropertyValueSet
 from ..unotool.helper import getResourceLocation
@@ -73,13 +74,6 @@ from ..unotool.helper import hasInterface
 
 from ..dbqueries import getSqlQuery
 
-from ..dbconfig import g_protocol
-from ..dbconfig import g_folder
-from ..dbconfig import g_jar
-from ..dbconfig import g_class
-from ..dbconfig import g_options
-from ..dbconfig import g_version
-
 from ..logger.helper import getLogger
 
 from ..jdbcdriver.configuration import g_drivers
@@ -87,8 +81,15 @@ from ..jdbcdriver.configuration import g_drivers
 from ..configuration import g_errorlog
 from ..configuration import g_identifier
 
+from .configuration import g_class
+from .configuration import g_folder
+from .configuration import g_jar
+from .configuration import g_protocol
+from .configuration import g_version
+
 import time
 from datetime import datetime
+
 
 g_basename = 'dbtool'
 
@@ -119,8 +120,7 @@ def getConnection(driver, url, user='', pwd='', infos=None):
         drvinfos['user'] = user
     if pwd:
         drvinfos['password'] = pwd
-    props = getPropertyValueSet(drvinfos)
-    return driver.connect(getDataBaseUrl(url), props)
+    return driver.connect(getDataBaseUrl(url), getPropertyValueSet(drvinfos))
 
 
 def getDriverConnection(ctx, url, user='', pwd='', logger=None, infos=None, level=2):
@@ -188,22 +188,22 @@ def getDataBaseConnection(ctx, url, info):
 
 
 def getDataBaseUrl(url):
-    return g_protocol + url + g_options
+    return g_protocol + url
 
 
-def getConnectionInfo(user, password, path):
-    values = {'user': user,
-              'password': password,
-              'JavaDriverClassPath': path}
-    info = getPropertyValueSet(values)
-    return info
+def getConnectionInfos(ctx, **overrides):
+    config = getConfiguration(ctx, g_identifier).DataBase
+    infos = {}
+    if config is not None:
+        for name in config.getElementNames():
+            value = config.getByName(name)
+            if value is not None:
+                infos[name] = _getPropertyInfoValue(value)
 
-
-def getDataSourceLocation(location, dbname, shutdown):
-    url = '%s%s/%s%s' % (g_protocol, location, dbname, g_options)
-    if shutdown:
-        url += ';shutdown=true'
-    return url
+    for name, value in overrides.items():
+        if value is not None:
+            infos[name] = _getPropertyInfoValue(value)
+    return infos
 
 
 def getDataSourceCall(ctx, connection, name, template=None):
@@ -638,7 +638,7 @@ def _getTimeZone():
     return offset / 60 * -1
 
 
-def getConnectionInfos(connection, *options):
+def getCreateTableInfos(connection, *options):
     infos = []
     # XXX: We need infos in the same order as the given options
     for option in options:
@@ -967,3 +967,7 @@ def _addRole(groups, role):
 
 def _checkConnectionApi(connection, service, interface):
     return connection.supportsService(service) and hasInterface(connection, interface)
+
+
+def _getPropertyInfoValue(value):
+    return str(value).lower() if isinstance(value, bool) else str(value)

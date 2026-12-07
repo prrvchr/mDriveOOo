@@ -45,15 +45,21 @@ from .dbtool.helper import getTablePrivileges
 
 from .dbqueries import getSqlQuery
 
+from .ucp.configuration import g_ucbprefix
+from .ucp.configuration import g_ucbsuffix
+from .ucp.configuration import g_ucbfolder
+from .ucp.configuration import g_ucbfile
+
 from .config.configuration import g_sep
 
-from .dbconfig import g_catalog
-from .dbconfig import g_folder
-from .dbconfig import g_schema
-from .dbconfig import g_role
-from .dbconfig import g_queries
+from .dbtool.configuration import g_folder
+
+from .dbtool.configuration import g_catalog
+from .dbtool.configuration import g_schema
+from .dbtool.configuration import g_role
 
 from .configuration import g_scheme
+from .configuration import g_ucpfolder
 
 
 def getDataBaseName():
@@ -111,7 +117,7 @@ def getDefaultPrivileges(statement):
 
 
 def getViews(ctx, _connection):
-    yield from _getViews(ctx, _getViewNames(), 'get%sViewCommand', g_queries, CheckOption.CASCADE)
+    yield from _getViews(ctx, _getViewNames(), 'get%sViewCommand', getQueries(), CheckOption.CASCADE)
 
 
 def getViewPrivileges(_statement):
@@ -129,6 +135,24 @@ def getProcedures():
                  'InsertItem',
                  'UpdateNewItemId'):
         yield name
+
+
+def getQueries():
+    return {'Users':     f'{g_catalog}.{g_schema}."Users"',        # noqa
+            'Items':     f'{g_catalog}.{g_schema}."Items"',        # noqa
+            'Parents':   f'{g_catalog}.{g_schema}."Parents"',      # noqa
+            'Child':     f'{g_catalog}.{g_schema}."Child"',        # noqa
+            'Twin':      f'{g_catalog}.{g_schema}."Twin"',         # noqa
+            'Duplicate': f'{g_catalog}.{g_schema}."Duplicate"',    # noqa
+            'Path':      f'{g_catalog}.{g_schema}."Path"',         # noqa
+            'Children':  f'{g_catalog}.{g_schema}."Children"',     # noqa
+            'Role':      g_role,                                   # noqa
+            'Separator': g_sep,                                    # noqa
+            'UcbFolder': g_ucbfolder,                              # noqa
+            'UcbFile':   g_ucbfile,                                # noqa
+            'UcpFolder': g_ucpfolder,                              # noqa
+            'Prefix':    g_ucbprefix,                              # noqa
+            'Suffix':    g_ucbsuffix}                              # noqa
 
 
 def _getViews(ctx, items, command, options, *option):

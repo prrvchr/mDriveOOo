@@ -56,10 +56,17 @@ class Task():
         return None
 
     def callback(self, success=True, error=None):
-        pass
+        if self._callback:
+            self._callback(success, error)
 
     def resolveString(self, resource, *args):
-        return self._resolver.resolveString(resource).format(*args)
+        if self._resolver.hasEntryForId(resource):
+            try:
+                return self._resolver.resolveString(resource).format(*args)
+            except Exception:
+                pass
+        print("Task.resolveString() ERROR: resource: %s - args: %s" % (resource, args))
+        return ''
 
     def getClass(self, resource):
         return self.resolveString(self._getResource(resource, 10000))

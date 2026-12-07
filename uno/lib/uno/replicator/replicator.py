@@ -29,25 +29,54 @@
 
 import unohelper
 
-from com.sun.star.beans import XPropertyContainer
+from com.sun.star.lang import XServiceInfo
 
-from ..unotool.helper import getProperty
+from com.sun.star.task import XAsyncJob
+
+from .dialog.replicatormanager import ReplicatorManager
+
+from ..unotool.helper import getJobArguments
+
+import traceback
 
 
-class PropertyContainer(unohelper.Base,
-                        XPropertyContainer):
-    def __init__(self):
-        self._propertySetInfo = {}
+class Replicator(unohelper.Base,
+                 XServiceInfo,
+                 XAsyncJob):
+    def __init__(self, ctx):
+        self._ctx = ctx
 
-    # XPropertyContainer
-    def addProperty(self, name, attributes, default):
-        print("PropertyContainer.addProperty() *********************************************")
-        prop = getProperty(name, default.type, attributes)
-        self._propertySetInfo.update({name: prop})
-        setattr(self, name, default.value)
+    _manager = None
 
-    def removeProperty(self, name):
-        print("PropertyContainer.removeProperty() ******************************************")
-        self._propertySetInfo.pop(name, None)
-        if hasattr(self, name):
-            delattr(self, name)
+    def resetManager(self):
+        Replicator._manager = None
+
+    # XAsyncJob
+    def executeAsync(self, arguments, listener):
+        try:
+            print("Replicator.executeAsync() 1")
+            kwargs = getJobArguments(arguments)
+            if Replicator._manager:
+                print("Replicator.executeAsync() 2")
+                Replicator._manager.wakeUp(**kwargs)
+            else:
+                print("Replicator.executeAsync() 3")
+                Replicator._manager = ReplicatorManager(self._ctx, self, **kwargs)
+        except Exception:
+            # FIXME: It is essential to notify LibreOffice of
+            # FIXME: the Job's completion so as not to block its loading.
+            print("ReplicatorManager.executeAsync() ERROR: %s" % traceback.format_exc())
+        finally:
+            if listener is not None:
+                listener.jobFinished(self, None)
+        return None
+
+    # XServiceInfo
+    def supportsService(self, service):
+        return service in self.getSupportedServiceNames()
+
+    def getImplementationName(self):
+        raise NotImplementedError
+
+    def getSupportedServiceNames(self):
+        raise NotImplementedError

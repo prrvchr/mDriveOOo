@@ -89,10 +89,10 @@ class LogManager():
         self._model.clearLogger()
         self._handler.reset(self._model.getLoggerData())
 
-    def showOptions(self, state):
-        if not state and self._model.isRoller():
-            self._model.saveOptions(*self._view.getLogOptions())
-        self._view.showOptions(state)
+    def showOptions(self, state, msg=None):
+        if not state:
+            msg = self._model.saveOptions(*self._view.getLogOptions())
+        self._view.showOptions(state, msg)
 
     def closeLog(self):
         self._disposed = True

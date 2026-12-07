@@ -107,10 +107,6 @@ def getHandlerIndex(handler):
     return 0
 
 
-def isRollerHandler(handler):
-    return handler == g_roller
-
-
 def getIndexLevel(index):
     if 0 <= index < len(_getLogLevels()):
         return _getLogLevels()[index]

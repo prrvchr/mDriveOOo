@@ -63,7 +63,7 @@ class LogManager(unohelper.Base,
         except Exception:
             # FIXME: It is essential to notify LibreOffice of
             # FIXME: the Job's completion so as not to block its loading.
-            print("LoggerService.executeAsync() ERROR: %s" % traceback.format_exc())
+            print("LogManager.executeAsync() ERROR: %s" % traceback.format_exc())
         finally:
             if listener is not None:
                 listener.jobFinished(self, None)

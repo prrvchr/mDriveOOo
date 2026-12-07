@@ -27,49 +27,43 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from .config.configuration import g_sep
+from threading import Lock
 
-from .ucp.configuration import g_ucbprefix
-from .ucp.configuration import g_ucbsuffix
 
-from .ucp.configuration import g_ucbfolder
-from .ucp.configuration import g_ucbfile
+class Users:
+    _users = {}
+    _lock = Lock()
 
-from .configuration import g_ucpfolder
+    def hasUser(self, name):
+        with Users._lock:
+            return name in Users._users
 
-# DataSource configuration
-g_protocol = 'juda:hsqldb:'
-g_folder = 'hsqldb'
-g_path = 'hsqldb'
-g_jar = 'hsqldb.jar'
-g_class = 'org.hsqldb.jdbcDriver'
-g_options = ';hsqldb.default_table_type=cached;ifexists=false'
-g_shutdown = ';shutdown=true'
-g_csv = '%s.csv;fs=|;ignore_first=true;encoding=UTF-8;quoted=true'
-g_version = '2.7.4'
-g_role = 'FrontOffice'
+    def getUser(self, name):
+        with Users._lock:
+            return Users._users.get(name)
 
-g_catalog = 'PUBLIC'
-g_schema  = 'PUBLIC'                                                # noqa
-g_queries = {'Users':     f'{g_catalog}.{g_schema}."Users"',        # noqa
-             'Items':     f'{g_catalog}.{g_schema}."Items"',        # noqa
-             'Parents':   f'{g_catalog}.{g_schema}."Parents"',      # noqa
-             'Child':     f'{g_catalog}.{g_schema}."Child"',        # noqa
-             'Twin':      f'{g_catalog}.{g_schema}."Twin"',         # noqa
-             'Duplicate': f'{g_catalog}.{g_schema}."Duplicate"',    # noqa
-             'Path':      f'{g_catalog}.{g_schema}."Path"',         # noqa
-             'Children':  f'{g_catalog}.{g_schema}."Children"',     # noqa
-             'Role':      g_role,                                   # noqa
-             'Separator': g_sep,                           # noqa
-             'UcbFolder': g_ucbfolder,                              # noqa
-             'UcbFile':   g_ucbfile,                                # noqa
-             'UcpFolder': g_ucpfolder,                              # noqa
-             'Prefix':    g_ucbprefix,                              # noqa
-             'Suffix':    g_ucbsuffix}                              # noqa
+    def addUser(self, user):
+        with Users._lock:
+            Users._users[user.Name] = user
+            return user
 
-# XXX: If we want to be able to create DataBase we need to get some
-# XXX: DriverPropertyInfo from the driver. Here is the necessary information
-g_drvinfos = {'AutoIncrementCreation': lambda x: x.Value,
-              'RowVersionCreation': lambda x: x.Choices,
-              'TypeInfoSettings': lambda x: x.Choices,
-              'TablePrivilegesSettings': lambda x: x.Choices}
+    def removeUser(self, name):
+        with Users._lock:
+            user = Users._users.pop(name, None)
+        if user is not None:
+            user.dispose()
+
+    def getUsers(self):
+        with Users._lock:
+            return list(Users._users.values())
+
+    def __len__(self):
+        with Users._lock:
+            return len(Users._users)
+
+    def dispose(self):
+        with Users._lock:
+            users = list(Users._users.values())
+            Users._users.clear()
+        for user in users:
+            user.dispose()

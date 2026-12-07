@@ -28,9 +28,7 @@
 """
 
 from .unotool.helper import createService
-from .unotool.helper import executeDesktopDispatch
 from .unotool.helper import getDesktop
-from .unotool.helper import getNamedValue
 
 from .oauth20.configuration import g_identifier as g_identifier1
 from .oauth20.configuration import g_extension as g_extension1
@@ -40,39 +38,12 @@ from .jdbcdriver.configuration import g_identifier as g_identifier2
 from .jdbcdriver.configuration import g_extension as g_extension2
 from .jdbcdriver.configuration import g_version as g_version2
 
-from .configuration import g_extension
-
 import traceback
 
 
 def getExtensions():
     return {g_identifier1: (g_extension1, g_version1),
             g_identifier2: (g_extension2, g_version2)}
-
-
-# def executeReplicator(ctx, job, logger, cancel, timeout, queue):
-#    indicator = _getAvailableStatusIndicator(ctx)
-#    while not queue.empty() and not cancel.isSet():
-#        arguments, listener = queue.get_nowait()
-#        task = Replicator(ctx, job, listener, timeout, **getJobArguments(arguments))
-#        runner = Runner(ctx, task, cancel, indicator=indicator, logger=logger)
-#        runner.start()
-
-
-def startReplication1(ctx, listener=None, /, **arguments):  # noqa
-    try:
-        service = 'com.sun.star.task.Job'
-        args = getNamedValue('JobName', f'{g_extension}.Replicator')
-        job = ctx.ServiceManager.createInstanceWithArgumentsAndContext(service, (args, ), ctx)
-        # job = createService(ctx, 'com.sun.star.task.Job', args)
-        job.executeAsync(arguments, listener)
-    except Exception:
-        print("helper.startReplication() ERROR: %s" % traceback.format_exc())
-
-
-def startReplication(ctx, listener=None, /, **kwargs):  # noqa
-    url = f'vnd.sun.star.job:alias={g_extension}.Replicator'
-    executeDesktopDispatch(ctx, url, listener, **kwargs)
 
 
 def _getAvailableStatusIndicator(ctx):

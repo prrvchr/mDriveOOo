@@ -34,6 +34,8 @@ from com.sun.star.logging import XLoggerPool2  # @UnresolvedImport
 
 from .logger import Logger
 
+from ..config.helper import isRollerHandlers
+
 from ..unotool.helper import getStringResourceWithLocation
 
 from threading import Lock
@@ -95,13 +97,25 @@ class LoggerPool(unohelper.Base,
     # Pure Python methods
     def setLoggerRestart(self, name, old, new):
         with LoggerPool._lock:
-            initial = LoggerPool._restarts.setdefault(name, old)
-            if new == initial:
+            initial, _ = LoggerPool._restarts.setdefault(name, (old, old))
+            if initial != new:
+                LoggerPool._restarts[name] = (initial, new)
+            else:
                 del LoggerPool._restarts[name]
 
-    def isLoggerRestart(self, name):
+    def getLoggerRestart(self, name):
         with LoggerPool._lock:
-            return name in LoggerPool._restarts
+            if name not in LoggerPool._restarts:
+                return 0
+            return self._getRestartState(*LoggerPool._restarts[name])
+
+    # Private methods
+    def _getRestartState(self, old, new):
+        (oldhandler, oldlevel), (newhandler, newlevel) = old, new
+        handler = oldhandler != newhandler
+        # If the handler is RollerHandler, the level does not require a dedicated restart.
+        level = False if isRollerHandlers(oldhandler, newhandler) else oldlevel != newlevel
+        return int(handler) + 2 * int(level)
 
     def _getNamedLogger(self, name):
         with LoggerPool._lock:
