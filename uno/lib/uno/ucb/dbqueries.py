@@ -31,7 +31,7 @@ from com.sun.star.logging.LogLevel import SEVERE
 
 from .logger.helper import getLogger
 
-from .configuration import g_defaultlog
+from .configuration import g_errorlog
 
 g_basename = 'dbqueries'
 
@@ -510,8 +510,8 @@ GRANT EXECUTE ON SPECIFIC ROUTINE "InsertItem_1" TO "%(Role)s";''' % options
 
 # Queries don't exist!!!
     else:
-        logger = getLogger(ctx, g_defaultlog, g_basename)
-        logger.logprb(SEVERE, g_basename, 'getSqlQuery', 101, name)
+        logger = getLogger(ctx, g_errorlog, g_basename)
+        logger.logprb(SEVERE, g_basename, 'getSqlQuery', 10101, name)
         query = None
 
     return query

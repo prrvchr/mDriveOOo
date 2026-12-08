@@ -38,8 +38,6 @@ from .listener import TerminateListener
 
 from .provider import Provider
 
-# from .replicator import Replicator
-
 from .ucp.user import User
 
 from .lib.users import Users
@@ -54,7 +52,8 @@ from .dbinit import getDataSourceUrl
 from .helper import getExceptionMessage
 from .helper import getExtensions
 from .helper import showWarning
-from .helper import startReplication
+
+from .replicator.helper import startReplication
 
 from .unotool.helper import getDesktop
 from .unotool.helper import getUriFactory
@@ -74,27 +73,22 @@ import traceback
 
 class DataSource():
     def __init__(self, ctx, logger):
-        try:
-            print("DataSource.__init__() 1")
-            cls, mtd = 'DataSource', '__init__'
-            logger.logprb(INFO, cls, mtd, 301)
-            self._ctx = ctx
-            self._default = ''
-            self._users = Users()
-            self._sync = Event()
-            self._lock = Lock()
-            self._urifactory = getUriFactory(ctx)
-            url = getDataBaseUrl(ctx)
-            self._database = DataBase(ctx, url)
-            self._provider = Provider(ctx, logger)
-            self._replicator = None
-            self._logger = logger
-            self._listener = TerminateListener(self)
-            getDesktop(ctx).addTerminateListener(self._listener)
-            logger.logprb(INFO, cls, mtd, 302)
-            print("DataSource.__init__() 2")
-        except Exception:
-            print("DataSource.__init__() ERROR: %s" % traceback.format_exc())
+        cls, mtd = 'DataSource', '__init__'
+        logger.logprb(INFO, cls, mtd, 70101)
+        self._ctx = ctx
+        self._default = ''
+        self._users = Users()
+        self._sync = Event()
+        self._lock = Lock()
+        self._urifactory = getUriFactory(ctx)
+        url = getDataBaseUrl(ctx)
+        self._database = DataBase(ctx, url)
+        self._provider = Provider(ctx, logger)
+        self._replicator = None
+        self._logger = logger
+        self._listener = TerminateListener(self)
+        getDesktop(ctx).addTerminateListener(self._listener)
+        logger.logprb(INFO, cls, mtd, 70102)
 
     @property
     def DataBase(self):
@@ -122,20 +116,20 @@ class DataSource():
             for user in self._users.getUsers():
                 user.dispose()
             self.DataBase.shutdownDataBase()
-            self._logger.logprb(INFO, 'DataSource', 'dispose', 341, self._provider.Scheme)
+            self._logger.logprb(INFO, 'DataSource', 'dispose', 70501, self._provider.Scheme)
         except Exception as e:
-            self._logger.logprb(SEVERE, 'DataSource', 'dispose', 342, e, traceback.format_exc())
+            self._logger.logprb(SEVERE, 'DataSource', 'dispose', 70502, e, traceback.format_exc())
 
     # Get called from ContentProvider.queryContent()
     def queryContent(self, source, authority, url):
         user, uri = self._getUser(source, authority, url)
         if uri is None:
-            msg = self._logger.resolveString(311, url)
+            msg = self._logger.resolveString(70201, url)
             raise IllegalIdentifierException(msg, source)
         # user.setLock()
         content = user.getContentByUri(authority, uri)
         if content is None:
-            msg = self._logger.resolveString(311, url)
+            msg = self._logger.resolveString(70201, url)
             raise IllegalIdentifierException(msg, source)
         return content
 
@@ -153,13 +147,13 @@ class DataSource():
             default = False
             uri = self.parseUrl(url)
             if uri is None:
-                msg = self._logger.resolveString(321, url)
+                msg = self._logger.resolveString(70301, url)
                 raise IllegalIdentifierException(msg, source)
             if authority:
                 if uri.hasAuthority() and uri.getAuthority() != '':
                     name = uri.getAuthority()
                 else:
-                    title, msg = self._getExceptionMessage(322, url)
+                    title, msg = self._getExceptionMessage(70302, url)
                     showWarning(self._ctx, title, msg)
                     raise IllegalIdentifierException(msg, source)
             elif self._default:
@@ -176,7 +170,7 @@ class DataSource():
             elif not user.Request.isAuthorized():
                 # XXX: The user's OAuth2 configuration has been deleted and
                 # XXX: the OAuth2 configuration wizard has been canceled.
-                title, msg = self._getExceptionMessage(324, name)
+                title, msg = self._getExceptionMessage(70304, name)
                 showWarning(self._ctx, title, msg)
                 raise IllegalIdentifierException(msg, source)
             # XXX: If the user has been requested and instantiated
@@ -195,7 +189,7 @@ class DataSource():
         except Exception:
             print("DataSource._getUserName() ERROR: %s" % traceback.format_exc())
         if not name:
-            title, msg = self._getExceptionMessage(331, url)
+            title, msg = self._getExceptionMessage(70401, url)
             showWarning(self._ctx, title, msg)
             raise IllegalIdentifierException(msg, source)
         return name

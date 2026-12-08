@@ -96,6 +96,7 @@ class LogModel():
                 config.DefaultHandler = handler
         if self._config.hasPendingChanges():
             self._config.commitChanges()
+            return True
         return False
 
     def getLogger(self, name):

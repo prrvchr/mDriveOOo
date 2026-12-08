@@ -27,7 +27,6 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from com.sun.star.logging.LogLevel import INFO
 from com.sun.star.logging.LogLevel import SEVERE
 
 from com.sun.star.uno import Exception as UnoException
@@ -53,7 +52,6 @@ class OptionManager():
         self._model = OptionModel(ctx, config)
         self._view = OptionView(ctx, window, OptionHandler(self), *self._model.getViewData())
         self._logmanager = LogManager(ctx, self._view.getFrame())
-        self._logger.logprb(INFO, 'OptionsManager', '__init__', 151)
 
     def getLayout(self):
         return self._view.getLayout().addLayout(self._logmanager.getLayout())
@@ -61,13 +59,12 @@ class OptionManager():
     def init(self, state):
         self._logmanager.init()
         self._view.initView(*self._model.getInitData(state))
-        self._logger.logprb(INFO, 'OptionsManager', 'init', 161)
         if state.java and state.database:
             try:
                 url = self._model.getDatasourceUrl()
                 connection = getDataSourceConnection(self._ctx, url)
             except UnoException as e:
-                self._logger.logprb(SEVERE, 'OptionsManager', '__init__', 152, e.Message)
+                self._logger.logprb(SEVERE, 'OptionManager', 'init', 60101, e.Message)
             else:
                 connection.close()
 
@@ -79,9 +76,8 @@ class OptionManager():
         self._view.dispose()
 
     def saveSetting(self):
-        option = self._model.setViewData(*self._view.getViewData())
-        changed = self._logmanager.saveSetting()
-        self._logger.logprb(INFO, 'OptionsManager', 'saveSetting', 171, option, changed)
+        changed = self._model.saveSetting(*self._view.getViewData())
+        changed |= self._logmanager.saveSetting()
         return changed
 
     def enableShare(self, enabled):

@@ -117,7 +117,7 @@ class LogWrapper():
         return self._resolveErrorMessage(resolver, resource)
 
     def _resolveErrorMessage(self, resolver, resource):
-        return resolver.resolveString(101).format(resource, g_extension, g_resource, self._basename)
+        return resolver.resolveString(10101).format(resource, g_extension, g_resource, self._basename)
 
     def _getPoolLogger(self, ctx, name, basename, logger):
         url = getResourceLocation(ctx, g_identifier, g_resource)

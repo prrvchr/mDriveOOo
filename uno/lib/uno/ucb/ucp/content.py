@@ -59,11 +59,11 @@ from com.sun.star.ucb import XContentCreator
 from com.sun.star.logging.LogLevel import INFO
 from com.sun.star.logging.LogLevel import SEVERE
 
+from ..unotool.unolib import PropertySetInfo
+
 from ..unotool.helper import getNamedValue
 from ..unotool.helper import getProperty
 from ..unotool.helper import hasInterface
-
-from ..lib.unolib import PropertySetInfo
 
 from ..helper import getCommandInfo
 from ..helper import getMimeType
@@ -100,7 +100,7 @@ class Content(unohelper.Base,
         self._commandInfo = self._getCommandInfo()
         self._propertySetInfo = self._getPropertySetInfo()
         self._services = ('com.sun.star.ucb.Content', )
-        self._logger.logprb(INFO, 'Content', '__init__', 601)
+        self._logger.logprb(INFO, 'Content', '__init__', 110101)
 
     @property
     def IsFolder(self):
@@ -196,7 +196,7 @@ class Content(unohelper.Base,
             if not self.IsRoot:
                 content = self._user.getContentByParent(self._authority, self.ParentId, self.Path)
         except Exception as e:
-            self._logger.logprb(SEVERE, 'Content', 'getParent', 661, e, traceback.format_exc())
+            self._logger.logprb(SEVERE, 'Content', 'getParent', 110601, e, traceback.format_exc())
         return content
 
     def setParent(self, parent):
@@ -223,17 +223,17 @@ class Content(unohelper.Base,
         return self._getCreatableContentsInfo()
 
     def createNewContent(self, info):
-        self._logger.logprb(INFO, 'Content', 'createNewContent', 671, self._identifier)
+        self._logger.logprb(INFO, 'Content', 'createNewContent', 110701, self._identifier)
         return self._user.createNewContent(self._authority, self.Id, self.Path, self.Title, info.Type)
 
     # XContent
     def getIdentifier(self):
         try:
             identifier = self._identifier
-            self._logger.logprb(INFO, 'Content', 'getIdentifier', 651, identifier)
+            self._logger.logprb(INFO, 'Content', 'getIdentifier', 110501, identifier)
             return Identifier(identifier)
         except Exception as e:
-            self._logger.logprb(SEVERE, 'Content', 'getIdentifier', 652, e, traceback.format_exc())
+            self._logger.logprb(SEVERE, 'Content', 'getIdentifier', 110502, e, traceback.format_exc())
 
     def getContentType(self):
         print("Content.getContentType() 1")
@@ -253,12 +253,12 @@ class Content(unohelper.Base,
         return 1
 
     def execute(self, command, _cmdid, environment):
-        self._logger.logprb(INFO, 'Content', 'execute', 621, command.Name, self._identifier)
+        self._logger.logprb(INFO, 'Content', 'execute', 110201, command.Name, self._identifier)
         if command.Name == 'getCommandInfo':
             return CommandInfo(self._getCommandInfo())
 
         elif command.Name == 'getPropertySetInfo':
-            return PropertySetInfo(self._propertySetInfo, self._logger)
+            return PropertySetInfo(self._propertySetInfo)
 
         elif command.Name == 'getPropertyValues':
             values = self._getPropertiesValues(command.Argument)
@@ -280,7 +280,7 @@ class Content(unohelper.Base,
                 sf = self._user.Provider.getSimpleFile()
                 url, size = self._getDocumentContent(sf)
                 if not size:
-                    msg = self._logger.resolveString(622, self._identifier)
+                    msg = self._logger.resolveString(110202, self._identifier)
                     raise CommandAbortedException(msg, self)
                 iput = command.Argument.Sink
                 isreadonly = self._metadata.get('IsReadOnly')
@@ -321,7 +321,7 @@ class Content(unohelper.Base,
         elif command.Name == 'transfer':
             # see github/libreoffice/ucb/source/core/ucbcmds.cxx
             if not self.IsFolder:
-                msg = self._logger.resolveString(623, self._identifier)
+                msg = self._logger.resolveString(110203, self._identifier)
                 UnsupportedCommandException(msg, self)
             newtitle = command.Argument.NewTitle
             source = command.Argument.SourceURL
@@ -343,7 +343,7 @@ class Content(unohelper.Base,
                 # - createNewContent: for creating an empty new Content
                 # - Insert at new Content for committing change
                 # To execute these commands, we must throw an exception
-                msg = self._logger.resolveString(624, source, self._identifier)
+                msg = self._logger.resolveString(110204, source, self._identifier)
                 raise InteractiveBadTransferURLException(msg, self)
             sf = self._user.Provider.getSimpleFile()
             if not sf.exists(source):
@@ -354,7 +354,7 @@ class Content(unohelper.Base,
             inputstream.closeInput()
             # We need to update the Size
             size = sf.getSize(target)
-            self._logger.logprb(INFO, 'Content', 'execute', 625, self._identifier, size)
+            self._logger.logprb(INFO, 'Content', 'execute', 110205, self._identifier, size)
             self._user.updateContent(itemid, 'Size', size)
             if move:
                 # TODO: must delete object
@@ -496,7 +496,7 @@ class Content(unohelper.Base,
         if self._user.SessionMode == ONLINE and self.ConnectionMode != 2:
             count = self._user.Provider.updateFolderContent(self._user, self._metadata)
             self._upgradeConnectionmode()
-            self._logger.logprb(INFO, 'Content', '_getFolderContent', 631, self._identifier, count)
+            self._logger.logprb(INFO, 'Content', '_getFolderContent', 110301, self._identifier, count)
         return self._user.getChildren(self._authority, self.Path, self.Title, properties)
 
     def _getDocumentContent(self, sf):
@@ -507,7 +507,7 @@ class Content(unohelper.Base,
         elif self._user.Provider.downloadFile(self._user, self._metadata, url):
             size = sf.getSize(url)
             self._upgradeConnectionmode()
-            self._logger.logprb(INFO, 'Content', '_getDocumentContent', 641, self._identifier, size)
+            self._logger.logprb(INFO, 'Content', '_getDocumentContent', 110401, self._identifier, size)
         return url, size
 
     def _upgradeConnectionmode(self):

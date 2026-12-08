@@ -164,7 +164,7 @@ class Transferable(unohelper.Base,
     def getTransferData(self, flavor):
         if not self.isDataFlavorSupported(flavor):
             resolver = getStringResource(self._ctx, g_identifier, g_resource, 'Transferable')
-            msg = resolver.resolveString(101) % (flavor.MimeType, flavor.DataType.typeName)
+            msg = resolver.resolveString(10101) % (flavor.MimeType, flavor.DataType.typeName)
             raise UnsupportedFlavorException(msg, self)
 
         key = (self._typename, flavor.DataType.typeName)

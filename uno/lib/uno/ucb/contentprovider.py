@@ -65,7 +65,7 @@ class ContentProvider(unohelper.Base,
         self._services = ('com.sun.star.ucb.ContentProvider', implementation)
         self._transformer = getUrlTransformer(ctx)
         self._logger = logger
-        self._logger.logprb(INFO, self._cls, '__init__', 201, arguments)
+        self._logger.logprb(INFO, self._cls, '__init__', 30101, arguments)
 
     __datasource = None
 
@@ -79,7 +79,7 @@ class ContentProvider(unohelper.Base,
     # XContentIdentifierFactory
     def createContentIdentifier(self, url):
         identifier = Identifier(self._getPresentationUrl(url))
-        self._logger.logprb(INFO, self._cls, 'createContentIdentifier', 211, url, identifier.getContentIdentifier())
+        self._logger.logprb(INFO, self._cls, 'createContentIdentifier', 30201, url, identifier.getContentIdentifier())
         return identifier
 
     # XContentProvider
@@ -92,16 +92,16 @@ class ContentProvider(unohelper.Base,
             #    if not state.runnable:
             #        return ErrorContent(self._ctx, identifier, state)
             content = self._datasource.queryContent(self, self._authority, url)
-            self._logger.logprb(INFO, self._cls, 'queryContent', 221, url)
+            self._logger.logprb(INFO, self._cls, 'queryContent', 30301, url)
             return content
         except IllegalIdentifierException as e:
-            self._logger.logprb(SEVERE, self._cls, 'queryContent', 222, e.Message)
+            self._logger.logprb(SEVERE, self._cls, 'queryContent', 30302, e.Message)
             raise e
         except UnoException as e:
-            self._logger.logprb(SEVERE, self._cls, 'queryContent', 223, type(e).__name__, e.Message)
+            self._logger.logprb(SEVERE, self._cls, 'queryContent', 30303, type(e).__name__, e.Message)
             raise IllegalIdentifierException(e.Message, e.Context)
         except Exception as e:
-            msg = self._logger.resolveString(224, type(e).__name__, traceback.format_exc())
+            msg = self._logger.resolveString(30304, type(e).__name__, traceback.format_exc())
             self._logger.logp(SEVERE, self._cls, 'queryContent', msg)
             raise IllegalIdentifierException(msg, self)
 
@@ -111,10 +111,10 @@ class ContentProvider(unohelper.Base,
         auth1 = uri1.getAuthority() if uri1.hasAuthority() else self._datasource.getDefaultUser()
         auth2 = uri2.getAuthority() if uri2.hasAuthority() else self._datasource.getDefaultUser()
         if (auth1 != auth2 or uri1.getPath() != uri2.getPath()):
-            self._logger.logprb(INFO, self._cls, 'compareContentIds', 231, uri1.getUriReference(), uri2.getUriReference())
+            self._logger.logprb(INFO, self._cls, 'compareContentIds', 30401, uri1.getUriReference(), uri2.getUriReference())
             compare = -1
         else:
-            self._logger.logprb(INFO, self._cls, 'compareContentIds', 232, uri1.getUriReference(), uri2.getUriReference())
+            self._logger.logprb(INFO, self._cls, 'compareContentIds', 30402, uri1.getUriReference(), uri2.getUriReference())
             compare = 0
         return compare
 

@@ -29,40 +29,33 @@
 
 import unohelper
 
-from com.sun.star.logging.LogLevel import INFO
-
 from com.sun.star.beans import XPropertySet
+
 from com.sun.star.beans import XPropertySetInfo
+
 from com.sun.star.beans import XPropertiesChangeNotifier
+
 from com.sun.star.beans import XPropertySetInfoChangeNotifier
+
 from com.sun.star.beans import UnknownPropertyException
-from com.sun.star.lang import XInitialization
 
 
 class PropertySetInfo(unohelper.Base,
                       XPropertySetInfo):
-    def __init__(self, properties=None, logger=None):
-        if properties is None:
-            properties = {}
-        self.properties = properties
-        self._logger = logger
+    def __init__(self, properties=None):
+        self._properties = properties if properties else {}
 
     # XPropertySetInfo
     def getProperties(self):
-        return tuple(self.properties.values())
+        return tuple(self._properties.values())
 
     def getPropertyByName(self, name):
-        if self._logger is not None:
-            self._logger.logprb(INFO, 'PropertySetInfo', 'getPropertyByName', 711, name)
-        if name in self.properties:
-            return self.properties[name]
+        if name in self._properties:
+            return self._properties[name]
         raise UnknownPropertyException("UnknownPropertyException", None)
 
     def hasPropertyByName(self, name):
-        has = name in self.properties
-        if self._logger is not None:
-            self._logger.logprb(INFO, 'PropertySetInfo', 'hasPropertyByName', 721, name, has)
-        return has
+        return name in self._properties
 
 
 class PropertySet(XPropertySet):
@@ -102,30 +95,18 @@ class PropertySet(XPropertySet):
         pass
 
 
-class Initialization(XInitialization,
-                     PropertySet):
-    # XInitialization
-    def initialize(self, namedvalues=()):
-        for namedvalue in namedvalues:
-            if hasattr(namedvalue, 'Name') and hasattr(namedvalue, 'Value'):
-                self.setPropertyValue(namedvalue.Name, namedvalue.Value)
-
-
 class PropertiesChangeNotifier(XPropertiesChangeNotifier):
     def __init__(self):
-        print("PyPropertiesChangeNotifier.__init__()")
         self.propertiesListener = {}
 
     # XPropertiesChangeNotifier
     def addPropertiesChangeListener(self, names, listener):
-        print("PyPropertiesChangeNotifier.addPropertiesChangeListener() %s" % self.__class__.__name__)
         for name in names:
             if name not in self.propertiesListener:
                 self.propertiesListener[name] = []
             self.propertiesListener[name].append(listener)
 
     def removePropertiesChangeListener(self, names, listener):
-        print("PyPropertiesChangeNotifier.removePropertiesChangeListener()")
         for name in names:
             if name in self.propertiesListener:
                 if listener in self.propertiesListener[name]:

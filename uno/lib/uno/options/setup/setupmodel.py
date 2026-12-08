@@ -57,9 +57,11 @@ class SetupModel():
         return self._setup, self._update
 
 # OptionsModel setter methods
-    def setViewData(self, setup):
+    def saveSetting(self, setup):
         if self._update and setup != self._setup:
             self._setup = setup
+            return True
+        return False
 
 # OptionsModel private getter methods
     def _getTitle(self):

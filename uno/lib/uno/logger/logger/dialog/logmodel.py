@@ -162,15 +162,15 @@ class LogModel():
 
     def logInfos(self, cls, mtd):
         level = self._info
-        self._logger.logprb(level, cls, mtd, 121, sys.version)
+        self._logger.logprb(level, cls, mtd, 20101, sys.version)
         if isLinuxDistribution(self._ctx):
-            self._logger.logprb(level, cls, mtd, 122, sys.executable)
+            self._logger.logprb(level, cls, mtd, 20102, sys.executable)
         else:
             url = getPathSubstitution(self._ctx, '$(prog)')
             path = os.path.realpath(uno.fileUrlToSystemPath(url))
-            self._logger.logprb(level, cls, mtd, 123, path)
-        self._logger.logprb(level, cls, mtd, 124, sysconfig.get_config_var('EXT_SUFFIX'))
-        self._logger.logprb(level, cls, mtd, 125, os.pathsep.join(sys.path))
+            self._logger.logprb(level, cls, mtd, 20103, path)
+        self._logger.logprb(level, cls, mtd, 20104, sysconfig.get_config_var('EXT_SUFFIX'))
+        self._logger.logprb(level, cls, mtd, 20105, os.pathsep.join(sys.path))
         # If a requirements file exists at the extension root,
         # then we check if the requirements are met
         url = getResourceLocation(self._ctx, g_identifier, g_requirements)
@@ -205,7 +205,7 @@ class LogModel():
                 else:
                     msg = self._getPackageMessage(requirement, name, data, ver)
             except Exception as e:
-                msg = self._logger.resolveString(137, name, e, traceback.format_exc())
+                msg = self._logger.resolveString(20207, name, e, traceback.format_exc())
                 level = SEVERE
             self._logger.logp(level, cls, mtd, msg)
 
@@ -260,17 +260,17 @@ class LogModel():
             rver = str(requirement.specifier) if requirement.specifier else ""
             if is_version_match:
                 if is_python_match:
-                    msg = self._logger.resolveString(131, name, dver, location)
+                    msg = self._logger.resolveString(20201, name, dver, location)
                 else:
-                    msg = self._logger.resolveString(132, name, dver, pver, ver, location)
+                    msg = self._logger.resolveString(20202, name, dver, pver, ver, location)
             elif is_python_match:
-                msg = self._logger.resolveString(133, name, dver, rver, location)
+                msg = self._logger.resolveString(20203, name, dver, rver, location)
             else:
-                msg = self._logger.resolveString(134, name, dver, pver, rver, ver, location)
+                msg = self._logger.resolveString(20204, name, dver, pver, rver, ver, location)
         else:
             rver = str(requirement.specifier) if requirement.specifier else ""
-            msg = self._logger.resolveString(135, name, dver, rver)
+            msg = self._logger.resolveString(20205, name, dver, rver)
         return msg
 
     def _getMissingMessage(self, name):
-        return self._logger.resolveString(136, name)
+        return self._logger.resolveString(20206, name)

@@ -27,6 +27,8 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
+from com.sun.star.logging.LogLevel import INFO
+
 from .optionsmodel import OptionsModel
 
 from .optionsview import OptionsView
@@ -42,8 +44,6 @@ from .setup.setupmanager import SetupManager
 from ..runner.listener import DispatchListener
 
 from ..setup.setupcheck import SetupCheck
-
-from ..config.configuration import State
 
 from ..helper import getExtensions
 
@@ -63,6 +63,7 @@ from ..configuration import g_extension
 class OptionsManager():
     def __init__(self, ctx, window, logger):
         self._ctx = ctx
+        self._logger = logger
         self._checker = None
         self._disposed = False
         self._java = g_extension, g_java, g_script
@@ -76,6 +77,7 @@ class OptionsManager():
         self._slistener = getSetupListener(ctx, self)
         self._loadView(self.init)
         self._view.getLayout().addLayout(self._manager.getLayout()).addLayout(self._setup.getLayout())
+        self._logger.logprb(INFO, 'OptionsManager', '__init__', 50101)
 
     def init(self, state):
         self._checker = None
@@ -84,6 +86,7 @@ class OptionsManager():
         self._setup.init()
         self._manager.init(state)
         self._view.initView(*self._model.getRefreshData(state))
+        self._logger.logprb(INFO, 'OptionsManager', 'init', 50201)
 
     def refresh(self, state):
         self._checker = None
@@ -104,9 +107,9 @@ class OptionsManager():
     def saveSetting(self):
         if self._checker:
             self._checker.cancel()
-        self._setup.saveSetting()
-        if self._manager.saveSetting():
-            State.restart = True
+        changed = self._setup.saveSetting()
+        changed |= self._manager.saveSetting()
+        self._logger.logprb(INFO, 'OptionsManager', 'saveSetting', 50301 + int(changed))
 
     def dispose(self, window):
         if self._disposed:

@@ -50,4 +50,4 @@ class SetupManager():
         return self._view.getSetupMode()
 
     def saveSetting(self):
-        self._model.setViewData(self._view.getSetupMode())
+        return self._model.saveSetting(self._view.getSetupMode())

@@ -56,14 +56,18 @@ from .dbtool.configuration import g_role
 from .configuration import g_defaultlog
 
 import os
+import traceback
 
 
 class DataBase():
     def __init__(self, ctx, url, user='', pwd=''):
-        self._ctx = ctx
-        self._url = url
-        connection = getDriverConnection(ctx, url, user, pwd, infos=getConnectionInfos(ctx))
-        self._statement = connection.createStatement()
+        try:
+            self._ctx = ctx
+            self._url = url
+            connection = getDriverConnection(ctx, url, user, pwd, infos=getConnectionInfos(ctx))
+            self._statement = connection.createStatement()
+        except Exception as e:
+            getLogger(ctx, g_defaultlog).logprb(SEVERE, 'DataBase', '__init__', 80101, e.__class_.__name__, traceback.format_exc())
 
     @property
     def Url(self):
@@ -446,7 +450,7 @@ class DataBase():
             mx = 2 ** 32 / 2 - 1
             if size > mx:
                 size = min(size, mx)
-                getLogger(self._ctx, g_defaultlog).logprb(SEVERE, 'DataBase', '_mergeItem', 401, os.name, item.get('Size'), size)
+                getLogger(self._ctx, g_defaultlog).logprb(SEVERE, 'DataBase', '_mergeItem', 80201, os.name, item.get('Size'), size)
         call.setLong(10, size)
         call.setString(11, item.get('Link'))
         call.setBoolean(12, item.get('Trashed'))

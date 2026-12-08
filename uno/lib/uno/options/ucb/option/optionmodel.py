@@ -132,7 +132,7 @@ class OptionModel():
         return self._url + folder
 
 # OptionsModel setter methods
-    def setViewData(self, reset, share, name, index, timeout, download, upload, macro):
+    def saveSetting(self, reset, share, name, index, timeout, download, upload, macro):
         changed = False
         self._setReset(reset)
         self._setShared(share)
@@ -147,6 +147,7 @@ class OptionModel():
         self._setMacro(macro)
         if self._common.hasPendingChanges():
             self._common.commitChanges()
+            changed = True
         return changed
 
 # OptionsModel private getter methods

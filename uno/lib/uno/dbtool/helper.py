@@ -217,8 +217,8 @@ def checkDataBase(ctx, connection):
     version = connection.getMetaData().getDriverVersion()
     if version < g_version:
         logger = getLogger(ctx, g_errorlog, g_basename)
-        state = logger.resolveString(101)
-        msg = logger.resolveString(102, g_jar, g_version, version)
+        state = logger.resolveString(20101)
+        msg = logger.resolveString(20102, g_jar, g_version, version)
         logger.logp(SEVERE, g_basename, 'checkDataBase', msg)
         error = getSqlException(state, 1112, msg)
     return version, error

@@ -38,7 +38,6 @@ from com.sun.star.ucb import InteractiveAugmentedIOException
 from com.sun.star.sdb import ParametersRequest
 
 from .unotool.helper import createMessageBox
-from .unotool.helper import executeDesktopDispatch
 from .unotool.helper import getProperty
 from .unotool.helper import getPropertyValue
 from .unotool.helper import parseUrl
@@ -51,19 +50,10 @@ from .jdbcdriver.configuration import g_identifier as g_identifier2
 from .jdbcdriver.configuration import g_extension as g_extension2
 from .jdbcdriver.configuration import g_version as g_version2
 
-from .configuration import g_identifier
-
 
 def getExtensions():
     return {g_identifier1: (g_extension1, g_version1),
             g_identifier2: (g_extension2, g_version2)}
-
-
-def startReplication(ctx, listener=None, /, **kwargs):  # noqa
-    print("helper.startReplication() 1")
-    url = f'vnd.sun.star.job:service={g_identifier}.Replicator'
-    executeDesktopDispatch(ctx, url, listener, **kwargs)
-    print("helper.startReplication() 2")
 
 
 def getPresentationUrl(transformer, url):
