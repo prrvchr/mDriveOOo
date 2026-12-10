@@ -511,7 +511,7 @@ GRANT EXECUTE ON SPECIFIC ROUTINE "InsertItem_1" TO "%(Role)s";''' % options
 # Queries don't exist!!!
     else:
         logger = getLogger(ctx, g_errorlog, g_basename)
-        logger.logprb(SEVERE, g_basename, 'getSqlQuery', 10101, name)
+        logger.logr(SEVERE, 10101, name)
         query = None
 
     return query
