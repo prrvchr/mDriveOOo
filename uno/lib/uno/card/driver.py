@@ -39,14 +39,14 @@ import validators
 
 
 class Driver(DriverBase):
-    def _getProtocols(self, url, mtd):
+    def _getProtocols(self, url):
         protocols = url.strip().split(':')
         if len(protocols) != 4 or not all(protocols):
-            raise getLogException(self._logger, self, 1000, 1113, self._cls, mtd, url)
+            raise getLogException(self._logger, self, 10001, 20401, url)
         return protocols
 
-    def _getConnectionParams(self, protocols, _url, _infos, mtd):
+    def _getConnectionParams(self, protocols, _url, _infos):
         username = protocols[3]
         if not validators.email(username):
-            raise getLogException(self._logger, self, 1000, 1117, self._cls, mtd, username)
+            raise getLogException(self._logger, self, 10001, 20503, username)
         return g_scope, g_scheme, g_host, username

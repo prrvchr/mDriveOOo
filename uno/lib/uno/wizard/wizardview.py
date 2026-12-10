@@ -52,23 +52,23 @@ from ..configuration import g_identifier
 
 
 class WizardView():
-    def __init__(self, ctx, handler, listener, parent, name, title, resize, possize):
-        if name:
-            # XXX: With a name we use a TOP XWindow
+    def __init__(self, ctx, handler, listener, parent, modal, title, resize, possize):
+        if modal:
+            # XXX: We use a MODAL XDialog
+            self._frame = None
+            parent = getParentWindow(ctx, parent)
+            self._dialog = getDialog(ctx, g_identifier, 'WizardDialog', parent=parent)
+            self._window = getContainerWindow(ctx, self._dialog.getPeer(), handler, g_identifier, 'Wizard')
+        else:
+            # XXX: We use a TOP XWindow
             self._dialog = None
-            self._frame = getTopWindow(ctx, name)
+            self._frame = getTopWindow(ctx)
             window = self._frame.getContainerWindow()
             self._window = getContainerWindow(ctx, window, handler, g_identifier, 'Wizard')
             # XXX: setComponent is needed if we want a StatusIndicator at the bottom
             self._frame.setComponent(self._window, None)
             self._frame.addCloseListener(listener)
             setWindowPosSize(ctx, window, self._window, possize)
-        else:
-            # XXX: Without name we use a MODAL XDialog
-            self._frame = None
-            parent = getParentWindow(ctx, parent)
-            self._dialog = getDialog(ctx, g_identifier, 'WizardDialog', parent=parent)
-            self._window = getContainerWindow(ctx, self._dialog.getPeer(), handler, g_identifier, 'Wizard')
         self._name = 'Roadmap1'
         self._setRoadmap(title, 1)
         self._buttons = {HELP: 1, PREVIOUS: 2, NEXT: 3, FINISH: 4, CANCEL: 5}
@@ -98,6 +98,10 @@ class WizardView():
         return self._getRoadmap().Model
 
 # WizardView setter methods
+    def toFront(self):
+        if not self.isModal():
+            self._frame.getContainerWindow().toFront()
+
     def addItemListener(self, listener):
         self._getRoadmap().addItemListener(listener)
 
@@ -115,8 +119,16 @@ class WizardView():
             self._frame.close(True)
 
     def dispose(self):
+        if self._layout:
+            self._layout.dispose()
+            self._layout = None
         if self.isModal():
             self._dialog.dispose()
+            self._dialog = None
+        elif self._frame:
+            self._frame.setComponent(None, None)
+            self._frame.getContainerWindow().dispose()
+            self._frame = None
 
     def setDialogTitle(self, title):
         if self.isModal():

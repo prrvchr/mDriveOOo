@@ -27,7 +27,6 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from com.sun.star.logging.LogLevel import INFO
 from com.sun.star.logging.LogLevel import SEVERE
 
 from com.sun.star.uno import Exception as UnoException
@@ -38,18 +37,20 @@ from ..unotool.helper import getStringResource
 
 from ..jdbcdriver.configuration import g_service as jdbc
 
+from ..config.configuration import g_dialog
+
 from ..configuration import g_identifier
 from ..configuration import g_service as embedded
 
+import traceback
+
 
 class OptionsModel():
-    def __init__(self, ctx, logger, url=None):
+    def __init__(self, ctx, url=None):
         self._ctx = ctx
         self._url = url
-        self._logger = logger
         self._config = getConfiguration(ctx, g_identifier, True)
-        self._resolver = getStringResource(ctx, g_identifier, 'dialogs', 'OptionsDialog')
-        self._logger.logprb(INFO, 'OptionsModel', '__init__', 401)
+        self._resolver = getStringResource(ctx, g_identifier, g_dialog, 'OptionsDialog')
         self._resources = {'Link': 'OptionsDialog.Label3.Url.%s'}
 
 # OptionsModel getter methods
@@ -59,7 +60,7 @@ class OptionsModel():
     def getRefreshData(self, state):
         return state.getMessage(self._ctx), self._getLink(state.code)
 
-    def getDriverVersion(self, apilevel):
+    def getDriverVersion(self, logger, apilevel):
         version = 'N/A'
         if self._url:
             driver = None
@@ -70,11 +71,11 @@ class OptionsModel():
                     version = connection.getMetaData().getDriverVersion()
                     connection.close()
                 else:
-                    self._logger.logprb(SEVERE, 'OptionsModel', 'getDriverVersion', 402, jdbc, apilevel)
+                    logger.logprb(SEVERE, 'OptionsModel', 'getDriverVersion', 50101, jdbc, apilevel)
             except UnoException as e:
-                self._logger.logprb(SEVERE, 'OptionsModel', 'getDriverVersion', 403, embedded, apilevel, e.Message)
+                logger.logprb(SEVERE, 'OptionsModel', 'getDriverVersion', 50102, embedded, apilevel, e.Message)
             except Exception as ex:
-                self._logger.logprb(SEVERE, 'OptionsModel', 'getDriverVersion', 403, embedded, apilevel, str(ex))
+                logger.logprb(SEVERE, 'OptionsModel', 'getDriverVersion', 50103, embedded, apilevel, ex.__class__.__name__, traceback.format_exc())
         return version
 
     def _getLink(self, code):

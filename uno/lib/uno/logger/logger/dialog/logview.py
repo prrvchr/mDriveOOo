@@ -47,10 +47,10 @@ from ...configuration import g_identifier
 
 
 class LogView():
-    def __init__(self, ctx, handler, listener, name, possize, title, *args):
+    def __init__(self, ctx, handler, listener, possize, title, *args):
         self._ctx = ctx
         self._length = 0
-        self._frame = getTopWindow(ctx, name)
+        self._frame = getTopWindow(ctx)
         window = self._frame.getContainerWindow()
         self._window = getContainerWindow(ctx, window, handler, g_identifier, 'LogWindow')
         # XXX: setComponent is needed if we want a StatusIndicator at the bottom
@@ -78,6 +78,9 @@ class LogView():
         self._getLevel().selectItemPos(index, True)
         self._initMaxSize(maxsize, enabled)
         self._setRestartMsg(msg)
+
+    def toFront(self):
+        self._frame.getContainerWindow().toFront()
 
     def showOptions(self, state, msg):
         control = self._getLogger()

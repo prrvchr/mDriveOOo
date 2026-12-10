@@ -65,7 +65,6 @@ import traceback
 
 class DataBase():
     def __init__(self, ctx, logger):
-        self._cls = 'DataBase'
         self._ctx = ctx
         self._logger = logger
         self._fieldsMap = {}

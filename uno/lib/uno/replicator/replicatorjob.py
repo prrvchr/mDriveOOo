@@ -27,56 +27,11 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-import unohelper
+from .dialog.replicatormanager import ReplicatorManager
 
-from com.sun.star.awt import XMouseListener
-
-from com.sun.star.awt.SystemPointer import ARROW
-from com.sun.star.awt.SystemPointer import REFHAND
-
-from com.sun.star.system.SystemShellExecuteFlags import URIS_ONLY
-
-from .helper import createService
-from .helper import executeShell
+from ..unotool.asyncjob import AsyncJob
 
 
-class LinkListener(unohelper.Base,
-                   XMouseListener):
-    def __init__(self, ctx, control):
-        self._ctx = ctx
-        self._url = ''
-        self._control = control
-        self._control.addMouseListener(self)
-        self._pointer = createService(ctx, 'com.sun.star.awt.Pointer')
-
-    def setUrl(self, url):
-        self._url = url
-        self._control.Model.HelpText = url
-
-    def dispose(self):
-        if self._control:
-            self._control.removeMouseListener(self)
-            self._control = None
-        if self._pointer:
-            self._pointer = None
-
-    # XMouseListener
-    def mousePressed(self, event):
-        if self._url and event.Buttons == 1:
-            executeShell(self._ctx, self._url, flag=URIS_ONLY)
-
-    def mouseEntered(self, _event):
-        if self._url:
-            self._pointer.setType(REFHAND)
-            self._control.getPeer().setPointer(self._pointer)
-
-    def mouseExited(self, _event):
-        if self._url:
-            self._pointer.setType(ARROW)
-            self._control.getPeer().setPointer(self._pointer)
-
-    def mouseReleased(self, _event):
-        pass
-
-    def disposing(self, _event):
-        pass
+class ReplicatorJob(AsyncJob):
+    def _createManager(self, ctx, **kwargs):
+        return ReplicatorManager(ctx, self, **kwargs)

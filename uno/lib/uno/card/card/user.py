@@ -32,8 +32,6 @@ from com.sun.star.logging.LogLevel import INFO
 from com.sun.star.ucb.ConnectionMode import OFFLINE
 from com.sun.star.ucb.ConnectionMode import ONLINE
 
-from ..lib.user import User as UserBase
-
 from .base.book import Book
 
 from ..unotool.helper import getConnectionMode
@@ -45,38 +43,36 @@ from .helper import getUserSchema
 from ..configuration import g_extension
 
 
-class User(UserBase):
+class User():
     def __init__(self, ctx, source, logger, database, provider, scheme, url, server, name, pwd=''):
-        self._cls = 'User'
-        mtd = '__init__'
-        logger.logprb(INFO, self._cls, mtd, 1501, name)
+        logger.logr(INFO, 60101, name)
         self._ctx = ctx
         self._password = pwd
         self._sessions = []
-        logger.logprb(INFO, self._cls, mtd, 1502, name)
+        logger.logr(INFO, 60102, name)
         metadata, args = database.selectUser(server, name)
         new = metadata is None
         if not new:
-            logger.logprb(INFO, self._cls, mtd, 1503, name)
+            logger.logr(INFO, 60103, name)
             request = provider.getRequest(url, name)
             if request is None:
-                raise getSqlException(ctx, source, 1002, 1506, self._cls, mtd, name, g_extension)
+                raise getSqlException(ctx, source, 10003, 60106, name, g_extension)
         else:
-            logger.logprb(INFO, self._cls, mtd, 1504, name)
+            logger.logr(INFO, 60104, name)
             if self._isOffLine(server):
-                raise getSqlException(ctx, source, 1004, 1507, self._cls, mtd, server)
+                raise getSqlException(ctx, source, 10005, 60107, server)
             request = provider.getRequest(url, name)
             if request is None:
-                raise getSqlException(ctx, source, 1002, 1506, self._cls, mtd, name, g_extension)
+                raise getSqlException(ctx, source, 10003, 60106, name, g_extension)
             metadata, args = provider.insertUser(database, request, scheme, server, name, pwd)
             if metadata is None:
-                raise getSqlException(ctx, source, 1005, 1508, self._cls, mtd, name)
+                raise getSqlException(ctx, source, 10006, 60108, name)
             database.createUser(getUserSchema(metadata), getUserId(metadata), name, '')
         self._request = request
         self._metadata = metadata
         books = (Book(new, **kwargs) for kwargs in args)
         self._books = {book.Uri: book for book in books}
-        logger.logprb(INFO, self._cls, mtd, 1505, name)
+        logger.logr(INFO, 60105, name)
 
     @property
     def Name(self):

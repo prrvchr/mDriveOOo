@@ -49,18 +49,18 @@ from ...unotool.helper import notifyDispatch
 
 
 class SetupManager():
-    def __init__(self, ctx, source, /, database=None, java=(), agent=(), python=False, extensions=None, *, dispatch=None, mode=None, parent=None, name=None, state=None):  # noqa
+    def __init__(self, ctx, job, /, database=None, java=(), agent=(), python=False, extensions=None, *, dispatch=None, mode=None, parent=None, state=None):  # noqa
         self._ctx = ctx
-        self._source = source
+        self._job = job
         self._dispatch = dispatch
         self._cancel = Cancel()
         self._running = True
         self._step = 0
         self._steps = None
         self._reported = False
-        self._model = SetupModel(ctx, name, database, java, agent, python, extensions, mode)
+        self._model = SetupModel(ctx, database, java, agent, python, extensions, mode)
         self._listener = CloseListener(self)
-        self._view = SetupView(ctx, parent, WindowHandler(self), self._listener, name, *self._model.getViewData())
+        self._view = SetupView(ctx, parent, WindowHandler(self), self._listener, *self._model.getViewData())
         if state:
             self.notify(state)
         else:
@@ -79,6 +79,9 @@ class SetupManager():
 
     def dispose(self):
         self._view.dispose()
+
+    def toFront(self):
+        self._view.toFront()
 
     def _buildSteps(self) -> list:
         steps = []
@@ -146,8 +149,10 @@ class SetupManager():
     def _dispose(self):
         self._view.enableButtons(False)
         self._model.savePosSize(self._view.getWindowPosSize())
+        if self._job:
+            self._job.removeManager()
         if self._dispatch:
-            notifyDispatch(self._source, self._dispatch)
+            notifyDispatch(self._job, self._dispatch)
 
     def notifyCheck(self, success, error):
         self._running = False

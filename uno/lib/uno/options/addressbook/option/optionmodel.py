@@ -82,7 +82,7 @@ class OptionModel():
             pass
 
 # OptionModel getter methods
-    def setViewData(self, timeout, view):
+    def saveSetting(self, timeout, view):
         if timeout != self._timeout:
             self._timeout = timeout
         if view != self._view:

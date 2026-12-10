@@ -130,6 +130,23 @@ class ViewHandler(BaseHandler):
             reset = self._reset
             self._buffer.clear()
             self._reset = False
+        if (text or reset) and self._callback:
+            self._callback(text, reset)
+        with self._lock:
+            self._scheduled = False
+            # Si de nouveaux logs sont arrivés pendant l'affichage VCL, on replanifie un flush
+            if self._buffer:
+                self._scheduled = True
+                self._timer = Timer(self._delay, self._scheduleAsync)
+                self._timer.daemon = True
+                self._timer.start()
+
+    def flush1(self):
+        with self._lock:
+            text = ''.join(self._buffer)
+            reset = self._reset
+            self._buffer.clear()
+            self._reset = False
             self._scheduled = False
         if (text or reset) and self._callback:
             self._callback(text, reset)

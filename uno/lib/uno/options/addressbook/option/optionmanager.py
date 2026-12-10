@@ -27,8 +27,6 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from com.sun.star.logging.LogLevel import INFO
-
 from .optionmodel import OptionModel
 
 from .optionview import OptionView
@@ -45,13 +43,11 @@ from ...configuration import g_protocol
 
 
 class OptionManager():
-    def __init__(self, ctx, window, config, logger):
+    def __init__(self, ctx, window, config):
         self._ctx = ctx
         self._model = OptionModel(ctx, config)
         self._view = OptionView(ctx, window, OptionHandler(self), self._model.getViewData())
         self._logmanager = LogManager(ctx, self._view.getFrame())
-        self._logger = logger
-        self._logger.logprb(INFO, 'OptionManager', '__init__()', 301)
         self._model.loadDriver()
 
     def getLayout(self):
@@ -63,7 +59,6 @@ class OptionManager():
     def init(self, state):
         self._logmanager.init()
         self._view.initView(*self._model.getInitData(state))
-        self._logger.logprb(INFO, 'OptionManager', 'init()', 311)
         self._checkDriver()
 
     def refresh(self, state):
@@ -75,10 +70,9 @@ class OptionManager():
         self._view.dispose()
 
     def saveSetting(self):
-        option = self._model.setViewData(*self._view.getViewData())
-        saved = self._logmanager.saveSetting()
-        self._logger.logprb(INFO, 'OptionManager', 'saveSetting()', 321, option, saved)
-        return saved
+        changed = self._model.saveSetting(*self._view.getViewData())
+        changed |= self._logmanager.saveSetting()
+        return changed
 
     def viewData(self):
         getDesktop(self._ctx).loadComponentFromURL(self.getDataSourceUrl(), '_default', 0, ())

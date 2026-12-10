@@ -27,59 +27,14 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-import unohelper
+from ..unotool.asyncjob import AsyncJob
 
-from com.sun.star.lang import XServiceInfo
-
-from com.sun.star.task import XAsyncJob
-
-from .dialog.setupmanager import SetupManager as Manager
-
-from ..unotool.helper import findFrame
-from ..unotool.helper import getJobArguments
-from ..unotool.helper import notifyDispatch
-
-import traceback
+from .dialog.logmanager import LogManager as Manager
 
 
-class SetupManager(unohelper.Base,
-                   XServiceInfo,
-                   XAsyncJob):
-    _implementation_name = ''
-    _service_names = ()
-    _setup_name = ''
+class LogJob(AsyncJob):
+    def _getManagerKey(self, kwargs):
+        return kwargs.get('name', None)
 
-    def __init__(self, ctx):
-        self._ctx = ctx
-
-    # XAsyncJob
-    def executeAsync(self, arguments, listener):
-        try:
-            kwargs = getJobArguments(arguments)
-            frame = findFrame(self._ctx, self._setup_name)
-            if frame:
-                frame.getContainerWindow().toFront()
-                notifyDispatch(self, kwargs.get('dispatch'))
-            else:
-                Manager(self._ctx, self, name=self._setup_name, **self._getSetupKwargs(), **kwargs)
-        except Exception:
-            # FIXME: It is essential to notify LibreOffice of
-            # FIXME: the Job's completion so as not to block its loading.
-            print("SetupService.executeAsync() ERROR: %s" % traceback.format_exc())
-        finally:
-            if listener is not None:
-                listener.jobFinished(self, None)
-        return None
-
-    def _getSetupKwargs(self):
-        return {}
-
-    # XServiceInfo
-    def supportsService(self, service):
-        return service in self._service_names
-
-    def getImplementationName(self):
-        return self._implementation_name
-
-    def getSupportedServiceNames(self):
-        return self._service_names
+    def _createManager(self, ctx, **kwargs):
+        return Manager(ctx, self, **kwargs)

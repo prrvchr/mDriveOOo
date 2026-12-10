@@ -27,6 +27,8 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
+from com.sun.star.logging.LogLevel import INFO
+
 from .optionsmodel import OptionsModel
 
 from .optionsview import OptionsView
@@ -63,12 +65,13 @@ from ..configuration import g_extension
 class OptionsManager():
     def __init__(self, ctx, window, logger, url=None):
         self._ctx = ctx
+        self._logger = logger
         self._checker = None
         self._disposed = False
         self._java = g_extension, g_java, g_script
         self._agent = g_service, g_protocol, g_agent
         self._extensions = getExtensions()
-        self._model = OptionsModel(ctx, logger, url)
+        self._model = OptionsModel(ctx, url)
         self._view = OptionsView(ctx, window)
         self._manager = OptionManager(ctx, self._view.getFrame(), self._model.getConfig())
         self._setup = SetupManager(ctx, self._view.getSetup(), SetupHandler(self), self._model.getConfig())
@@ -77,6 +80,7 @@ class OptionsManager():
         self._slistener = getSetupListener(ctx, self)
         self._view.getLayout().addLayout(self._manager.getLayout()).addLayout(self._setup.getLayout())
         self._loadView(self.init)
+        self._logger.logprb(INFO, 'OptionsManager', '__init__', 40101)
 
     def init(self, state):
         self._checker = None
@@ -86,8 +90,9 @@ class OptionsManager():
         self._manager.init(state)
         self._view.refreshView(*self._model.getRefreshData(state))
         if state.java:
-            version = self._model.getDriverVersion(self._getConfigApiLevel())
+            version = self._model.getDriverVersion(self._logger, self._getConfigApiLevel())
             self._view.setDriverVersion(version)
+        self._logger.logprb(INFO, 'OptionsManager', 'init', 40201)
 
     def refresh(self, state):
         self._checker = None
@@ -122,9 +127,11 @@ class OptionsManager():
     def saveSetting(self):
         if self._checker:
             self._checker.cancel()
-        self._setup.saveSetting()
-        if self._manager.saveSetting():
+        changed = self._setup.saveSetting()
+        changed, reboot = self._manager.saveSetting(changed)
+        if reboot:
             State.restart = True
+        self._logger.logprb(INFO, 'OptionsManager', 'saveSetting', 40301 + int(changed or reboot))
 
     def loadSetting(self):
         self._loadView(self.init)

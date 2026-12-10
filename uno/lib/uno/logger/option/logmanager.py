@@ -41,9 +41,9 @@ from contextlib import contextmanager
 
 
 class LogManager():
-    def __init__(self, ctx, window):
+    def __init__(self, ctx, window, jlg=False):
         self._ctx = ctx
-        self._model = LogModel(ctx, LoggerListener(self.updateLoggers))
+        self._model = LogModel(ctx, LoggerListener(self.updateLoggers), jlg)
         self._view = LogView(ctx, window, LogHandler(self))
         self._update = True
 
@@ -109,4 +109,5 @@ class LogManager():
     def viewLog(self):
         name = self._view.getLogger()
         logger = self._model.getLogger(name)
-        showLogger(self._ctx, Name=name, Logger=logger)
+        handler, url = self._model.getDynamicHandler(name)
+        showLogger(self._ctx, Name=name, Logger=logger, Handler=handler, Url=url)

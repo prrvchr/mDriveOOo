@@ -457,13 +457,14 @@ def getParentWindow(ctx, parent=None):
     return parent
 
 
-def getTopWindow(ctx, name):
+def getTopWindow(ctx, name=None):
     service = 'com.sun.star.frame.TaskCreator'
-    arguments = {'FrameName': name}
-    frame = createService(ctx, service).createInstanceWithArguments(getNamedValueSet(arguments))
-    desktop = getDesktop(ctx)
-    frame.setCreator(desktop)
-    desktop.getFrames().append(frame)
+    creator = createService(ctx, service)
+    if name:
+        frame = creator.createInstanceWithArguments(getNamedValueSet({'FrameName': name}))
+    else:
+        frame = creator.createInstance()
+    frame.setCreator(getDesktop(ctx))
     return frame
 
 

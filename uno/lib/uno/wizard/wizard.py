@@ -65,8 +65,9 @@ from ..configuration import g_extension
 
 class Wizard(unohelper.Base,
              XWizard):
-    def __init__(self, ctx, auto=-1, /, name=None, possize=None, parent=None, resize=True, **_kwargs):# noqa
+    def __init__(self, ctx, auto=-1, /, job=None, modal=True, possize=None, parent=None, resize=True, **_kwargs):  # noqa
         self._ctx = ctx
+        self._job = job
         self._helpUrl = ''
         self._auto = auto
         self._resize = resize
@@ -78,7 +79,7 @@ class Wizard(unohelper.Base,
         self._model = WizardModel(ctx)
         self._listener = CloseListener(self)
         title = self._model.getRoadmapTitle()
-        self._view = WizardView(ctx, WindowHandler(self), self._listener, parent, name, title, resize, possize)
+        self._view = WizardView(ctx, WindowHandler(self), self._listener, parent, modal, title, resize, possize)
         self._view.addItemListener(ItemListener(self))
         self._model.setRoadmapModel(self._view.getRoadmapModel())
 
@@ -132,12 +133,12 @@ class Wizard(unohelper.Base,
     def enablePage(self, pageid, enabled):
         mtd = 'enablePage'
         if not self._isPathInitialized():
-            raise self._getInvalidStateException(111, mtd)
+            raise self._getInvalidStateException(10201, mtd)
         path = self._getCurrentPath()
         if pageid not in path:
-            raise self._getNoSuchElementException(112, mtd)
+            raise self._getNoSuchElementException(10202, mtd)
         if pageid == self._model.getCurrentPageId():
-            raise self._getInvalidStateException(113, mtd)
+            raise self._getInvalidStateException(10203, mtd)
         if self._model.enablePage(pageid, enabled):
             self._model.updateRoadmap(self._getFirstPageId())
 
@@ -158,13 +159,13 @@ class Wizard(unohelper.Base,
     def activatePath(self, index, final):
         mtd = 'activatePath'
         if not self._isMultiPaths():
-            raise self._getInvalidStateException(121, mtd)
+            raise self._getInvalidStateException(10301, mtd)
         if index not in self._getMultiPathsIndex():
-            raise self._getNoSuchElementException(122, mtd)
+            raise self._getNoSuchElementException(10302, mtd)
         path = self._paths[index]
         pageid = self._model.getCurrentPageId()
         if pageid != -1 and pageid not in path:
-            raise self._getInvalidStateException(123, mtd)
+            raise self._getInvalidStateException(10303, mtd)
         if self._currentPath != index or self._isComplete() != final:
             self._initPath(index, final)
             self._model.updateRoadmap(self._getFirstPageId())
@@ -188,13 +189,13 @@ class Wizard(unohelper.Base,
     def initialize(self, arguments):
         mtd = 'initialize'
         if not isinstance(arguments, tuple) or len(arguments) != 2:
-            raise self._getIllegalArgumentException(0, 101, mtd)
+            raise self._getIllegalArgumentException(0, 10101, mtd)
         paths, controller = arguments
         if not isinstance(paths, tuple) or len(paths) < 1:
-            raise self._getIllegalArgumentException(0, 102, mtd)
+            raise self._getIllegalArgumentException(0, 10102, mtd)
         interface = 'com.sun.star.ui.dialogs.XWizardController'
         if not hasInterface(controller, interface):
-            raise self._getIllegalArgumentException(0, 103, mtd)
+            raise self._getIllegalArgumentException(0, 10103, mtd)
         self._paths = paths
         self._multiPaths = isinstance(paths[0], tuple)
         self._controller = controller
@@ -224,6 +225,13 @@ class Wizard(unohelper.Base,
 
     def getLayout(self):
         return self._view.getLayout()
+
+# AsyncJob pure Python methods
+    def toFront(self):
+        self._view.toFront()
+
+    def close(self):
+        self._view.close()
 
 # Wizard private getter methods
     def _isComplete(self):
@@ -355,6 +363,9 @@ class Wizard(unohelper.Base,
 
 # Wizard private setter methods
     def _dispose(self):
+        if self._job:
+            self._job.removeManager()
+            self._job = None
         interface = 'com.sun.star.lang.XComponent'
         if self._controller and hasInterface(self._controller, interface):
             self._controller.dispose()

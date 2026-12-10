@@ -29,7 +29,7 @@
 
 from ...unotool.layout import Layout
 
-from ...unotool.linklistener import LinkListener
+from ...unotool.listener import LinkListener
 
 from ...unotool.sublayout import SubLayout
 

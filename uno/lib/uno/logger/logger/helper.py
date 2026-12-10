@@ -27,7 +27,6 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-
 from com.sun.star.logging.LogLevel import SEVERE
 from com.sun.star.logging.LogLevel import WARNING
 from com.sun.star.logging.LogLevel import INFO
@@ -70,7 +69,7 @@ def getLoggerPath(ctx, url, name):
 
 
 def getAvailableLoggers(settings, identifier):
-    return sorted(name for name in settings.getElementNames() if name.startswith(identifier))
+    return (name for name in settings.getElementNames() if name.startswith(identifier))
 
 
 def showLogger(ctx, listener=None, /, **kwargs):  # noqa
@@ -129,6 +128,19 @@ def getDefaultHandler():
     return getLogHandlers()[0]
 
 
+def parseHandlerUrl(ctx, name, url):
+    url = url.replace('$(loggername)', name)
+    return getPathSubstitution(ctx, url)
+
+
+def getFileUrl():
+    return '$(userurl)/$(loggername).log'
+
+
+def getRollerUrl():
+    return '$(userurl)/logs/$(loggername).log'
+
+
 def _getLogLevels():
     return (SEVERE,
             WARNING,
@@ -141,13 +153,11 @@ def _getLogLevels():
 
 
 def _getFileHandlerUrl(ctx, config, name):
-    url = '$(userurl)/$(loggername).log'
-    return _getLoggerHandlerUrl(ctx, config, url, 'FileURL', name)
+    return _getLoggerHandlerUrl(ctx, config, getFileUrl(), 'FileURL', name)
 
 
 def _getRollerHandlerUrl(ctx, config, name):
-    url = '$(userurl)/logs/$(loggername).log'
-    return _getLoggerHandlerUrl(ctx, config, url, 'RollerURL', name)
+    return _getLoggerHandlerUrl(ctx, config, getRollerUrl(), 'RollerURL', name)
 
 
 def _getConsoleHandlerUrl():
@@ -158,5 +168,4 @@ def _getLoggerHandlerUrl(ctx, config, url, setting, name):
     handler = config.getByName('HandlerSettings')
     if handler.hasByName(setting):
         url = handler.getByName(setting)
-    url = url.replace('$(loggername)', name)
-    return getPathSubstitution(ctx, url)
+    return parseHandlerUrl(ctx, name, url)

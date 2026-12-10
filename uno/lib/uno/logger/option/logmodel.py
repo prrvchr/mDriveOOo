@@ -36,20 +36,27 @@ from ...config.helper import isRollerHandler
 
 from ...logger.helper import getAvailableLoggers
 from ...logger.helper import getDefaultHandler
+from ...logger.helper import getFileUrl
 from ...logger.helper import getHandlerIndex
 from ...logger.helper import getIndexLevel
 from ...logger.helper import getLevelIndex
 from ...logger.helper import getLogHandlers
+from ...logger.helper import getRollerUrl
+from ...logger.helper import parseHandlerUrl
 
+from ...unotool.helper import createService
 from ...unotool.helper import getConfiguration
+from ...unotool.helper import getPropertyValueSet
 
 from ...configuration import g_identifier
 
 
 class LogModel():
-    def __init__(self, ctx, listener):
+    def __init__(self, ctx, listener, jlg):
         self._ctx = ctx
+        self._jlg = jlg
         self.disposed = False
+        self._jloggers = set()
         self._listener = listener
         self._pool = LoggerPool(ctx)
         self._pool.addModifyListener(listener)
@@ -62,8 +69,29 @@ class LogModel():
         self._settings = {}
         return self.getLoggerNames()
 
-    def getLoggerNames(self):
+    def getLoggerNames1(self):
         return getAvailableLoggers(self._config, g_identifier)
+
+    def getLoggerNames(self):
+        loggers = set(getAvailableLoggers(self._config, g_identifier))
+        if self._jlg:
+            self._jloggers = set(name for name in self._pool.getLoggerNames() if name.startswith(g_identifier) and name not in loggers)
+        loggers.update(self._jloggers)
+        return sorted(loggers)
+
+    def getDynamicHandler(self, name):
+        if name not in self._jloggers:
+            return None, None
+        _, level, handler = self._settings[name]
+        arguments = {'Level': level}
+        if isRollerHandler(handler):
+            url = parseHandlerUrl(self._ctx, name, getRollerUrl())
+            arguments['RollerURL'] = url
+        else:
+            url = parseHandlerUrl(self._ctx, name, getFileUrl())
+            arguments['FileURL'] = url
+        properties = getPropertyValueSet(arguments)
+        return createService(self._ctx, handler, properties), url
 
     def getLoggerSetting(self, name):
         if name not in self._settings:
@@ -120,6 +148,9 @@ class LogModel():
         self._settings[name][2] = self._getLogHandler(index, roller)
 
 # Private getter method
+    def _getHandlerService(self, service, arguments):
+        return createService(self._ctx, service, getPropertyValueSet(arguments))
+
     def _getOldConfig(self, config):
         return self._getConfig(config, config.DefaultHandler)
 

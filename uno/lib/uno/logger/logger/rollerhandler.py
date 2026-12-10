@@ -69,11 +69,8 @@ class RollerHandler(BaseHandler,
     # XInitialization
     def initialize(self, args):
         url = None
-        path = None
         level = None
         for arg in args:
-            if arg.Name == 'FileURL' and arg.Value:
-                path = arg.Value
             if arg.Name == 'RollerURL' and arg.Value:
                 url = arg.Value
             elif arg.Name == 'Encoding' and arg.Value:
@@ -84,8 +81,8 @@ class RollerHandler(BaseHandler,
                 self.Formatter = arg.Value
             elif arg.Name == 'MaxSize' and arg.Value is not None:
                 self._maxsize = max(0, int(arg.Value)) * 1024 * 1024
-        if path:
-            name = getLoggerName(path)
+        if url:
+            name = getLoggerName(url)
             url = self._getUrl(url, name)
             if url:
                 self._url = url

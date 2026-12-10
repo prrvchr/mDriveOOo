@@ -29,52 +29,71 @@
 
 import unohelper
 
-from com.sun.star.lang import XServiceInfo
+from com.sun.star.awt import XMouseListener
 
-from com.sun.star.task import XAsyncJob
+from com.sun.star.awt.SystemPointer import ARROW
+from com.sun.star.awt.SystemPointer import REFHAND
 
-from .dialog.logmanager import LogManager as Manager
+from com.sun.star.frame import XTerminateListener
 
-from ..unotool.helper import getJobArguments
-from ..unotool.helper import findFrame
-from ..unotool.helper import notifyDispatch
+from com.sun.star.system.SystemShellExecuteFlags import URIS_ONLY
 
-import traceback
+from .helper import createService
+from .helper import executeShell
 
 
-class LogManager(unohelper.Base,
-                 XServiceInfo,
-                 XAsyncJob):
-    def __init__(self, ctx):
+class LinkListener(unohelper.Base,
+                   XMouseListener):
+    def __init__(self, ctx, control):
         self._ctx = ctx
+        self._url = ''
+        self._control = control
+        self._control.addMouseListener(self)
+        self._pointer = createService(ctx, 'com.sun.star.awt.Pointer')
 
-    # XAsyncJob
-    def executeAsync(self, arguments, listener):
-        try:
-            kwargs = getJobArguments(arguments)
-            name = kwargs.get('name', None)
-            if name:
-                frame = findFrame(self._ctx, name)
-                if frame:
-                    frame.getContainerWindow().toFront()
-                    notifyDispatch(self, kwargs.get('dispatch'))
-                else:
-                    Manager(self._ctx, self, **kwargs)
-        except Exception:
-            # FIXME: It is essential to notify LibreOffice of
-            # FIXME: the Job's completion so as not to block its loading.
-            print("LogManager.executeAsync() ERROR: %s" % traceback.format_exc())
-        finally:
-            if listener is not None:
-                listener.jobFinished(self, None)
-        return None
+    def setUrl(self, url):
+        self._url = url
+        self._control.Model.HelpText = url
 
-    # XServiceInfo
-    def supportsService(self, service):
-        return service in self.getSupportedServiceNames()
+    def dispose(self):
+        if self._control:
+            self._control.removeMouseListener(self)
+            self._control = None
+        if self._pointer:
+            self._pointer = None
 
-    def getImplementationName(self):
-        raise NotImplementedError
+    # XMouseListener
+    def mousePressed(self, event):
+        if self._url and event.Buttons == 1:
+            executeShell(self._ctx, self._url, flag=URIS_ONLY)
 
-    def getSupportedServiceNames(self):
-        raise NotImplementedError
+    def mouseEntered(self, _event):
+        if self._url:
+            self._pointer.setType(REFHAND)
+            self._control.getPeer().setPointer(self._pointer)
+
+    def mouseExited(self, _event):
+        if self._url:
+            self._pointer.setType(ARROW)
+            self._control.getPeer().setPointer(self._pointer)
+
+    def mouseReleased(self, _event):
+        pass
+
+    def disposing(self, _event):
+        pass
+
+
+class TerminateListener(unohelper.Base,
+                        XTerminateListener):
+    def __init__(self, job_cls):
+        self._job_cls = job_cls
+
+    def queryTermination(self, _event):
+        pass
+
+    def notifyTermination(self, _event):
+        self._job_cls.terminate()
+
+    def disposing(self, _event):
+        pass

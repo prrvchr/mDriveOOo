@@ -65,13 +65,13 @@ def getUserSchema(metadata):
     return metadata.get('Name').replace('.', chr(g_dotcode))
 
 
-def getSqlException(ctx, source, state, code, cls, mtd, *args):
+def getSqlException(ctx, source, state, resource, *args):
     logger = getLogger(ctx, g_defaultlog, g_basename)
-    return getLogException(logger, source, state, code, cls, mtd, *args)
+    return getLogException(logger, source, state, resource, *args)
 
 
-def getLogException(logger, source, state, code, cls, mtd, *args):
+def getLogException(logger, source, state, resource, *args):
     status = logger.resolveString(state)
-    msg = logger.resolveString(code, *args)
-    logger.logp(SEVERE, cls, mtd, msg)
-    return getException(status, code, msg, source)
+    msg = logger.resolveString(resource, *args)
+    logger.logrp(SEVERE, resource, msg)
+    return getException(status, resource, msg, source)

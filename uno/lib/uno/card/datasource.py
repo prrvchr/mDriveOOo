@@ -68,9 +68,7 @@ import traceback
 
 class DataSource():
     def __init__(self, ctx, logger, source):
-        self._cls = 'DataSource'
-        mtd = '__init__'
-        logger.logprb(INFO, self._cls, mtd, 1201)
+        logger.logr(INFO, 50101)
         self._ctx = ctx
         self._maps = {}
         database = DataBase(ctx, logger)
@@ -80,7 +78,7 @@ class DataSource():
         self._provider = provider
         self._listener = TerminateListener(self)
         getDesktop(ctx).addTerminateListener(self._listener)
-        logger.logprb(INFO, self._cls, mtd, 1202)
+        logger.logr(INFO, 50102)
 
     @property
     def DataBase(self):
@@ -101,14 +99,13 @@ class DataSource():
         return self._database.getConnection()
 
     def getConnection(self, source, logger, url, scheme, server, username, pwd=''):
-        mtd = 'getConnection'
         uri = self._provider.getUserUri(server, username)
         name = self._maps.get(uri)
         user = self._users.getUser(name) if name is not None else None
 
         if user is not None:
             if not user.Request.isAuthorized():
-                raise getSqlException(self._ctx, source, 1003, 1401, self._cls, mtd, name, g_extension)
+                raise getSqlException(self._ctx, source, 10004, 50201, name, g_extension)
         else:
             user = User(self._ctx, source, logger, self._database, self._provider, scheme, url, server, username, pwd)
             name = user.Name
@@ -117,7 +114,7 @@ class DataSource():
             try:
                 self._provider.initAddressbooks(self._database, user)
             except UnoException as ex:
-                e = getSqlException(self._ctx, source, 1003, 1402, self._cls, mtd, name, g_extension)
+                e = getSqlException(self._ctx, source, 10004, 50202, name, g_extension)
                 e.NextException = ex
                 raise e
 

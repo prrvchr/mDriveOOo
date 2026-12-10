@@ -65,8 +65,6 @@ class Driver(unohelper.Base,
              XServiceInfo):
     def __init__(self, ctx, logger, implementation, services):
         self._ctx = ctx
-        self._cls = 'Driver'
-        mtd = '__init__'
         self._implementation = implementation
         self._services = services
         state = getSetupState(ctx)
@@ -78,14 +76,14 @@ class Driver(unohelper.Base,
                 self._error = True
                 State.restart = True
                 self._datasource = None
-                logger.logp(SEVERE, self._cls, '__init__', e.Message)
+                logger.logrp(SEVERE, 20100, e.Message)
             else:
                 self._datasource = datasource
-                logger.logprb(INFO, self._cls, mtd, 101, implementation)
+                logger.logr(INFO, 20101, implementation)
         else:
             State.restart = True
             self._datasource = None
-            logger.logp(SEVERE, self._cls, mtd, state.getMessage(ctx))
+            logger.logrp(SEVERE, 20100, state.getMessage(ctx))
         self._logger = logger
         self._version = [int(x) for x in g_version.split('.')] + [0, 0]
 
@@ -107,23 +105,22 @@ class Driver(unohelper.Base,
 # XDriver
     def connect(self, url, infos):
         try:
-            mtd = 'connect'
-            self._logger.logprb(INFO, self._cls, mtd, 1111, url)
+            self._logger.logr(INFO, 20201, url)
             if not self.acceptsURL(url):
-                raise getLogException(self._logger, self, 1000, 1112, self._cls, mtd, url)
-            protocols = self._getProtocols(url, mtd)
+                raise getLogException(self._logger, self, 10001, 20202, url)
+            protocols = self._getProtocols(url)
             if self._isAdminConnection(protocols):
-                connection = self._getDataSource(mtd).getAdminConnection()
+                connection = self._getDataSource(20200).getAdminConnection()
             else:
-                params = self._getConnectionParams(protocols, url, infos, mtd)
-                connection = self._getDataSource(mtd).getConnection(self, self._logger, *params)
+                params = self._getConnectionParams(protocols, url, infos)
+                connection = self._getDataSource(20200).getConnection(self, self._logger, *params)
             metadata = connection.getMetaData()
-            self._logger.logprb(INFO, self._cls, mtd, 1118, metadata.getDriverVersion(), metadata.getUserName())
+            self._logger.logr(INFO, 20203, metadata.getDriverVersion(), metadata.getUserName())
             return connection
         except SQLException as e:
             raise
         except Exception as e:
-            raise getLogException(self._logger, self, 1006, 1119, self._cls, mtd, str(e), traceback.format_exc())
+            raise getLogException(self._logger, self, 10007, 20204, str(e), traceback.format_exc())
 
     def acceptsURL(self, url):
         return url and url.startswith(g_protocol)
@@ -132,7 +129,7 @@ class Driver(unohelper.Base,
         if not self.acceptsURL(url) or self._datasource is None:
             if self._datasource is None:
                 state = getSetupState(self._ctx)
-                self._logger.logp(SEVERE, self._cls, 'getPropertyInfo', state.getMessage(self._ctx))
+                self._logger.logrp(SEVERE, 20300, state.getMessage(self._ctx))
             return ()
         return getDriverPropertyInfos()
 
@@ -153,22 +150,22 @@ class Driver(unohelper.Base,
         return self._services
 
 # Private getter methods
-    def _getProtocols(self, url, mtd):
+    def _getProtocols(self, url):
         raise NotImplementedError
 
-    def _getConnectionParams(self, protocols, url, infos, mtd):
+    def _getConnectionParams(self, protocols, url, infos):
         raise NotImplementedError
 
     def _isAdminConnection(self, protocols):
         return len(protocols) == 4 and protocols[3] == 'admin'
 
-    def _getDataSource(self, mtd):
+    def _getDataSource(self, resource):
         if self._datasource is None:
             if self._error:
                 try:
                     datasource = DataSource(self._ctx, self._logger, self)
                 except SQLException as e:
-                    self._logger.logp(SEVERE, self._cls, mtd, e.Message)
+                    self._logger.logrp(SEVERE, resource, e.Message)
                     raise
                 else:
                     self._error = False
@@ -176,6 +173,6 @@ class Driver(unohelper.Base,
             else:
                 state = getSetupState(self._ctx)
                 msg = state.getMessage(self._ctx)
-                self._logger.logp(SEVERE, self._cls, mtd, msg)
+                self._logger.logrp(SEVERE, resource, msg)
                 raise SQLException(msg, self, '08001', state.code, None)
         return self._datasource

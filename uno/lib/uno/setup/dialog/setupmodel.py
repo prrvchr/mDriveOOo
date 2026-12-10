@@ -44,14 +44,15 @@ from ...unotool.helper import getConfiguration
 from ...unotool.helper import getStringResource
 from ...unotool.helper import saveWindowPosSize
 
+from ...config.configuration import g_setup
+
 from ...configuration import g_extension
 from ...configuration import g_identifier
 
 
 class SetupModel():
-    def __init__(self, ctx, name, database, java, agent, python, extensions, mode):
+    def __init__(self, ctx, database, java, agent, python, extensions, mode):
         self._ctx = ctx
-        self._name = name
         self._extensions = extensions
         self._java = java
         self._agent = agent
@@ -134,7 +135,7 @@ class SetupModel():
         return self._python
 
     def deregisterJob(self):
-        deregisterStartupJob(self._ctx, self._name)
+        deregisterStartupJob(self._ctx, g_setup)
 
     def _getDialogPosition(self):
         return Rectangle(*self._config.getByName(self._possize))

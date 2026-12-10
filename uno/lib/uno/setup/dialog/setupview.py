@@ -44,14 +44,14 @@ from ...configuration import g_identifier
 
 
 class SetupView():
-    def __init__(self, ctx, parent, handler, listener, name, possize, title, header, step=1):
+    def __init__(self, ctx, parent, handler, listener, possize, title, header, step=1):
         self._ctx = ctx
         if parent:
             self._frame = parent
             self._dialog = getDialog(ctx, g_identifier, 'SetupDialog', parent=parent)
             window = self._dialog.getPeer()
         else:
-            self._frame = getTopWindow(ctx, name)
+            self._frame = getTopWindow(ctx)
             self._dialog = None
             window = self._frame.getContainerWindow()
         self._window = getContainerWindow(ctx, window, handler, g_identifier, 'SetupWindow')
@@ -95,6 +95,10 @@ class SetupView():
             self._dialog.endDialog(runnable)
         else:
             self._frame.close(True)
+
+    def toFront(self):
+        if not self.isModal():
+            self._frame.getContainerWindow().toFront()
 
     def dispose(self):
         if not self.isModal():
