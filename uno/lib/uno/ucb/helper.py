@@ -76,7 +76,7 @@ def setContentData(content, call, properties, index=1):
     row = _getContentProperties(content, properties)
     for i, name in enumerate(properties, 1):
         value = row.getObject(i, None)
-        print ("items._setContentData(): name:%s - value:%s" % (name, value))
+        print("items._setContentData(): name:%s - value:%s" % (name, value))
         if value is None:
             continue
         if name in ('Name', 'MimeType'):

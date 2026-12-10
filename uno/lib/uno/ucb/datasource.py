@@ -73,8 +73,7 @@ import traceback
 
 class DataSource():
     def __init__(self, ctx, logger):
-        cls, mtd = 'DataSource', '__init__'
-        logger.logprb(INFO, cls, mtd, 70101)
+        logger.logr(INFO, 70101)
         self._ctx = ctx
         self._default = ''
         self._users = Users()
@@ -88,7 +87,7 @@ class DataSource():
         self._logger = logger
         self._listener = TerminateListener(self)
         getDesktop(ctx).addTerminateListener(self._listener)
-        logger.logprb(INFO, cls, mtd, 70102)
+        logger.logr(INFO, 70102)
 
     @property
     def DataBase(self):
@@ -116,9 +115,9 @@ class DataSource():
             for user in self._users.getUsers():
                 user.dispose()
             self.DataBase.shutdownDataBase()
-            self._logger.logprb(INFO, 'DataSource', 'dispose', 70501, self._provider.Scheme)
+            self._logger.logr(INFO, 70501, self._provider.Scheme)
         except Exception as e:
-            self._logger.logprb(SEVERE, 'DataSource', 'dispose', 70502, e, traceback.format_exc())
+            self._logger.logr(SEVERE, 70502, e.__class__.__name__, traceback.format_exc())
 
     # Get called from ContentProvider.queryContent()
     def queryContent(self, source, authority, url):

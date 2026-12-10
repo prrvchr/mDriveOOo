@@ -121,7 +121,7 @@ class User(BaseUser):
             # Start Replicator for pushing changes…
             self._lock = Event()
             self._sync.set()
-        self._logger.logprb(INFO, 'User', '__init__', 90109)
+        self._logger.logr(INFO, 90109)
 
     @property
     def Name(self):

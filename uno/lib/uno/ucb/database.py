@@ -67,7 +67,7 @@ class DataBase():
             connection = getDriverConnection(ctx, url, user, pwd, infos=getConnectionInfos(ctx))
             self._statement = connection.createStatement()
         except Exception as e:
-            getLogger(ctx, g_defaultlog).logprb(SEVERE, 'DataBase', '__init__', 80101, e.__class_.__name__, traceback.format_exc())
+            getLogger(ctx, g_defaultlog).logr(SEVERE, 80101, e.__class_.__name__, traceback.format_exc())
 
     @property
     def Url(self):
@@ -450,7 +450,7 @@ class DataBase():
             mx = 2 ** 32 / 2 - 1
             if size > mx:
                 size = min(size, mx)
-                getLogger(self._ctx, g_defaultlog).logprb(SEVERE, 'DataBase', '_mergeItem', 80201, os.name, item.get('Size'), size)
+                getLogger(self._ctx, g_defaultlog).logr(SEVERE, 80201, os.name, item.get('Size'), size)
         call.setLong(10, size)
         call.setString(11, item.get('Link'))
         call.setBoolean(12, item.get('Trashed'))

@@ -64,7 +64,7 @@ class OptionManager():
                 url = self._model.getDatasourceUrl()
                 connection = getDataSourceConnection(self._ctx, url)
             except UnoException as e:
-                self._logger.logprb(SEVERE, 'OptionManager', 'init', 60101, e.Message)
+                self._logger.logr(SEVERE, 60101, e.Message)
             else:
                 connection.close()
 
