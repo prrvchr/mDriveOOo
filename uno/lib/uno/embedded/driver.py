@@ -73,14 +73,13 @@ class Driver(unohelper.Base,
     def __init__(self, ctx, config, lock, level, implementation, services):
         self._ctx = ctx
         self._cls = 'Driver'
-        mtd = '__init__'
         self._lock = lock
         self._config = config
         self._level = level
         self._implementation = implementation
         self._services = services
         self._logger = getLogger(ctx, g_defaultlog, g_basename)
-        self._logger.logprb(INFO, self._cls, mtd, 10101, implementation, g_apilevel[level])
+        self._logger.logr(INFO, 10101, implementation, g_apilevel[level])
         state = getSetupState(ctx)
         self._error = False
         if state.runnable:
@@ -90,14 +89,14 @@ class Driver(unohelper.Base,
                 self._error = True
                 State.restart = True
                 self._driver = None
-                self._logger.logp(SEVERE, self._cls, mtd, e.Message)
+                self._logger.logrp(SEVERE, 10100, e.Message)
             else:
                 self._driver = driver
-                self._logger.logprb(INFO, self._cls, mtd, 10102, implementation, g_apilevel[level])
+                self._logger.logr(INFO, 10102, implementation, g_apilevel[level])
         else:
             State.restart = True
             self._driver = None
-            self._logger.logp(SEVERE, self._cls, mtd, state.getMessage(ctx))
+            self._logger.logrp(SEVERE, state.getMessage(ctx))
         self._version = [int(x) for x in g_version.split('.')] + [0, 0]
         # FIXME: If we want to add the StorageChangeListener only once,
         # FIXME: we need to be able to retrieve the DocumentHandler (keep a reference)
@@ -105,19 +104,18 @@ class Driver(unohelper.Base,
 
     # XDriver
     def connect(self, url, infos):
-        mtd = 'connect'
         # XXX: We need to test first if configuration is OK...
         newinfos, document, storage, location = self._getConnectionInfo(infos)
         if storage is None or location is None:
             self._logException(10202, url)
             raise self._getException(1001, None, 10201, 10202, url)
         handler = None
-        driver = self._getDriver(mtd)
+        driver = self._getDriver(10200)
         try:
             handler = self._getDocumentHandler(driver, location)
             # XXX: Getting path from handler unpacks the database files
             path = handler.getConnectionUrl(storage)
-            self._logger.logprb(INFO, self._cls, mtd, 10203, location)
+            self._logger.logr(INFO, 10203, location)
             connection = driver.connect(path, newinfos)
         except SQLException:
             # XXX: Database files will only be deleted if they have been unpacked
@@ -125,7 +123,7 @@ class Driver(unohelper.Base,
                 handler.removeFolder()
             raise
         except Exception as e:
-            self._logger.logprb(SEVERE, self._cls, mtd, 10205, str(e), traceback.format_exc())
+            self._logger.logr(SEVERE, 10205, str(e), traceback.format_exc())
             # XXX: Database files will only be deleted if they have been unpacked
             if handler:
                 handler.removeFolder()
@@ -133,33 +131,32 @@ class Driver(unohelper.Base,
         # XXX: Connection has been done we can add close and change listener to document
         self._setDocumentHandler(document, handler)
         version = connection.getMetaData().getDriverVersion()
-        self._logger.logprb(INFO, self._cls, mtd, 10204, g_dbname, version, g_user)
+        self._logger.logr(INFO, 10204, g_dbname, version, g_user)
         return connection
 
     def acceptsURL(self, url):
         accept = url and url.startswith(g_url)
-        self._logger.logprb(INFO, self._cls, 'acceptsURL', 10301 + int(accept), url)
+        self._logger.logr(INFO, 10301 + int(accept), url)
         return accept
 
     def getPropertyInfo(self, url, infos):
         try:
-            mtd = 'getPropertyInfo'
-            self._logger.logprb(INFO, self._cls, mtd, 10401, url)
+            self._logger.logr(INFO, 10401, url)
             # XXX: We need to test first if configuration is OK...
             if not self.acceptsURL(url) or self._driver is None:
                 if self._driver is None:
                     state = getSetupState(self._ctx)
-                    self._logger.logp(SEVERE, self._cls, mtd, state.getMessage(self._ctx))
+                    self._logger.logrp(SEVERE, 10400, state.getMessage(self._ctx))
                 return ()
-            drvinfo = self._getDriver(mtd).getPropertyInfo(g_protocol, infos)
+            drvinfo = self._getDriver(10400).getPropertyInfo(g_protocol, infos)
             for info in drvinfo:
-                self._logger.logprb(INFO, self._cls, mtd, 10402, info.Name, info.Value)
+                self._logger.logr(INFO, 10402, info.Name, info.Value)
             return drvinfo
         except SQLException as e:
-            self._logger.logp(SEVERE, self._cls, mtd, 10403, e.__class__.__name__, e.Message)
+            self._logger.logp(SEVERE, 10403, e.__class__.__name__, e.Message)
             raise
         except Exception as e:
-            self._logger.logprb(SEVERE, self._cls, mtd, 10404, e.__class__.__name__, traceback.format_exc())
+            self._logger.logr(SEVERE, 10404, e.__class__.__name__, traceback.format_exc())
             raise
 
     def getMajorVersion(self):
@@ -179,14 +176,14 @@ class Driver(unohelper.Base,
         return self._services
 
     # Driver private getter methods
-    def _getDriver(self, mtd):
+    def _getDriver(self, resource):
         with self._lock:
             if self._driver is None:
                 if self._error:
                     try:
                         driver = createService(self._ctx, g_drivers, self._level, self._logger.getLogger())
                     except SQLException as e:
-                        self._logger.logp(SEVERE, self._cls, mtd, e.Message)
+                        self._logger.logrp(SEVERE, resource, e.Message)
                         raise
                     else:
                         self._error = False
@@ -194,7 +191,7 @@ class Driver(unohelper.Base,
                 else:
                     state = getSetupState(self._ctx)
                     msg = state.getMessage(self._ctx)
-                    self._logger.logp(SEVERE, self._cls, mtd, msg)
+                    self._logger.logrp(SEVERE, resource, msg)
                     raise SQLException(msg, self, '08001', state.code, None)
             return self._driver
 
@@ -258,7 +255,7 @@ class Driver(unohelper.Base,
         return False
 
     def _logException(self, resource, *args):
-        self._logger.logprb(SEVERE, 'Driver', 'connect', resource, *args)
+        self._logger.logr(SEVERE, resource, *args)
 
     def _getException(self, code, exc, state, resource, *args):
         return getException(self._logger, self, code, exc, state, resource, *args)

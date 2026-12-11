@@ -27,9 +27,9 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from ..unotool.asyncjob import AsyncJob
+from .dialog.logmanager import LogManager
 
-from .dialog.logmanager import LogManager as Manager
+from ..unotool.asyncjob import AsyncJob
 
 
 class LogJob(AsyncJob):
@@ -37,4 +37,4 @@ class LogJob(AsyncJob):
         return kwargs.get('name', None)
 
     def _createManager(self, ctx, **kwargs):
-        return Manager(ctx, self, **kwargs)
+        return LogManager(ctx, self, **kwargs)

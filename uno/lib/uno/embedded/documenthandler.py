@@ -82,15 +82,14 @@ class DocumentHandler(unohelper.Base,
     # XCloseListener
     def queryClosing(self, event, _owner):
         url = self._url
-        cls, method = 'DocumentHandler', 'queryClosing()'
-        self._logger.logprb(INFO, cls, method, 20101, url)
+        self._logger.logr(INFO, 20101, url)
         with self._lock:
             document = event.Source
             target = document.getDocumentSubStorage(self._directory, READWRITE)
-            if self._closeDataBase(document, target, cls, method, 20501):
+            if self._closeDataBase(document, target, 20103):
                 self._removeFolder()
             self._url = None
-        self._logger.logprb(INFO, cls, method, 20102, url)
+        self._logger.logr(INFO, 20102, url)
 
     def notifyClosing(self, event):
         pass
@@ -99,27 +98,26 @@ class DocumentHandler(unohelper.Base,
     def notifyStorageChange(self, document, storage):
         # The document has been save as with a new name
         url = document.getLocation()
-        cls, method = 'DocumentHandler', 'notifyStorageChange()'
-        self._logger.logprb(INFO, cls, method, 20201, url)
+        self._logger.logr(INFO, 20201, url)
         with self._lock:
             path, folder = self._getDataBaseInfo(url)
             target = storage.openStorageElement(self._directory, READWRITE)
-            if self._closeDataBase(document, target, cls, method, 20503):
+            if self._closeDataBase(document, target, 20203):
                 self._removeFolder()
             self._path = path
             self._folder = folder
             self._url = url
-        self._logger.logprb(INFO, cls, method, 20202, url)
+        self._logger.logr(INFO, 20202, url)
 
     # XEventListener
     def disposing(self, event):
         document = event.Source
         url = document.getLocation()
-        self._logger.logprb(INFO, 'DocumentHandler', 'disposing()', 20301, url)
+        self._logger.logr(INFO, 20301, url)
         document.removeCloseListener(self)
         document.removeStorageChangeListener(self)
         self._url = None
-        self._logger.logprb(INFO, 'DocumentHandler', 'disposing()', 20302, url)
+        self._logger.logr(INFO, 20302, url)
 
     # DocumentHandler setter methods
     def removeFolder(self):
@@ -139,7 +137,7 @@ class DocumentHandler(unohelper.Base,
                 sf.createFolder(url)
                 if exist:
                     count = self._extractStorage(sf, storage, url)
-                    self._logger.logprb(INFO, 'DocumentHandler', 'getConnectionUrl()', 20401, count)
+                    self._logger.logr(INFO, 20401, count)
             return self._getConnectionUrl(exist)
 
     def getDocument(self):
@@ -187,7 +185,7 @@ class DocumentHandler(unohelper.Base,
         url = self._getDataBaseUrl() + self._sep + g_catalog
         return uno.fileUrlToSystemPath(url) if g_path else url
 
-    def _closeDataBase(self, document, target, cls, method, resource):
+    def _closeDataBase(self, document, target, resource):
         try:
             if g_shutdown:
                 self._shutdownDataBase()
@@ -195,11 +193,11 @@ class DocumentHandler(unohelper.Base,
             args = (self._getDataBaseUrl(), SEEKABLEREAD)
             source = createService(self._ctx, service).createInstanceWithArguments(args)
             count = self._copyStorage(source, target)
-            self._logger.logprb(INFO, cls, method, resource, count)
+            self._logger.logr(INFO, resource, count)
             document.store()
             return True
         except Exception:
-            self._logger.logprb(SEVERE, cls, method, resource + 1, self._url, traceback.format_exc())
+            self._logger.logr(SEVERE, resource + 1, self._url, traceback.format_exc())
             return False
 
     def _shutdownDataBase(self):

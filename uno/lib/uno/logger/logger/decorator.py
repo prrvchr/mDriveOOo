@@ -27,20 +27,31 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-import unohelper
+from com.sun.star.logging.LogLevel import SEVERE
 
-from com.sun.star.util import XChangesListener
+from com.sun.star.util import CloseVetoException
+
+from .helper import getLogger
+
+from ..configuration import g_basename
+from ..configuration import g_errorlog
+
+import functools
+import traceback
 
 
-class ChangesListener(unohelper.Base,
-                      XChangesListener):
-    def __init__(self, callback):
-        self._callback = callback
-
-    # XChangesListener
-    def changesOccurred(self, event):
-        if self._callback:
-            self._callback(event)
-
-    def disposing(self, _event):
-        self._callback = None
+def log_exception(resource, basename=g_basename, default=None):
+    def decorator(func):
+        @functools.wraps(func)
+        def wrapper(self, *args, **kwargs):
+            try:
+                return func(self, *args, **kwargs)
+            except CloseVetoException:
+                raise
+            except Exception as e:
+                name = e.__class__.__name__
+                trace = traceback.format_exc()
+                getLogger(self._ctx, g_errorlog, basename).logr(SEVERE, resource, name, trace)
+                return default
+        return wrapper
+    return decorator

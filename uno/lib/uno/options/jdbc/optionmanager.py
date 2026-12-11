@@ -37,7 +37,7 @@ from ..logger.logmanager import LogManager
 
 
 class OptionManager():
-    def __init__(self, ctx, window, config, jlg):
+    def __init__(self, ctx, window, config, jlg=False):
         self._model = OptionModel(config)
         self._view = OptionView(ctx, window, OptionHandler(self))
         self._logmanager = LogManager(ctx, self._view.getFrame(), jlg)

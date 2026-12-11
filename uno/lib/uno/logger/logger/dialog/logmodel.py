@@ -39,7 +39,7 @@ from ..loggerpool import LoggerPool
 
 from ..logwrapper import LogWrapper
 
-from ...unotool.changelistener import ChangesListener
+from ...unotool.listener import ChangesListener
 
 from ..helper import getDefaultHandlerUrl
 from ..helper import getHandlerUrl

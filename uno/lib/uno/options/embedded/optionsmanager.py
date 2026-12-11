@@ -80,7 +80,7 @@ class OptionsManager():
         self._slistener = getSetupListener(ctx, self)
         self._view.getLayout().addLayout(self._manager.getLayout()).addLayout(self._setup.getLayout())
         self._loadView(self.init)
-        self._logger.logprb(INFO, 'OptionsManager', '__init__', 40101)
+        self._logger.logr(INFO, 40101)
 
     def init(self, state):
         self._checker = None
@@ -92,7 +92,7 @@ class OptionsManager():
         if state.java:
             version = self._model.getDriverVersion(self._logger, self._getConfigApiLevel())
             self._view.setDriverVersion(version)
-        self._logger.logprb(INFO, 'OptionsManager', 'init', 40201)
+        self._logger.logr(INFO, 40201)
 
     def refresh(self, state):
         self._checker = None
@@ -131,7 +131,7 @@ class OptionsManager():
         changed, reboot = self._manager.saveSetting(changed)
         if reboot:
             State.restart = True
-        self._logger.logprb(INFO, 'OptionsManager', 'saveSetting', 40301 + int(changed or reboot))
+        self._logger.logr(INFO, 40301 + int(changed or reboot))
 
     def loadSetting(self):
         self._loadView(self.init)

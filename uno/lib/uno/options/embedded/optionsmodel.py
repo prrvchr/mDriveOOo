@@ -71,11 +71,11 @@ class OptionsModel():
                     version = connection.getMetaData().getDriverVersion()
                     connection.close()
                 else:
-                    logger.logprb(SEVERE, 'OptionsModel', 'getDriverVersion', 50101, jdbc, apilevel)
+                    logger.logr(SEVERE, 50101, jdbc, apilevel)
             except UnoException as e:
-                logger.logprb(SEVERE, 'OptionsModel', 'getDriverVersion', 50102, embedded, apilevel, e.Message)
+                logger.logr(SEVERE, 50102, embedded, apilevel, e.Message)
             except Exception as ex:
-                logger.logprb(SEVERE, 'OptionsModel', 'getDriverVersion', 50103, embedded, apilevel, ex.__class__.__name__, traceback.format_exc())
+                logger.logr(SEVERE, 50103, embedded, apilevel, ex.__class__.__name__, traceback.format_exc())
         return version
 
     def _getLink(self, code):

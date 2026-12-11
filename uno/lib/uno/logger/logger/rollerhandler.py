@@ -32,9 +32,9 @@ from com.sun.star.logging.LogLevel import OFF
 from com.sun.star.lang import XServiceInfo
 from com.sun.star.lang import XInitialization
 
-from com.sun.star.util import XChangesListener
-
 from .loghandler import BaseHandler
+
+from ..unotool.listener import ChangesListener
 
 from ..logger.helper import getLoggerName
 from ..logger.helper import getLoggerPath
@@ -50,8 +50,7 @@ from threading import Lock
 
 class RollerHandler(BaseHandler,
                     XServiceInfo,
-                    XInitialization,
-                    XChangesListener):
+                    XInitialization):
     def __init__(self, ctx, args=()):
         super().__init__(ctx)
         self._ctx = ctx
@@ -91,7 +90,8 @@ class RollerHandler(BaseHandler,
 
                 node = f'/org.openoffice.Office.Logging/Settings/{self._name}/HandlerSettings'
                 self._config = getConfiguration(self._ctx, node)
-                self._config.addChangesListener(self)
+                self._listener = ChangesListener(self.changesOccurred)
+                self._config.addChangesListener(self._listener)
                 if level:
                     self._level = level
 
@@ -111,7 +111,9 @@ class RollerHandler(BaseHandler,
     # XComponent
     def dispose(self):
         if self._config:
-            self._config.removeChangesListener(self)
+            if self._listener:
+                self._config.removeChangesListener(self._listener)
+                self._listener = None
             self._config = None
         super().dispose()
 
@@ -125,7 +127,7 @@ class RollerHandler(BaseHandler,
     def getSupportedServiceNames(self):
         raise NotImplementedError
 
-    # XChangesListener
+    # Called by ChangesListener
     def changesOccurred(self, event):
         for change in event.Changes:
             accessor = change.Accessor
@@ -142,9 +144,6 @@ class RollerHandler(BaseHandler,
                     self._maxsize = max(0, int(change.Element)) * 1024 * 1024
             elif accessor == 'Level' and change.Element:
                 self._level = int(change.Element)
-
-    def disposing(self, _event):
-        self._config = None
 
     # Private methods
     def _getUrl(self, url, name):

@@ -51,18 +51,17 @@ class Driver(DriverBase,
     # XDataDefinitionSupplier
     def getDataDefinitionByConnection(self, connection):
         try:
-            mtd = 'getDataDefinitionByConnection'
-            self._logger.logprb(INFO, self._cls, mtd, 10501)
+            self._logger.logr(INFO, 10501)
             data = None
             if connection.supportsService("com.sun.star.sdbcx.DatabaseDefinition"):
                 data = connection
             return data
         except SQLException as e:
-            self._logger.logprb(SEVERE, self._cls, mtd, 10502, e.__class__.__name__, e.Message)
+            self._logger.logr(SEVERE, 10502, e.__class__.__name__, e.Message)
             raise
 
     def getDataDefinitionByURL(self, url, infos):
-        self._logger.logprb(INFO, self._cls, 'getDataDefinitionByURL', 10601, url)
+        self._logger.logr(INFO, 10601, url)
         data = None
         if self.acceptsURL(url):
             data = self.getDataDefinitionByConnection(self.connect(url, infos))
@@ -70,8 +69,8 @@ class Driver(DriverBase,
 
     # XCreateCatalog
     def createCatalog(self, _info):
-        self._logger.logprb(INFO, self._cls, 'createCatalog', 10701)
+        self._logger.logr(INFO, 10701)
 
     # XDropCatalog
     def dropCatalog(self, name, _info):
-        self._logger.logprb(INFO, self._cls, 'dropCatalog', 10801, name)
+        self._logger.logr(INFO, 10801, name)
