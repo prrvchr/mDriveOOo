@@ -51,4 +51,8 @@ g_replicator = f'{g_extension}.Replicator'
 
 
 class State:
+    OK = 0
+    FALLBACK = 9
+    RESTART = 14
+    fallback = False
     restart = False

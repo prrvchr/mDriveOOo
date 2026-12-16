@@ -41,6 +41,7 @@ from ...config.configuration import g_sep
 from ...configuration import g_extension
 from ...configuration import g_identifier
 from ...configuration import g_scheme
+import traceback
 
 
 class OptionModel():
@@ -82,12 +83,12 @@ class OptionModel():
 
     @property
     def _Download(self):
-        config = self._config.getByHierarchicalName('Settings/Download')
+        config = self._config.getByName('Download')
         return self._getSetting(config)
 
     @property
     def _Upload(self):
-        config = self._config.getByHierarchicalName('Settings/Upload')
+        config = self._config.getByName('Upload')
         return self._getSetting(config)
 
     @property
@@ -188,14 +189,20 @@ class OptionModel():
             self._config.replaceByName('ReplicatorTimeout', timeout * self._factors['Timeout'])
 
     def _setDownload(self, setting):
-        if setting != self._Download:
-            config = self._config.getByHierarchicalName('Settings/Download')
-            self._setSetting(config, setting)
+        try:
+            if setting != self._Download:
+                config = self._config.getByName('Download')
+                self._setSetting(config, setting)
+        except Exception:
+            print("OptionModel._setDownload() ERROR: %s" % traceback.format_exc())
 
     def _setUpload(self, setting):
-        if setting != self._Upload:
-            config = self._config.getByHierarchicalName('Settings/Upload')
-            self._setSetting(config, setting)
+        try:
+            if setting != self._Upload:
+                config = self._config.getByName('Upload')
+                self._setSetting(config, setting)
+        except Exception:
+            print("OptionModel._setDownload() ERROR: %s" % traceback.format_exc())
 
     def _setSetting(self, config, setting):
         for name, value in setting.items():

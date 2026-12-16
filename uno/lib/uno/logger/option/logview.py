@@ -65,6 +65,7 @@ class LogView():
         control.Model.StringItemList = loggers
         index = position if position != -1 else 0
         control.selectItemPos(index, True)
+        self._getLogger().Model.Enabled = True
 
     def setLogger(self, logger):
         self._getLoggers().selectItem(logger, True)

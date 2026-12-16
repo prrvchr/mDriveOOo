@@ -37,8 +37,8 @@ from .helper import getJavaVersion
 
 
 class Java(Setup):
-    def __init__(self, ctx, callback, java, agent=None):
-        super().__init__(ctx, callback)
+    def __init__(self, ctx, callback, state, java, agent=None):
+        super().__init__(ctx, callback, state)
         self._code = 6
         self._minimum = ''
         self._version = ''
@@ -55,6 +55,7 @@ class Java(Setup):
         return self._getHeader(), self._getResult()
 
     def callback(self, success=True, error=None):
+        self._state.jcode = self._code
         self._callback(self._getSuccess(success), error)
 
     def stepCheckJavaStatus(self, ctx, version):

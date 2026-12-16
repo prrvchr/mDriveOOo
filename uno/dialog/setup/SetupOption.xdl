@@ -32,14 +32,17 @@
   <dlg:bulletinboard>
     <dlg:fixedline dlg:style-id="0" dlg:id="FixedLine1" dlg:tab-index="1" dlg:left="5" dlg:top="0" dlg:width="268" dlg:height="15" dlg:help-text="&amp;SetupOption.FixedLine1.HelpText" dlg:value="&amp;SetupOption.FixedLine1.Label"/>
     <dlg:text dlg:id="Label1" dlg:tab-index="2" dlg:left="10" dlg:top="20" dlg:width="60" dlg:height="15" dlg:help-text="&amp;SetupOption.Label1.HelpText" dlg:value="&amp;SetupOption.Label1.Label" dlg:valign="center" dlg:tabstop="false"/>
-    <dlg:menulist dlg:id="ListBox1" dlg:tab-index="3" dlg:disabled="true" dlg:left="84" dlg:top="20" dlg:width="90" dlg:height="15" dlg:help-text="&amp;SetupOption.ListBox1.HelpText" dlg:spin="true">
+    <dlg:menulist dlg:id="ListBox1" dlg:tab-index="3" dlg:disabled="true" dlg:left="84" dlg:top="20" dlg:width="45" dlg:height="15" dlg:help-text="&amp;SetupOption.ListBox1.HelpText" dlg:spin="true">
       <dlg:menupopup>
         <dlg:menuitem dlg:value="&amp;SetupOption.ListBox1.StringItemList.0" dlg:selected="true"/>
         <dlg:menuitem dlg:value="&amp;SetupOption.ListBox1.StringItemList.1"/>
         <dlg:menuitem dlg:value="&amp;SetupOption.ListBox1.StringItemList.2"/>
       </dlg:menupopup>
     </dlg:menulist>
-    <dlg:button dlg:id="CommandButton1" dlg:tab-index="4" dlg:left="184" dlg:top="20" dlg:width="90" dlg:height="15" dlg:help-text="&amp;SetupOption.CommandButton1.HelpText" dlg:value="&amp;SetupOption.CommandButton1.Label">
+    <dlg:button dlg:id="CommandButton1" dlg:tab-index="4" dlg:left="134" dlg:top="20" dlg:width="45" dlg:height="15" dlg:help-text="&amp;SetupOption.CommandButton1.HelpText" dlg:value="&amp;SetupOption.CommandButton1.Label">
+      <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.UNO:ShowEditor" script:language="UNO"/>
+    </dlg:button>
+    <dlg:button dlg:id="CommandButton2" dlg:tab-index="5" dlg:left="184" dlg:top="20" dlg:width="90" dlg:height="15" dlg:help-text="&amp;SetupOption.CommandButton2.HelpText" dlg:value="&amp;SetupOption.CommandButton2.Label">
       <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.UNO:ShowSetup" script:language="UNO"/>
     </dlg:button>
   </dlg:bulletinboard>

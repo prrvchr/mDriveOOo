@@ -46,12 +46,12 @@ from ...unotool.helper import getFilePicker
 
 
 class OptionManager():
-    def __init__(self, ctx, window, logger, config):
+    def __init__(self, ctx, window, logger, restart, config):
         self._ctx = ctx
         self._logger = logger
         self._model = OptionModel(ctx, config)
         self._view = OptionView(ctx, window, OptionHandler(self), *self._model.getViewData())
-        self._logmanager = LogManager(ctx, self._view.getFrame())
+        self._logmanager = LogManager(ctx, self._view.getFrame(), restart)
 
     def getLayout(self):
         return self._view.getLayout().addLayout(self._logmanager.getLayout())

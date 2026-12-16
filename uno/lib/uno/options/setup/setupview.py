@@ -65,8 +65,16 @@ class SetupView():
 
 # OptionsView private setter methods
     def _getLayouts(self):
-        return {'horizontals': (self._getTitle(), self._getSetupMode()),
-                'tops': (self._getSetup(), )}
+        return {'horizontals': self._getHorizontals(),
+                'tops': self._getTops()}
+
+    def _getHorizontals(self):
+        yield self._getTitle()
+        yield self._getSetupMode()
+
+    def _getTops(self):
+        yield self._getEditor()
+        yield self._getSetup()
 
     def _setSetup(self, setup, update):
         if update:
@@ -81,5 +89,8 @@ class SetupView():
     def _getSetupMode(self):
         return self._window.getControl('ListBox1')
 
-    def _getSetup(self):
+    def _getEditor(self):
         return self._window.getControl('CommandButton1')
+
+    def _getSetup(self):
+        return self._window.getControl('CommandButton2')

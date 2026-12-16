@@ -31,8 +31,6 @@ import unohelper
 
 from com.sun.star.awt import XContainerWindowEventHandler
 
-from com.sun.star.lang import XEventListener
-
 from com.sun.star.util import XCloseListener
 
 import traceback
@@ -66,19 +64,6 @@ class WindowHandler(unohelper.Base,
                 'Next')
 
 
-class SetupListener(unohelper.Base,
-                    XEventListener):
-    def __init__(self, manager):
-        self._manager = manager
-
-# com.sun.star.lang.XEventListener
-    def disposing(self, _event):
-        try:
-            self._manager.closeSetup()
-        except Exception:
-            print("SetupListener.disposing() ERROR: %s" % traceback.format_exc())
-
-
 class CloseListener(unohelper.Base,
                     XCloseListener):
     def __init__(self, manager):
@@ -86,10 +71,12 @@ class CloseListener(unohelper.Base,
 
     # XCloseListener
     def queryClosing(self, event, ownership):
-        self._manager.queryClosing(event.Source, ownership)
+        if self._manager:
+            self._manager.queryClosing(event.Source, ownership)
 
     def notifyClosing(self, event):
-        self._manager.notifyClosing(event.Source)
+        if self._manager:
+            self._manager.notifyClosing(event.Source)
 
-    def disposing(self, event):
-        pass
+    def disposing(self, _event):
+        self._manager = None

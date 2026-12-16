@@ -29,8 +29,6 @@
 
 import uno
 
-from com.sun.star.awt import Rectangle
-
 from com.sun.star.logging.LogLevel import ALL
 from com.sun.star.logging.LogLevel import INFO
 from com.sun.star.logging.LogLevel import SEVERE
@@ -39,24 +37,29 @@ from ..loggerpool import LoggerPool
 
 from ..logwrapper import LogWrapper
 
+from ...config.restart import Restart
+
 from ...unotool.listener import ChangesListener
 
 from ..helper import getDefaultHandlerUrl
 from ..helper import getHandlerUrl
 from ..helper import getIndexLevel
 from ..helper import getLevelIndex
-from ..helper import getLoggerContent
 
 from ...config.helper import isRollerHandler
 
+from ...setup.task.helper import getRequirement
 from ...setup.task.helper import isLinuxDistribution
 from ...setup.task.helper import parseRequirements
 
 from ...unotool.helper import getConfiguration
+from ...unotool.helper import getFileContent
 from ...unotool.helper import getPathSubstitution
 from ...unotool.helper import getResourceLocation
 from ...unotool.helper import getSimpleFile
 from ...unotool.helper import getStringResource
+from ...unotool.helper import getWindowPosSizes
+from ...unotool.helper import saveWindowPosSizes
 
 from ...config.configuration import g_dialog
 from ...config.configuration import g_requirements
@@ -65,7 +68,6 @@ from ...configuration import g_extension
 from ...configuration import g_identifier
 
 from importlib import metadata
-from packaging.requirements import Requirement
 import os
 import sys
 import sysconfig
@@ -104,7 +106,7 @@ class LogModel():
 
 # Public getter method
     def getInitData(self):
-        return self._getLogPosSize(), self.getTitle(), *self._getOptionData()
+        return self._getWindowPosSize(), self.getTitle(), *self._getOptionData()
 
     def changeDefaultHandler(self, handler):
         self._url, self._handler = getHandlerUrl(self._ctx, self._logconfig, handler, self._logger.Name)
@@ -118,7 +120,7 @@ class LogModel():
 
     def getLoggerData(self):
         if self._url and self._sf.exists(self._url):
-            return getLoggerContent(self._sf, self._url)
+            return getFileContent(self._sf, self._url)
         return ''
 
     def getLoggerName(self):
@@ -126,6 +128,13 @@ class LogModel():
 
     def getTitle(self):
         return f'{g_extension} - {self._name}'
+
+    def getRestartMsg(self):
+        state = self._pool.getLoggerRestart(self._name)
+        if state == 0 and Restart.isNeeded():
+            state = 4
+        resource = self._resources.get('RestartMsg') % state
+        return self._resolver.resolveString(resource).format(extension=g_extension)
 
 # Public setter method
     def saveOptions(self, index, maxsize):
@@ -140,7 +149,7 @@ class LogModel():
                 self._maxsize = maxsize
             if self._logconfig.hasPendingChanges():
                 self._logconfig.commitChanges()
-        return self._getRestartMsg()
+        return self.getRestartMsg()
 
     def _getOldConfig(self):
         return self._handler, self._level
@@ -161,17 +170,8 @@ class LogModel():
             self._logconfig.removeChangesListener(self._listener)
             self._listener = None
 
-    def savePosSize(self, possize):
-        loggers = self._config.getByName('LogPosSizes')
-        value = uno.Any('[]long', (possize.X, possize.Y, possize.Width, possize.Height))
-        if loggers.hasByName(self._name):
-            node = loggers.getByName(self._name)
-        else:
-            node = loggers.createInstance()
-            loggers.insertByName(self._name, node)
-        uno.invoke(node, 'replaceByName', ('LogPosSize', value))
-        if self._config.hasPendingChanges():
-            self._config.commitChanges()
+    def saveWindowPosSize(self, possize):
+        saveWindowPosSizes(self._config, self._config.LogPosSizes, self._name, possize, 'LogPosSize')
 
     def logInfos(self):
         level = self._info
@@ -199,11 +199,6 @@ class LogModel():
             else:
                 config.insertByName(name, value)
 
-    def _getRestartMsg(self):
-        state = self._pool.getLoggerRestart(self._name)
-        resource = self._resources.get('RestartMsg') % state
-        return self._resolver.resolveString(resource)
-
     def _logRequirements(self, default, url):
         info = sys.version_info
         ver = '%s.%s.%s' % (info.major, info.minor, info.micro)
@@ -227,7 +222,7 @@ class LogModel():
         return isRollerHandler(self._handler)
 
     def _getOptionData(self):
-        return self._isRoller(), self._getRestartMsg(), self._maxsize, *self._getLevelData()
+        return self._isRoller(), self.getRestartMsg(), self._maxsize, *self._getLevelData()
 
     def _getLevelData(self):
         return self._index, self._logger.Level <= self._info
@@ -239,11 +234,8 @@ class LogModel():
                 value = config.getByName(name)
         return value
 
-    def _getLogPosSize(self):
-        loggers = self._config.getByName('LogPosSizes')
-        if loggers.hasByName(self._name):
-            return Rectangle(*loggers.getByName(self._name).getPropertyValue('LogPosSize'))
-        return Rectangle(-1, -1, -1, -1)
+    def _getWindowPosSize(self):
+        return getWindowPosSizes(self._config.LogPosSizes, self._name, 'LogPosSize')
 
     def _isLoggerLoaded(self):
         return self._url is not None
@@ -266,7 +258,7 @@ class LogModel():
             location = str(distfiles[0].locate().parent.parent)
 
         if location:
-            req = Requirement('python' + pver)
+            req = getRequirement('python' + pver)
             is_version_match = requirement.specifier.contains(dver)
             is_python_match = req.specifier.contains(ver)
 

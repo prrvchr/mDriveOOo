@@ -35,25 +35,25 @@
     <dlg:menulist dlg:id="ListBox1" dlg:tab-index="2" dlg:left="84" dlg:top="20" dlg:width="105" dlg:height="15" dlg:help-text="&amp;LogOption.ListBox1.HelpText" dlg:spin="true">
       <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.UNO:SetLogger" script:language="UNO"/>
     </dlg:menulist>
-    <dlg:checkbox dlg:id="CheckBox1" dlg:tab-index="3" dlg:left="204" dlg:top="20" dlg:width="70" dlg:height="15" dlg:help-text="&amp;LogOption.CheckBox1.HelpText" dlg:value="&amp;LogOption.CheckBox1.Label" dlg:align="center" dlg:valign="center" dlg:checked="false">
+    <dlg:checkbox dlg:id="CheckBox1" dlg:tab-index="3" dlg:disabled="true" dlg:left="204" dlg:top="20" dlg:width="70" dlg:height="15" dlg:help-text="&amp;LogOption.CheckBox1.HelpText" dlg:value="&amp;LogOption.CheckBox1.Label" dlg:align="center" dlg:valign="center" dlg:checked="false">
       <script:event script:event-name="on-itemstatechange" script:macro-name="vnd.sun.star.UNO:EnableLogger" script:language="UNO"/>
     </dlg:checkbox>
     <dlg:radiogroup>
-      <dlg:radio dlg:id="OptionButton1" dlg:tab-index="4" dlg:left="10" dlg:top="40" dlg:width="40" dlg:height="15" dlg:help-text="&amp;LogOption.OptionButton1.HelpText" dlg:value="&amp;LogOption.OptionButton1.Label" dlg:valign="center">
+      <dlg:radio dlg:id="OptionButton1" dlg:tab-index="4" dlg:disabled="true" dlg:left="10" dlg:top="40" dlg:width="40" dlg:height="15" dlg:help-text="&amp;LogOption.OptionButton1.HelpText" dlg:value="&amp;LogOption.OptionButton1.Label" dlg:valign="center">
         <script:event script:event-name="on-itemstatechange" script:macro-name="vnd.sun.star.UNO:ConsoleHandler" script:language="UNO"/>
       </dlg:radio>
-      <dlg:radio dlg:id="OptionButton2" dlg:tab-index="5" dlg:left="55" dlg:top="40" dlg:width="35" dlg:height="15" dlg:help-text="&amp;LogOption.OptionButton2.HelpText" dlg:value="&amp;LogOption.OptionButton2.Label" dlg:valign="center">
+      <dlg:radio dlg:id="OptionButton2" dlg:tab-index="5" dlg:disabled="true" dlg:left="55" dlg:top="40" dlg:width="35" dlg:height="15" dlg:help-text="&amp;LogOption.OptionButton2.HelpText" dlg:value="&amp;LogOption.OptionButton2.Label" dlg:valign="center">
         <script:event script:event-name="on-itemstatechange" script:macro-name="vnd.sun.star.UNO:FileHandler" script:language="UNO"/>
       </dlg:radio>
     </dlg:radiogroup>
-    <dlg:checkbox dlg:id="CheckBox2" dlg:tab-index="6" dlg:left="95" dlg:top="40" dlg:width="45" dlg:height="15" dlg:help-text="&amp;LogOption.CheckBox2.HelpText" dlg:value="&amp;LogOption.CheckBox2.Label" dlg:valign="center" dlg:checked="false">
+    <dlg:checkbox dlg:id="CheckBox2" dlg:tab-index="6" dlg:disabled="true" dlg:left="95" dlg:top="40" dlg:width="45" dlg:height="15" dlg:help-text="&amp;LogOption.CheckBox2.HelpText" dlg:value="&amp;LogOption.CheckBox2.Label" dlg:valign="center" dlg:checked="false">
       <script:event script:event-name="on-itemstatechange" script:macro-name="vnd.sun.star.UNO:ToggleRoller" script:language="UNO"/>
     </dlg:checkbox>
     <dlg:button dlg:id="CommandButton1" dlg:tab-index="7" dlg:disabled="true" dlg:left="144" dlg:top="40" dlg:width="45" dlg:height="15" dlg:help-text="&amp;LogOption.CommandButton1.HelpText" dlg:value="&amp;LogOption.CommandButton1.Label">
       <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.UNO:ViewLog" script:language="UNO"/>
     </dlg:button>
-    <dlg:text dlg:id="Label2" dlg:tab-index="8" dlg:left="204" dlg:top="40" dlg:width="20" dlg:height="15" dlg:help-text="&amp;LogOption.Label2.HelpText" dlg:value="&amp;LogOption.Label2.Label" dlg:valign="center"/>
-    <dlg:menulist dlg:id="ListBox2" dlg:tab-index="9" dlg:left="229" dlg:top="40" dlg:width="45" dlg:height="15" dlg:help-text="&amp;LogOption.ListBox2.HelpText" dlg:spin="true">
+    <dlg:text dlg:id="Label2" dlg:tab-index="8" dlg:disabled="true" dlg:left="204" dlg:top="40" dlg:width="20" dlg:height="15" dlg:help-text="&amp;LogOption.Label2.HelpText" dlg:value="&amp;LogOption.Label2.Label" dlg:valign="center"/>
+    <dlg:menulist dlg:id="ListBox2" dlg:tab-index="9" dlg:disabled="true" dlg:left="229" dlg:top="40" dlg:width="45" dlg:height="15" dlg:help-text="&amp;LogOption.ListBox2.HelpText" dlg:spin="true">
       <dlg:menupopup>
         <dlg:menuitem dlg:value="&amp;LogOption.ListBox2.StringItemList.0"/>
         <dlg:menuitem dlg:value="&amp;LogOption.ListBox2.StringItemList.1"/>

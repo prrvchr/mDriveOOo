@@ -33,7 +33,7 @@
     <dlg:text dlg:style-id="0" dlg:id="Label1" dlg:tab-index="0" dlg:left="10" dlg:top="10" dlg:width="305" dlg:height="20" dlg:help-text="&amp;SetupWindow.Label1.HelpText" dlg:align="center" dlg:multiline="true" dlg:page="1"/>
     <dlg:text dlg:style-id="0" dlg:id="Label2" dlg:tab-index="0" dlg:left="10" dlg:top="10" dlg:width="305" dlg:height="20" dlg:help-text="&amp;SetupWindow.Label2.HelpText" dlg:align="center" dlg:multiline="true" dlg:page="2"/>
     <dlg:text dlg:style-id="0" dlg:id="Label3" dlg:tab-index="0" dlg:left="10" dlg:top="10" dlg:width="305" dlg:height="20" dlg:help-text="&amp;SetupWindow.Label3.HelpText" dlg:align="center" dlg:multiline="true" dlg:page="3"/>
-    <dlg:text dlg:style-id="0" dlg:id="Label4" dlg:tab-index="0" dlg:left="10" dlg:top="3" dlg:width="305" dlg:height="15" dlg:help-text="&amp;SetupWindow.Label4.HelpText" dlg:align="center"  dlg:valign="center" dlg:page="4"/>
+    <dlg:text dlg:style-id="0" dlg:id="Label4" dlg:tab-index="0" dlg:left="10" dlg:top="3" dlg:width="305" dlg:height="15" dlg:help-text="&amp;SetupWindow.Label4.HelpText" dlg:align="center" dlg:valign="center" dlg:page="4"/>
     <dlg:progressmeter dlg:id="ProgressBar1" dlg:tab-index="1" dlg:left="10" dlg:top="40" dlg:width="305" dlg:height="15" dlg:help-text="&amp;SetupWindow.ProgressBar1.HelpText" dlg:value="0" dlg:page="2"/>
     <dlg:text dlg:id="Label5" dlg:tab-index="2" dlg:left="10" dlg:top="60" dlg:width="305" dlg:height="15" dlg:help-text="&amp;SetupWindow.Label5.HelpText" dlg:align="center" dlg:page="2"/>
     <dlg:text dlg:id="Label6" dlg:tab-index="1" dlg:left="10" dlg:top="40" dlg:width="305" dlg:height="95" dlg:help-text="&amp;SetupWindow.Label6.HelpText" dlg:align="center" dlg:page="3" dlg:multiline="true"/>

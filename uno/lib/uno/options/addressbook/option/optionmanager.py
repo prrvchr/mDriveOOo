@@ -43,11 +43,11 @@ from ...configuration import g_protocol
 
 
 class OptionManager():
-    def __init__(self, ctx, window, config):
+    def __init__(self, ctx, window, restart, config):
         self._ctx = ctx
         self._model = OptionModel(ctx, config)
         self._view = OptionView(ctx, window, OptionHandler(self), self._model.getViewData())
-        self._logmanager = LogManager(ctx, self._view.getFrame())
+        self._logmanager = LogManager(ctx, self._view.getFrame(), restart)
         self._model.loadDriver()
 
     def getLayout(self):

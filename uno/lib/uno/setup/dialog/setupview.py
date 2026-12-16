@@ -32,7 +32,6 @@ from ...unotool.layout import Layout
 from ...runner.progress import Progress
 
 from ...unotool.helper import getContainerWindow
-from ...unotool.helper import getDesktop
 from ...unotool.helper import getDialog
 from ...unotool.helper import getDialogPosSize
 from ...unotool.helper import getTopWindow
@@ -58,12 +57,14 @@ class SetupView():
         if parent:
             setDialogPosition(ctx, self._dialog, parent, possize)
             self._dialog.Title = title
+            self._layout = None
         else:
             # XXX: setComponent is needed if we want a StatusIndicator at the bottom
             self._frame.setComponent(self._window, None)
             self._frame.addCloseListener(listener)
             setWindowPosSize(ctx, window, self._window, possize)
-            self._window.addWindowListener(Layout(self._window, **self._getLayouts()))
+            self._layout = Layout(self._window, **self._getLayouts())
+            self._window.addWindowListener(self._layout)
             self._frame.setTitle(title)
         self._window.setVisible(True)
         window.setVisible(True)
@@ -101,10 +102,12 @@ class SetupView():
             self._frame.getContainerWindow().toFront()
 
     def dispose(self):
+        if self._layout:
+            self._layout.dispose()
+            self._layout = None
         if not self.isModal():
             self._frame.setComponent(None, None)
             self._frame.getContainerWindow().dispose()
-            getDesktop(self._ctx).getFrames().remove(self._frame)
             self._frame = None
 
     def setHeader(self, header, enabled=False, step=2):

@@ -38,6 +38,7 @@ from .helper import getDesktop
 from .helper import getJobArguments
 from .helper import notifyDispatch
 
+import uuid
 import traceback
 
 
@@ -46,11 +47,21 @@ class AsyncJob(unohelper.Base,
                XAsyncJob):
     _implementation = ''
     _services = ()
-    _managers = None
-    _listener = None
 
     def __init__(self, ctx):
         self._ctx = ctx
+
+    @classmethod
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        # Initializes a clean state only for the direct child classes (SetupJob, ControllerJob, etc.)
+        # This ensures that the final subclass (the UNO services: Setup, Controller...) shares the exact same state!
+        if AsyncJob in cls.__bases__:
+            cls._managers = {}
+            cls._observers = []
+            cls._callables = {}
+            cls._listener = None
+            cls._ctx = None
 
     # XAsyncJob
     def executeAsync(self, arguments, listener):
@@ -58,14 +69,13 @@ class AsyncJob(unohelper.Base,
             kwargs = getJobArguments(arguments)
             key = self._getManagerKey(kwargs)
             if key is not None:
-                managers = self._getManagers()
-                if key in managers:
-                    managers[key].toFront()
+                if key in self._managers:
+                    self._managers[key].toFront()
                     notifyDispatch(self, kwargs.get('dispatch'))
                 else:
                     manager = self._createManager(self._ctx, **kwargs)
                     if manager is not None:
-                        managers[key] = manager
+                        self._managers[key] = manager
                         self._addTerminateListener(self._ctx)
         except Exception:
             print("%s.executeAsync() ERROR: %s" % (self.__class__.__name__, traceback.format_exc()))
@@ -85,22 +95,44 @@ class AsyncJob(unohelper.Base,
         return self._services
 
     @classmethod
-    def _getManagers(cls):
-        if cls._managers is None:
-            cls._managers = {}
-        return cls._managers
+    def getManager(cls, key='default'):
+        return cls._managers.get(key)
 
     @classmethod
     def removeManager(cls, key='default'):
-        managers = cls._getManagers()
-        managers.pop(key, None)
-        if not managers:
+        cls._managers.pop(key, None)
+        if not cls._managers:
             cls._removeTerminateListener()
 
     @classmethod
     def terminate(cls):
-        for manager in list(cls._getManagers().values()):
+        for manager in list(cls._managers.values()):
             manager.close()
+
+    @classmethod
+    def addObserver(cls, callback):
+        if callback not in cls._observers:
+            cls._observers.append(callback)
+
+    @classmethod
+    def removeObserver(cls, callback):
+        if callback in cls._observers:
+            cls._observers.remove(callback)
+
+    @classmethod
+    def notifyObservers(cls, *args, **kwargs):
+        for observer in list(cls._observers):
+            observer(*args, **kwargs)
+
+    @classmethod
+    def registerCallable(cls, func) -> str:
+        token = str(uuid.uuid4())
+        cls._callables[token] = func
+        return token
+
+    @classmethod
+    def popCallable(cls, token: str):
+        return cls._callables.pop(token, None)
 
     @classmethod
     def _addTerminateListener(cls, ctx):

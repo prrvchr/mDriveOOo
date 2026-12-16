@@ -43,7 +43,10 @@ class SetupHandler(unohelper.Base,
     def callHandlerMethod(self, _window, _event, method):
         try:
             handled = False
-            if method == 'ShowSetup':
+            if method == 'ShowEditor':
+                self._manager.showEditor()
+                handled = True
+            elif method == 'ShowSetup':
                 self._manager.showSetup()
                 handled = True
             return handled
@@ -51,4 +54,5 @@ class SetupHandler(unohelper.Base,
             print("SetupHandler.callHandlerMethod() ERROR: %s" % traceback.format_exc())
 
     def getSupportedMethodNames(self):
-        return ('ShowSetup', )
+        return ('ShowEditor',
+                'ShowSetup')

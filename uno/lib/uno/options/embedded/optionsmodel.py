@@ -27,17 +27,16 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
+from ..config.configuration import State
+
 from com.sun.star.logging.LogLevel import SEVERE
 
 from com.sun.star.uno import Exception as UnoException
 
 from ..unotool.helper import createService
 from ..unotool.helper import getConfiguration
-from ..unotool.helper import getStringResource
 
 from ..jdbcdriver.configuration import g_service as jdbc
-
-from ..config.configuration import g_dialog
 
 from ..configuration import g_identifier
 from ..configuration import g_service as embedded
@@ -50,15 +49,14 @@ class OptionsModel():
         self._ctx = ctx
         self._url = url
         self._config = getConfiguration(ctx, g_identifier, True)
-        self._resolver = getStringResource(ctx, g_identifier, g_dialog, 'OptionsDialog')
-        self._resources = {'Link': 'OptionsDialog.Label3.Url.%s'}
 
 # OptionsModel getter methods
     def getConfig(self):
         return self._config
 
-    def getRefreshData(self, state):
-        return state.getMessage(self._ctx), self._getLink(state.code)
+    def getRefreshData(self, state, restart):
+        code = State.RESTART if state.code == State.OK and restart else state.code
+        return state.getMessageUrl(self._ctx, code)
 
     def getDriverVersion(self, logger, apilevel):
         version = 'N/A'
@@ -77,7 +75,3 @@ class OptionsModel():
             except Exception as ex:
                 logger.logr(SEVERE, 50103, embedded, apilevel, ex.__class__.__name__, traceback.format_exc())
         return version
-
-    def _getLink(self, code):
-        resource = self._resources.get('Link') % code
-        return self._resolver.resolveString(resource)

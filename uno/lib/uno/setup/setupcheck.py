@@ -126,7 +126,7 @@ class Check():
         except Exception:
             import traceback
             traceback.print_exc()
-            return SetupState(False)
+            return SetupState(state=False)
         return checker._state
 
     @classmethod
@@ -206,7 +206,7 @@ class SetupCheck(unohelper.Base,
             self._call(('done', None))
 
         except Exception:
-            self._state = SetupState(False)
+            self._state = SetupState(state=False)
             self._call(('done', None))
 
     def _schedule(self, delay):

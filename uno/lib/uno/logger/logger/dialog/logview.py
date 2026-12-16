@@ -38,7 +38,6 @@ from com.sun.star.util.MeasureUnit import APPFONT
 from ...unotool.layout import Layout
 
 from ...unotool.helper import getContainerWindow
-from ...unotool.helper import getDesktop
 from ...unotool.helper import getTopWindow
 from ...unotool.helper import getWindowPosSize
 from ...unotool.helper import setWindowPosSize
@@ -77,7 +76,7 @@ class LogView():
         self._initButton(info, enabled)
         self._getLevel().selectItemPos(index, True)
         self._initMaxSize(maxsize, enabled)
-        self._setRestartMsg(msg)
+        self.setRestartMsg(msg)
 
     def toFront(self):
         self._frame.getContainerWindow().toFront()
@@ -92,7 +91,10 @@ class LogView():
             self._layout.updateControl(control)
         self._refreshLog(control, self._length)
         if not state:
-            self._setRestartMsg(msg)
+            self.setRestartMsg(msg)
+
+    def setRestartMsg(self, msg):
+        self._getRestartMsg().Text = msg
 
     def setLogger(self, text, reset):
         if reset:
@@ -112,10 +114,9 @@ class LogView():
         if self._layout:
             self._layout.dispose()
             self._layout = None
-        if not self.isModal():
+        if self._frame:
             self._frame.setComponent(None, None)
             self._frame.getContainerWindow().dispose()
-            getDesktop(self._ctx).getFrames().remove(self._frame)
             self._frame = None
 
 # LogView private methods
@@ -145,9 +146,6 @@ class LogView():
 
     def _getRows(self):
         yield self._getMaxSizeLabel(), self._getLevelLabel()
-
-    def _setRestartMsg(self, msg):
-        self._getRestartMsg().Text = msg
 
     def _initButton(self, info, enabled):
         self._getLogInfo().Model.Enabled = info

@@ -57,8 +57,7 @@ from com.sun.star.util.MeasureUnit import APPFONT
 
 import binascii
 import datetime
-import operator
-from packaging.version import Version
+import os
 import socket
 import sys
 
@@ -75,12 +74,6 @@ def checkInternet(host="8.8.8.8", port=53, timeout=3):
         return True
     except (OSError, socket.timeout):
         return False
-
-
-def checkVersion(version, minimum, op=operator.ge):
-    if not version or not minimum:
-        return False
-    return op(Version(version), Version(minimum))
 
 
 def getConnectionMode(ctx, host, port=80):
@@ -202,6 +195,20 @@ def parseUrl(transformer, location, protocol=None):
     else:
         success, url = transformer.parseSmart(url, protocol)
     return url if success else None
+
+
+def isFileWritable(sf, url) -> bool:
+    if not sf.exists(url) or sf.isReadOnly(url):
+        return False
+    try:
+        path = uno.fileUrlToSystemPath(url)
+        return os.access(path, os.W_OK)
+    except Exception:
+        return False
+
+
+def getFileContent(sf, url, encode='utf-8'):
+    return getStreamSequence(sf.openFileRead(url)).value.decode(encode)
 
 
 def getDocument(ctx, url, readonly=True, template=False):
@@ -457,11 +464,16 @@ def getParentWindow(ctx, parent=None):
     return parent
 
 
-def getTopWindow(ctx, name=None):
+def getTopWindow(ctx, name=None, parent=None):
     service = 'com.sun.star.frame.TaskCreator'
     creator = createService(ctx, service)
+    args = {}
     if name:
-        frame = creator.createInstanceWithArguments(getNamedValueSet({'FrameName': name}))
+        args['FrameName'] = name
+    if parent:
+        args['ParentWindow'] = parent
+    if args:
+        frame = creator.createInstanceWithArguments(getNamedValueSet(args))
     else:
         frame = creator.createInstance()
     frame.setCreator(getDesktop(ctx))
@@ -535,9 +547,21 @@ def getDialogSize(ctx, extension, xdl, point=None, unit=APPFONT):
 
 def saveWindowPosSize(config, possize, prop):
     if config.hasByName(prop):
-        value = uno.Any('[]long', (possize.X, possize.Y, possize.Width, possize.Height))
-        uno.invoke(config, 'replaceByName', (prop, value))
+        _saveWindowPosSize(config, possize, prop)
         config.commitChanges()
+
+
+def saveWindowPosSizes(config, node, name, possize, prop):
+    if not node.hasByName(name):
+        node.insertByName(name, node.createInstance())
+    _saveWindowPosSize(node.getByName(name), possize, prop)
+    config.commitChanges()
+
+
+def getWindowPosSizes(config, name, prop):
+    if config.hasByName(name):
+        return Rectangle(*config.getByName(name).getPropertyValue(prop))
+    return Rectangle(-1, -1, -1, -1)
 
 
 def getWindowHeight(frame, height, offset):
@@ -771,6 +795,11 @@ def unparseTimeStamp(t=None, utc=True):
             now = datetime.datetime.now()
         return now.strftime('%Y-%m-%d %H:%M:%S')
     return '%04d-%02d-%02d %02d:%02d:%02d' % (t.Year, t.Month, t.Day, t.Hours, t.Minutes, t.Seconds)
+
+
+def _saveWindowPosSize(config, possize, prop):
+    value = uno.Any('[]long', (possize.X, possize.Y, possize.Width, possize.Height))
+    uno.invoke(config, 'replaceByName', (prop, value))
 
 
 def _getDateTime(microsecond=0, second=0, minute=0, hour=0, day=1, month=1, year=1970, utc=True):

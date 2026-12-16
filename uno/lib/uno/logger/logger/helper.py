@@ -27,6 +27,8 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
+import uno
+
 from com.sun.star.logging.LogLevel import SEVERE
 from com.sun.star.logging.LogLevel import WARNING
 from com.sun.star.logging.LogLevel import INFO
@@ -43,7 +45,7 @@ from ..unotool.helper import executeDesktopDispatch
 from ..unotool.helper import getConfiguration
 from ..unotool.helper import getLastNamedParts
 from ..unotool.helper import getPathSubstitution
-from ..unotool.helper import getStreamSequence
+from ..unotool.helper import getResourceLocation
 
 from ..config.configuration import g_roller
 from ..config.configuration import g_sep
@@ -51,6 +53,17 @@ from ..config.configuration import g_sep
 from ..configuration import g_basename
 from ..configuration import g_defaultlog
 from ..configuration import g_identifier
+
+import os
+import xml.etree.ElementTree as ET
+
+
+def getJavaLoggerPrefix():
+    return 'jsl.'
+
+
+def getCachedRowSetLogger():
+    return 'jsl.io.github.prrvchr.java.rowset.internal.CachedRowSetWriter'
 
 
 def getLogger(ctx, name=g_defaultlog, basename=g_basename, logger=None):
@@ -68,17 +81,9 @@ def getLoggerPath(ctx, url, name):
     return getLastNamedParts(path, g_sep)
 
 
-def getAvailableLoggers(settings, identifier):
-    return (name for name in settings.getElementNames() if name.startswith(identifier))
-
-
 def showLogger(ctx, listener=None, /, **kwargs):  # noqa
     url = f'vnd.sun.star.job:service={g_identifier}.Logger'
     executeDesktopDispatch(ctx, url, listener, **kwargs)
-
-
-def getLoggerContent(sf, url):
-    return getStreamSequence(sf.openFileRead(url)).value.decode('utf-8')
 
 
 def getLoggerUrl(ctx, name):
@@ -139,6 +144,20 @@ def getFileUrl():
 
 def getRollerUrl():
     return '$(userurl)/logs/$(loggername).log'
+
+
+def getConfiguredLoggers(ctx, identifier, xcu='Logging.xcu'):
+    url = getResourceLocation(ctx, identifier, xcu)
+    path = os.path.normpath(uno.fileUrlToSystemPath(url))
+    if not os.path.exists(path):
+        return []
+    ns = 'http://openoffice.org/2001/registry'
+    oor = {'oor': ns}
+    settings = ET.parse(path).getroot().find(".//node[@oor:name='Settings']", oor)
+    if settings is None:
+        return []
+    name = f'{{{ns}}}name'
+    return [logger for node in settings.findall('node', oor) if (logger := node.get(name))]  # noqa
 
 
 def _getLogLevels():

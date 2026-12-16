@@ -27,12 +27,10 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from .dialog.setuphandler import SetupListener
-
 from ..unotool.helper import executeDesktopDispatch
-from ..unotool.helper import findFrame
+from ..unotool.helper import getResourceLocation
 
-from ..config.configuration import g_setup
+from ..config.configuration import g_requirements
 
 from ..configuration import g_identifier
 
@@ -42,16 +40,5 @@ def showSetup(ctx, listener=None, /, **kwargs):  # noqa
     executeDesktopDispatch(ctx, url, listener, **kwargs)
 
 
-def getSetupListener(ctx, source):
-    listener = None
-    frame = findFrame(ctx, g_setup)
-    if frame:
-        listener = SetupListener(source)
-        frame.addEventListener(listener)
-    return listener
-
-
-def removeSetupListener(ctx, listener):
-    frame = findFrame(ctx, g_setup)
-    if frame:
-        frame.removeEventListener(listener)
+def getRequirementsUrl(ctx):
+    return getResourceLocation(ctx, g_identifier, g_requirements)

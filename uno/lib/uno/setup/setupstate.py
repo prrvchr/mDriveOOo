@@ -36,18 +36,19 @@ from ..config.configuration import g_resource
 from ..configuration import g_extension
 from ..configuration import g_identifier
 
+from dataclasses import astuple
 from dataclasses import dataclass
 from dataclasses import InitVar
+from typing import Optional
 
 
 @dataclass
 class SetupState:
-    state: InitVar[bool] = True
-
     extension: bool = True
     jcode: int = 0
     database: bool = True
     pcode: int = 0
+    state: InitVar[bool] = True
 
     def __post_init__(self, state: bool):
         if not state:
@@ -56,6 +57,9 @@ class SetupState:
             self.database = False
             self.pcode = 2
 
+    def toTuple(self) -> tuple:
+        return astuple(self)
+
     @property
     def java(self) -> bool:
         return self.jcode == 0
@@ -63,6 +67,10 @@ class SetupState:
     @property
     def python(self) -> bool:
         return self.pcode == 0
+
+    @property
+    def fallback(self) -> bool:
+        return State.fallback
 
     @property
     def restart(self) -> bool:
@@ -84,12 +92,29 @@ class SetupState:
             return 1 + self.jcode
         if not self.database:
             return 8
+        if self.fallback and not self.restart:
+            return State.FALLBACK
         if not self.python:
-            return 8 + self.pcode
+            return 9 + self.pcode
         if self.restart:
-            return 13
-        return 0
+            return State.RESTART
+        return State.OK
 
-    def getMessage(self, ctx) -> str:
-        resolver = getStringResource(ctx, g_identifier, g_resource, 'SetupState')
-        return resolver.resolveString(self.code).format(extension=g_extension)
+    def getMessageUrl(self, ctx, code: Optional[int] = None):
+        resolver = self._getResolver(ctx)
+        msg = self._resolveString(resolver, 10101, code).format(extension=g_extension)
+        url = self._resolveString(resolver, 20101, code).format(extension=g_extension)
+        return msg, url
+
+    def getMessage(self, ctx, code: Optional[int] = None) -> str:
+        return self._resolveString(self._getResolver(ctx), 10101, code).format(extension=g_extension)
+
+    def getUrl(self, ctx, code: Optional[int] = None) -> str:
+        return self._resolveString(self._getResolver(ctx), 20101, code).format(extension=g_extension)
+
+    def _getResolver(self, ctx):
+        return getStringResource(ctx, g_identifier, g_resource, 'SetupState')
+
+    def _resolveString(self, resolver, base, code):
+        resource = base + self.code if code is None else base + code
+        return resolver.resolveString(resource)

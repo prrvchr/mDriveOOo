@@ -37,6 +37,8 @@ from .loghandler import LogHandler
 
 from ..loghandler import ViewHandler
 
+from ...config.restart import Restart
+
 from ...unotool.helper import notifyDispatch
 
 
@@ -55,6 +57,7 @@ class LogManager():
         self._handler = ViewHandler(ctx, self.publish)
         logger.addLogHandler(self._handler)
         self._handler.reset(self._model.getLoggerData())
+        Restart.addObserver(self.onRestartChanged)
 
     def publish(self, text, reset):
         if self._disposed:
@@ -72,6 +75,11 @@ class LogManager():
             if change.Accessor == 'LogLevel':
                 self._view.initOption(*self._model.changeLogLevel())
                 break
+
+    def onRestartChanged(self, _needed):
+        if self._disposed:
+            return
+        self._view.setRestartMsg(self._model.getRestartMsg())
 
     def toFront(self):
         self._view.toFront()
@@ -115,7 +123,8 @@ class LogManager():
             self._custom.dispose()
             self._custom = None
         self._model.removeChangeListener()
-        self._model.savePosSize(self._view.getWindowPosSize())
+        Restart.removeObserver(self.onRestartChanged)
+        self._model.saveWindowPosSize(self._view.getWindowPosSize())
         if self._job:
             self._job.removeManager(self._model.getLoggerName())
         if self._dispatch:

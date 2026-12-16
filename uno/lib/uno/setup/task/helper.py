@@ -29,16 +29,23 @@
 
 import uno
 
+from ...config.configuration import State
+
 from ...runner.error import RunnerException
 
-from ...unotool.helper import checkVersion
 from ...unotool.helper import createService
 from ...unotool.helper import getExtensionVersion
 from ...unotool.helper import getConfiguration
 from ...unotool.helper import getPathSubstitution
 from ...unotool.helper import getPropertyValueSet
+from ...unotool.helper import getStringResource
+
+from ...config.configuration import g_requirements
+from ...config.configuration import g_resource
+from ...config.configuration import g_sep
 
 from ...configuration import g_extension
+from ...configuration import g_identifier
 
 import gzip
 import importlib
@@ -47,11 +54,6 @@ import io
 import json
 import operator
 import os
-from packaging import tags as pkg_tags
-from packaging.requirements import Requirement
-from packaging.specifiers import SpecifierSet
-from packaging.utils import parse_wheel_filename
-from packaging.version import parse as pkg_parse
 import platform
 import re
 import shutil
@@ -62,6 +64,30 @@ from urllib.parse import urlparse
 import xml.etree.ElementTree as ET
 import zipfile
 import traceback
+
+try:
+    from packaging import tags as pkg_tags                      # noqa
+    from packaging.requirements import InvalidRequirement       # noqa
+    from packaging.requirements import Requirement              # noqa
+    from packaging.specifiers import SpecifierSet               # noqa
+    from packaging.utils import parse_wheel_filename            # noqa
+    from packaging.version import parse as pkg_parse            # noqa
+    from packaging.version import Version                       # noqa
+except Exception:
+    State.fallback = True
+    for mod in [k for k in sys.modules if k == 'packaging' or k.startswith('packaging.')]:
+        del sys.modules[mod]
+    path = '..', '..', '..', '..', 'fallback'
+    fallback = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), *path))
+    if fallback not in sys.path:
+        sys.path.insert(0, fallback)
+    from packaging import tags as pkg_tags                      # noqa
+    from packaging.requirements import InvalidRequirement       # noqa
+    from packaging.requirements import Requirement              # noqa
+    from packaging.specifiers import SpecifierSet               # noqa
+    from packaging.utils import parse_wheel_filename            # noqa
+    from packaging.version import parse as pkg_parse            # noqa
+    from packaging.version import Version                       # noqa
 
 
 OPERATORS = {'==': operator.eq,
@@ -77,7 +103,11 @@ def getOsLocation(url):
 
 
 def getRequirementsUrl(url):
-    return url + '/requirements.txt'
+    return url + g_sep + g_requirements
+
+
+def getRequirement(requirement):
+    return Requirement(requirement)
 
 
 def getSetupUpdateMode(ctx, identifier):
@@ -87,6 +117,12 @@ def getSetupUpdateMode(ctx, identifier):
 def checkExtension(ctx, identifier, _, minimum):
     version = getExtensionVersion(ctx, identifier)
     return version is not None and checkVersion(version, minimum)
+
+
+def checkVersion(version, minimum, op=operator.ge):
+    if not version or not minimum:
+        return False
+    return op(Version(version), Version(minimum))
 
 
 def getExtensionName(location, default):
@@ -511,6 +547,57 @@ def getRequirementversion(requirement, update=0):
                 return version
         except Exception:
             pass
+    return None
+
+
+def validateRequirements(ctx, text: str):
+    """Validates the content of a requirements.txt file and returns (valid, message, start, end)."""
+    offset = 0
+    fallback = True
+    for num, raw in enumerate(text.splitlines(keepends=True), start=1):
+        code = raw.rstrip('\r\n').split('#', 1)[0]
+        stripped = code.strip()
+        if stripped:
+            spaces = len(code) - len(code.lstrip())
+            position = offset + spaces
+            try:
+                req = Requirement(stripped)
+                if parsePackageName(req.name) == 'packaging':
+                    fallback = False
+            except InvalidRequirement as e:
+                reason = getattr(e, 'message', None) or str(e).splitlines()[0].strip()
+                resolver = getStringResource(ctx, g_identifier, g_resource, 'SetupCheck')
+                msg = resolver.resolveString(20101).format(num=num, reason=reason)
+                span = _getErrorSpan(e)
+                if span:
+                    begin, end = span
+                    if begin == end:
+                        if end < len(stripped):
+                            end += 1
+                        elif begin > 0:
+                            begin -= 1
+                    return False, msg, position + begin, position + end
+                return False, msg, position, position + len(stripped)
+        offset += len(raw)
+
+    if fallback:
+        resolver = getStringResource(ctx, g_identifier, g_resource, 'SetupCheck')
+        return False, resolver.resolveString(20102), 0, 0
+
+    return True, '', 0, 0
+
+
+def _getErrorSpan(error: InvalidRequirement):
+    span = getattr(error, 'span', None)
+    if span:
+        return span
+    lines = str(error).splitlines()
+    if len(lines) >= 3 and '^' in lines[2]:
+        indent = len(lines[1]) - len(lines[1].lstrip(' '))
+        pos = lines[2].find('^')
+        caret = lines[2].count('^')
+        begin = max(0, pos - indent)
+        return begin, begin + caret
     return None
 
 

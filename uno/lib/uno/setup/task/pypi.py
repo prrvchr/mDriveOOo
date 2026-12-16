@@ -40,14 +40,13 @@ from .helper import uninstallPackage
 
 
 class Pypi(Setup):
-    def __init__(self, ctx, callback, packages, url, mode, state):
-        super().__init__(ctx, callback)
+    def __init__(self, ctx, callback, state, packages, url, mode):
+        super().__init__(ctx, callback, state)
         self._installed = {}
         self._aborted = {}
         self._url = url
         self._path = url + '/service/pythonpath'
         self._mode = mode
-        self._state = state
         self._fautly = False
         self.packages = {}
         self.total = 2

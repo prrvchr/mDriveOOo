@@ -50,8 +50,8 @@ from ...configuration import g_identifier
 
 
 class Python(Setup):
-    def __init__(self, ctx, callback, mode):
-        super().__init__(ctx, callback)
+    def __init__(self, ctx, callback, state, mode):
+        super().__init__(ctx, callback, state)
         self._packages = {}
         self._data = None
         self._url = None

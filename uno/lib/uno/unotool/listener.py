@@ -84,12 +84,12 @@ class LinkListener(unohelper.Base,
             executeShell(self._ctx, self._url, flag=URIS_ONLY)
 
     def mouseEntered(self, _event):
-        if self._url:
+        if self._url and self._pointer and self._control:
             self._pointer.setType(REFHAND)
             self._control.getPeer().setPointer(self._pointer)
 
     def mouseExited(self, _event):
-        if self._url:
+        if self._url and self._pointer and self._control:
             self._pointer.setType(ARROW)
             self._control.getPeer().setPointer(self._pointer)
 
@@ -97,20 +97,22 @@ class LinkListener(unohelper.Base,
         pass
 
     def disposing(self, _event):
-        pass
+        self._control = None
+        self._pointer = None
 
 
 class TerminateListener(unohelper.Base,
                         XTerminateListener):
-    def __init__(self, job_cls):
-        self._job_cls = job_cls
+    def __init__(self, job):
+        self._job = job
 
     # XTerminateListener
     def queryTermination(self, _event):
         pass
 
     def notifyTermination(self, _event):
-        self._job_cls.terminate()
+        if self._job:
+            self._job.terminate()
 
     def disposing(self, _event):
-        pass
+        self._job = None

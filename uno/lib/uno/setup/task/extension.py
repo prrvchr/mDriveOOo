@@ -35,8 +35,8 @@ from .helper import checkExtension
 
 
 class Extension(Setup):
-    def __init__(self, ctx, callback, extensions):
-        super().__init__(ctx, callback)
+    def __init__(self, ctx, callback, state, extensions):
+        super().__init__(ctx, callback, state)
         self._absent = []
         self._present = []
         self.total = len(extensions)
@@ -52,7 +52,8 @@ class Extension(Setup):
         return self._getHeader(success), self._getResult(success)
 
     def callback(self, success=True, error=None):
-        self._callback(self._getSuccess(success), error)
+        self._state.extension = self._getSuccess(success)
+        self._callback(self._state.extension, error)
 
     def stepCheckExtension(self, ctx, identifier, name, version):
         if checkExtension(ctx, identifier, name, version):

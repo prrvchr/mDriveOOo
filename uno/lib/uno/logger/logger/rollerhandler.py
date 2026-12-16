@@ -59,6 +59,7 @@ class RollerHandler(BaseHandler,
         self._maxsize = 0
         self._lock = Lock()
         self._config = None
+        self._listener = None
         self._sf = getSimpleFile(ctx)
         self._out = createService(ctx, 'com.sun.star.io.TextOutputStream')
         self._out.setEncoding(self._encoding)

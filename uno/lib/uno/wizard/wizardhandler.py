@@ -80,12 +80,13 @@ class ItemListener(unohelper.Base,
 # XItemListener
     def itemStateChanged(self, event):
         try:
-            self._manager.changeRoadmapStep(event.ItemId)
+            if self._manager:
+                self._manager.changeRoadmapStep(event.ItemId)
         except Exception:
             print("ItemListener.itemStateChanged() ERROR: %s" % traceback.format_exc())
 
-    def disposing(self, event):
-        pass
+    def disposing(self, _event):
+        self._manager = None
 
 
 class CloseListener(unohelper.Base,
@@ -95,10 +96,12 @@ class CloseListener(unohelper.Base,
 
     # XCloseListener
     def queryClosing(self, event, ownership):
-        self._manager.queryClosing(event.Source, ownership)
+        if self._manager:
+            self._manager.queryClosing(event.Source, ownership)
 
     def notifyClosing(self, event):
-        self._manager.notifyClosing(event.Source)
+        if self._manager:
+            self._manager.notifyClosing(event.Source)
 
-    def disposing(self, event):
-        pass
+    def disposing(self, _event):
+        self._manager = None

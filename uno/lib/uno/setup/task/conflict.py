@@ -45,8 +45,8 @@ import os
 
 
 class Conflict(Setup):
-    def __init__(self, ctx, callback, packages, url):
-        super().__init__(ctx, callback)
+    def __init__(self, ctx, callback, state, packages, url):
+        super().__init__(ctx, callback, state)
         self._paths = {}
         self._packages = None
         self._location = None
@@ -68,8 +68,10 @@ class Conflict(Setup):
         return self._getHeader(), result
 
     def callback(self, success=True, error=None):
-        success = success and len(self._paths) == 0
-        self._callback(success, error)
+        ok = success and len(self._paths) == 0
+        if ok:
+            self._state.pcode = 0
+        self._callback(ok, error)
 
     def stepInitialize(self, ctx, packages, url):
         if url is None:

@@ -29,13 +29,13 @@
 
 
 class OptionModel():
-    def __init__(self, config):
-        self._rebootkeys = ('ApiLevel', )
-        configkeys = ('ResultSetType', 'ShowSystemTable', 'UseCachedRowSet')
-        self._keys = self._rebootkeys + configkeys
+    def __init__(self, config, restart):
+        self._java = False
+        self._keys = ('ApiLevel', 'ResultSetType', 'ShowSystemTable', 'UseCachedRowSet')
         self._config = config
         self._settings = self._getSettings()
-        self._java = False
+        restart.register('apilevel', self._settings.get('ApiLevel'))
+        self._restart = restart
 
 # OptionModel getter methods
     def getInitData(self, state):
@@ -61,6 +61,7 @@ class OptionModel():
 # OptionModel setter methods
     def setApiLevel(self, level):
         self._settings['ApiLevel'] = level
+        self._restart.update('apilevel', level)
         return self._java and self._isRowSetEnabled(level)
 
     def setResultSetType(self, level):
@@ -73,18 +74,16 @@ class OptionModel():
     def setSystemTable(self, state):
         self._settings['ShowSystemTable'] = bool(state)
 
-    def saveSetting(self, changed, reboot):
+    def saveSetting(self):
         for key in self._keys:
             if key != 'ResultSetType' or self._java:
                 value = self._settings.get(key)
                 if value != self._config.getByName(key):
                     self._config.replaceByName(key, value)
-                    if key in self._rebootkeys:
-                        reboot = True
         if self._config.hasPendingChanges():
             self._config.commitChanges()
-            changed = True
-        return changed, reboot
+            return True
+        return False
 
 # OptionModel private methods
     def _getSettings(self):

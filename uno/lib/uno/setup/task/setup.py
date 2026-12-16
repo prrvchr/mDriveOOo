@@ -31,5 +31,6 @@ from ...runner.task import Task
 
 
 class Setup(Task):
-    def __init__(self, ctx, callback):
+    def __init__(self, ctx, callback, state):
         super().__init__(ctx, 'SetupRunner', callback)
+        self._state = state

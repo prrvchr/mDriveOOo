@@ -59,7 +59,8 @@ from .helper import getDataBaseTables
 from .helper import getDriver
 from .helper import getDriverInfos
 
-from ..unotool.helper import checkVersion
+from ..setup.task.helper import checkVersion
+
 from ..unotool.helper import getConfiguration
 from ..unotool.helper import getSimpleFile
 
@@ -76,6 +77,7 @@ import traceback
 class DBTask(Task):
     def __init__(self, ctx, path, dbname, user, pwd, **infos):
         super().__init__(ctx, 'dbtool')
+        self._state = None
         self._path = path
         self._url = path + dbname
         self._odb = path + dbname + '.odb'
@@ -96,8 +98,9 @@ class DBTask(Task):
     def getPath(self):
         return self._odb
 
-    def withCallback(self, callback):
+    def withCallback(self, callback, state):
         self._callback = callback
+        self._state = state
         return self
 
     def getHeader(self, **kwargs):
@@ -110,8 +113,11 @@ class DBTask(Task):
         return result, ''
 
     def callback(self, success=True, error=None):
+        ok = self._getSuccess(success)
+        if self._state:
+            self._state.database = ok
         if self._callback:
-            self._callback(self._getSuccess(success), error)
+            self._callback(ok, error)
 
     def getStepFinalize(self):
         return self._getStepFinalize(None)

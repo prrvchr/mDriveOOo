@@ -37,10 +37,10 @@ from ..logger.logmanager import LogManager
 
 
 class OptionManager():
-    def __init__(self, ctx, window, config, jlg=False):
-        self._model = OptionModel(config)
+    def __init__(self, ctx, window, restart, config, mode=0):
+        self._model = OptionModel(config, restart)
         self._view = OptionView(ctx, window, OptionHandler(self))
-        self._logmanager = LogManager(ctx, self._view.getFrame(), jlg)
+        self._logmanager = LogManager(ctx, self._view.getFrame(), restart, mode)
         self._view.getLayout().addLayout(self._logmanager.getLayout())
 
     def init(self, state):
@@ -63,13 +63,16 @@ class OptionManager():
         return self._model.getConfigApiLevel()
 
 # OptionManager setter methods
-    def saveSetting(self, changed, reboot=False):
-        changed |= self._logmanager.saveSetting()
-        changed, reboot = self._model.saveSetting(changed, reboot)
-        return changed, reboot
+    def saveSetting(self):
+        changed = self._logmanager.saveSetting()
+        changed |= self._model.saveSetting()
+        return changed
 
     def loadSetting(self):
         self._logmanager.loadSetting()
+
+    def setJavaLogger(self, mode):
+        self._logmanager.setJavaLogger(mode)
 
     def setApiLevel(self, level):
         enabled = self._model.setApiLevel(level)

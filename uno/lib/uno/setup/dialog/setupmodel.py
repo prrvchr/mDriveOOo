@@ -44,6 +44,7 @@ from ...unotool.helper import getConfiguration
 from ...unotool.helper import getStringResource
 from ...unotool.helper import saveWindowPosSize
 
+from ...config.configuration import g_dialog
 from ...config.configuration import g_setup
 
 from ...configuration import g_extension
@@ -65,7 +66,7 @@ class SetupModel():
         self._reports = []
         self._possize = 'SetupPosSize'
         self._config = getConfiguration(ctx, g_identifier, True)
-        self._resolver = getStringResource(ctx, g_identifier, 'dialogs', 'SetupWindow')
+        self._resolver = getStringResource(ctx, g_identifier, g_dialog, 'SetupWindow')
         self._resources = {'Title': 'SetupWindow.Title',
                            'Header': 'SetupWindow.Label1.Label.%s'}
 
@@ -95,17 +96,17 @@ class SetupModel():
     def getDataBasePath(self):
         return self._database.getPath() if self.hasDataBase() else None
 
-    def setCheckExtension(self, callback):
-        self._check = Extension(self._ctx, callback, self._extensions)
+    def setCheckExtension(self, callback, state):
+        self._check = Extension(self._ctx, callback, state, self._extensions)
 
-    def setCheckJava(self, callback):
-        self._check = Java(self._ctx, callback, self._java, self._agent)
+    def setCheckJava(self, callback, state):
+        self._check = Java(self._ctx, callback, state, self._java, self._agent)
 
-    def setCheckDataBase(self, callback):
-        self._check = self._database.withCallback(callback)
+    def setCheckDataBase(self, callback, state):
+        self._check = self._database.withCallback(callback, state)
 
-    def setCheckPython(self, callback):
-        self._check = Python(self._ctx, callback, self._mode)
+    def setCheckPython(self, callback, state):
+        self._check = Python(self._ctx, callback, state, self._mode)
 
     def setPythonData(self):
         self._packages = self._check.packages
@@ -113,10 +114,10 @@ class SetupModel():
         self._mode = self._check.mode
 
     def setCheckPypi(self, callback, state):
-        self._check = Pypi(self._ctx, callback, self._packages, self._url, self._mode, state)
+        self._check = Pypi(self._ctx, callback, state, self._packages, self._url, self._mode)
 
-    def setCheckConflict(self, callback):
-        self._check = Conflict(self._ctx, callback, self._packages, self._url)
+    def setCheckConflict(self, callback, state):
+        self._check = Conflict(self._ctx, callback, state, self._packages, self._url)
 
     def startCheck(self, cancel, indicator):
         runner = Runner(self._ctx, self._check, cancel, indicator)
