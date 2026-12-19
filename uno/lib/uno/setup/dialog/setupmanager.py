@@ -86,7 +86,7 @@ class SetupManager():
     def dispose(self):
         self._view.dispose()
 
-    def toFront(self):
+    def wakeUp(self):
         self._view.toFront()
 
     def _buildSteps(self) -> list:

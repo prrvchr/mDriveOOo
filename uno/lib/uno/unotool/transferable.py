@@ -99,7 +99,7 @@ class Factory():
         return Transferable(self._ctx, typemap, flavors, typename, data)
 
     def _getMimeValues(self, descriptor, uiname, mimetype, deep=True):
-        itype, descriptor = self._detection.queryTypeByDescriptor(getPropertyValueSet(descriptor), deep)
+        itype, descriptor = self._detection.queryTypeByDescriptor(getPropertyValueSet(**descriptor), deep)
         if self._detection.hasByName(itype):
             for t in self._detection.getByName(itype):
                 if t.Name == 'UIName':

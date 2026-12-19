@@ -40,10 +40,10 @@ def getSqlQuery(ctx, name, template=None):
 
     # Create User and Schema Query
     if name == 'createUserSchema':
-        query = 'CREATE SCHEMA "%(Schema)s" AUTHORIZATION "%(Name)s";' % template
+        query = 'CREATE SCHEMA "%(Schema)s" AUTHORIZATION "%(Name)s"' % template
 
     elif name == 'setUserSchema':
-        query = 'ALTER USER "%(Name)s" SET INITIAL SCHEMA "%(Schema)s";' % template
+        query = 'ALTER USER "%(Name)s" SET INITIAL SCHEMA "%(Schema)s"' % template
 
     # Create Dynamic View Queries
     elif name == 'getUserViewCommand':
@@ -108,7 +108,7 @@ SELECT F."Name" FROM "Fields" AS F
   JOIN "Tables" AS T ON F."Column"=T."Table" AND F."Table"='Tables'
   WHERE T."View"=TRUE
 UNION
-SELECT "Name" FROM "Fields" WHERE "Table"='Loop' AND "Column"=1;'''
+SELECT "Name" FROM "Fields" WHERE "Table"='Loop' AND "Column"=1'''
 
 # Update Queries
     elif name == 'updateAddressbookToken':
@@ -868,12 +868,12 @@ CREATE PROCEDURE "MergeCardGroups"(IN BOOKID INTEGER,
 # ShutDown Queries
     elif name == 'shutdown':
         if template:
-            query = 'SHUTDOWN COMPACT;'
+            query = 'SHUTDOWN COMPACT'
         else:
-            query = 'SHUTDOWN;'
+            query = 'SHUTDOWN'
 
     elif name == 'shutdownCompact':
-        query = 'SHUTDOWN COMPACT;'
+        query = 'SHUTDOWN COMPACT'
 
 # Queries don't exist!!!
     else:

@@ -47,13 +47,13 @@ class OptionModel():
         self._resources = {'Title': 'OptionDialog.FixedLine1.Label'}
 
     @property
-    def _timeout(self):
-        timeout = self._config.getByName('ReplicatorTimeout')
-        return timeout // self._factor
+    def _delay(self):
+        delay = self._config.getByName('ReplicatorDelay')
+        return delay // self._factor
 
-    @_timeout.setter
-    def _timeout(self, timeout):
-        self._config.replaceByName('ReplicatorTimeout', timeout * self._factor)
+    @_delay.setter
+    def _delay(self, delay):
+        self._config.replaceByName('ReplicatorDelay', delay * self._factor)
 
     @property
     def _view(self):
@@ -68,7 +68,7 @@ class OptionModel():
         return self._getTitle()
 
     def getInitData(self, state):
-        return self._timeout, self._view, state
+        return self._delay, self._view, state
 
     def getDataSourceUrl(self):
         return self._url
@@ -82,9 +82,9 @@ class OptionModel():
             pass
 
 # OptionModel getter methods
-    def saveSetting(self, timeout, view):
-        if timeout != self._timeout:
-            self._timeout = timeout
+    def saveSetting(self, delay, view):
+        if delay != self._delay:
+            self._delay = delay
         if view != self._view:
             self._view = view
         if self._config.hasPendingChanges():

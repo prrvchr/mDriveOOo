@@ -81,7 +81,7 @@ class LogManager():
             return
         self._view.setRestartMsg(self._model.getRestartMsg())
 
-    def toFront(self):
+    def wakeUp(self):
         self._view.toFront()
 
     # XCloseListener

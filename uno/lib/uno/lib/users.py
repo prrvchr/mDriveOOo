@@ -57,6 +57,10 @@ class Users:
         with Users._lock:
             return list(Users._users.values())
 
+    def hasSession(self):
+        with Users._lock:
+            return any(user.hasSession() for user in Users._users.values())
+
     def __len__(self):
         with Users._lock:
             return len(Users._users)

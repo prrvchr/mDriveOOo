@@ -217,8 +217,8 @@ def getDocument(ctx, url, readonly=True, template=False):
     # XXX: OpenNewView: always open a new document because it must be disposed afterwards.
     # XXX: Hidden: mailing is done in a hidden view
     # XXX: Silence: load document for mailing without user interaction
-    arguments = {'ReadOnly': readonly, 'OpenNewView': True, 'Hidden': True, 'Silence': True, 'AsTemplate': template}
-    descriptor = getPropertyValueSet(arguments)
+    kwargs = {'ReadOnly': readonly, 'OpenNewView': True, 'Hidden': True, 'Silence': True, 'AsTemplate': template}
+    descriptor = getPropertyValueSet(**kwargs)
     document = getDesktop(ctx).loadComponentFromURL(url, '_blank', 0, descriptor)
     return document
 
@@ -424,8 +424,7 @@ def generateUuid():
 
 
 def setProgress(callback, caller, value):
-    data = {'call': 'progress', 'value': value}
-    callback.addCallback(caller, getNamedValueSet(data))
+    callback.addCallback(caller, getNamedValueSet(call='progress', value=value))
 
 
 def getDialog(ctx, identifier, xdl, handler=None, parent=None):
@@ -433,7 +432,7 @@ def getDialog(ctx, identifier, xdl, handler=None, parent=None):
     provider = createService(ctx, 'com.sun.star.awt.DialogProvider2')
     url = getDialogUrl(identifier, xdl)
     if handler and parent:
-        properties = getNamedValueSet({'ParentWindow': parent, 'EventHandler': handler})
+        properties = getNamedValueSet(ParentWindow=parent, EventHandler=handler)
         dialog = provider.createDialogWithArguments(url, properties)
     else:
         if handler:
@@ -467,13 +466,13 @@ def getParentWindow(ctx, parent=None):
 def getTopWindow(ctx, name=None, parent=None):
     service = 'com.sun.star.frame.TaskCreator'
     creator = createService(ctx, service)
-    args = {}
+    kwargs = {}
     if name:
-        args['FrameName'] = name
+        kwargs['FrameName'] = name
     if parent:
-        args['ParentWindow'] = parent
-    if args:
-        frame = creator.createInstanceWithArguments(getNamedValueSet(args))
+        kwargs['ParentWindow'] = parent
+    if kwargs:
+        frame = creator.createInstanceWithArguments(getNamedValueSet(**kwargs))
     else:
         frame = creator.createInstance()
     frame.setCreator(getDesktop(ctx))
@@ -545,20 +544,20 @@ def getDialogSize(ctx, extension, xdl, point=None, unit=APPFONT):
     return Rectangle(point.X, point.Y, size.Width, size.Height)
 
 
-def saveWindowPosSize(config, possize, prop):
-    if config.hasByName(prop):
-        _saveWindowPosSize(config, possize, prop)
+def saveWindowPosSize(config, node, possize, prop='PosSize'):
+    if node.hasByName(prop):
+        _saveWindowPosSize(node, possize, prop)
         config.commitChanges()
 
 
-def saveWindowPosSizes(config, node, name, possize, prop):
+def saveWindowPosSizes(config, node, name, possize, prop='PosSize'):
     if not node.hasByName(name):
         node.insertByName(name, node.createInstance())
     _saveWindowPosSize(node.getByName(name), possize, prop)
     config.commitChanges()
 
 
-def getWindowPosSizes(config, name, prop):
+def getWindowPosSizes(config, name, prop='PosSize'):
     if config.hasByName(name):
         return Rectangle(*config.getByName(name).getPropertyValue(prop))
     return Rectangle(-1, -1, -1, -1)
@@ -616,13 +615,13 @@ def executeShell(ctx, url, option='', flag=DEFAULTS):
 
 def executeDispatch(ctx, url, /, **kwargs):  # noqa
     frame = _getCurrentFrame(ctx)
-    properties = getPropertyValueSet(kwargs)
+    properties = getPropertyValueSet(**kwargs)
     getDispatcher(ctx).executeDispatch(frame, url, '', 0, properties)
 
 
 def executeDesktopDispatch(ctx, url, listener=None, /, **kwargs):  # noqa
     frame = _getCurrentFrame(ctx)
-    properties = getPropertyValueSet(kwargs)
+    properties = getPropertyValueSet(**kwargs)
     executeFrameDispatch(ctx, frame, url, listener, *properties)
 
 
@@ -680,7 +679,7 @@ def createService(ctx, name, *args, **kwargs):
     if args:
         service = ctx.ServiceManager.createInstanceWithArgumentsAndContext(name, args, ctx)
     elif kwargs:
-        arguments = getNamedValueSet(kwargs)
+        arguments = getNamedValueSet(**kwargs)
         service = ctx.ServiceManager.createInstanceWithArgumentsAndContext(name, arguments, ctx)
     else:
         service = ctx.ServiceManager.createInstanceWithContext(name, ctx)
@@ -704,7 +703,7 @@ def getDefaultPropertyValueSet(args, default):
     return tuple(properties)
 
 
-def getPropertyValueSet(kwargs):
+def getPropertyValueSet(**kwargs):
     properties = []
     for key, value in kwargs.items():
         properties.append(getPropertyValue(key, value))
@@ -720,7 +719,7 @@ def getPropertyValue(name, value, state=DIRECT_VALUE, handle=-1):
     return prop
 
 
-def getNamedValueSet(kwargs):
+def getNamedValueSet(**kwargs):
     namedvalues = []
     for key, value in kwargs.items():
         namedvalues.append(getNamedValue(key, value))

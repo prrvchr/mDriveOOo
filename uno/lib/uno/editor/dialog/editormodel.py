@@ -51,7 +51,6 @@ class EditorModel():
         _path, name = getLastNamedParts(url, g_sep)
         self._name = name
         self._validator = validator
-        self._possize = 'EditorPosSize'
         self._sf = getSimpleFile(ctx)
         self._content = ''
         self._writable = isFileWritable(self._sf, url)
@@ -91,10 +90,10 @@ class EditorModel():
         self._content = text
 
     def saveWindowPosSize(self, possize):
-        saveWindowPosSizes(self._config, self._config.EditorPosSizes, self.url, possize, self._possize)
+        saveWindowPosSizes(self._config, self._config.Editors, self.url, possize)
 
     def _getWindowPosSize(self):
-        return getWindowPosSizes(self._config.EditorPosSizes, self.url, self._possize)
+        return getWindowPosSizes(self._config.Editors, self.url)
 
 # SetupModel StringRessoure methods
     def _getTitle(self):

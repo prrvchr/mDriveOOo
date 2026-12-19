@@ -43,188 +43,140 @@ from time import sleep
 
 
 class Synchronize(Task):
-    def __init__(self, ctx, callback):
-        super().__init__(ctx, 'Replicator', callback)
+    def __init__(self, ctx, callback, logger):
+        super().__init__(ctx, 'Synchronize', callback)
+        self._logger = logger
         self._users = Users()
+        self._snapshot = []
         self._database = None
         self._provider = None
         self.total = 3
-
-        self.stats_card = {'users': 0, 'pages': 0, 'count': 0}
-        self.stats_group = {'users': 0, 'pages': 0, 'count': 0}
-        self._resources = {1: Resource(10101),
-                           2: Resource(10102),
-                           4: Resource(10204),
-                           5: Resource(10103),
-                           6: Resource(10206)}
-        self.steps = self.getSteps(ctx)
-
-    def getSteps(self, ctx):
         size = len(self._users)
-        yield (10201, (size,), self._init)
+        self._card = {'users': 0, 'pages': 0, 'count': 0}
+        self._group = {'users': 0, 'pages': 0, 'count': 0}
+        self._resources = {1: Resource(10101, lambda _: (size, )),
+                           2: Resource(10102, lambda x: (x.total, )),
+                           4: Resource(10104),
+                           5: Resource(10105),
+                           6: Resource(10106)}
+        self.steps = self._getSteps(ctx, size)
 
-        # Cas 1 : Aucune session utilisateur connectée
-        if not self._hasConnectedUser():
-            yield (10203, (), self._noop)
-            yield self.getStepFinalize()
-            return
-
-        # Cas 2 : Pré-calcul du nombre d'étapes SANS consommer le générateur
-        count = self._countJobSteps(ctx)
-        yield (10202, (count,), self._setStepsCount, count)
-        yield from self._getJobSteps()
+    def _getSteps(self, ctx, size):
+        yield self._getStepGetStepCount(ctx, size)
+        yield from self._getSubSteps()
         yield self.getStepFinalize()
 
-    def _hasConnectedUser(self):
-        for user in self._users.getUsers():
-            if user.hasSession():
-                return True
-        return False
-
-    def _countJobSteps(self, ctx):
+    def stepGetStepCount(self, ctx):
         if self._database is None:
             self._database = DataBase(ctx)
         if self._provider is None:
             self._provider = Provider(ctx, self._database)
+        self._snapshot = [(user, user.hasSession(), user.isOffLine(), list(user.getBooks())) for user in self._users.getUsers()]
+        self.total += sum(1 for _ in self._getSubSteps()) - 1
 
-        # Phase 1 : 1 init (10301) + 1 parse (10301) + 1 résumé (10307) = 3
-        total = 3
-        for user in self._users.getUsers():
-            if user.isOffLine():
-                total += 1  # 10302
-            else:
-                books = len(list(user.getBooks()))
-                total += max(1, books) + 1  # 10303 (par book ou 1) + 10304
-
-        # Phase 2 : si supportGroup()
-        if self._provider.supportGroup():
-            # 1 init (10401) + 1 résumé (10407) = 2
-            total += 2
-            for user in self._users.getUsers():
-                if user.isOffLine():
-                    total += 1  # 10402
-                else:
-                    books = len(list(user.getBooks()))
-                    total += (books * 2) if books > 0 else 1  # (10403 + 10404) par book ou 1
-
-        return total
-
-    def _getJobSteps(self):
-        # --- PHASE 1 : SYNCHRONISATION DES CARTES ---
-        yield (10301, (), self._noop)
-        for user in self._users.getUsers():
-            if user.isOffLine():
-                yield (10302, (user.Name,), self._noop)
-                continue
-
-            books = list(user.getBooks())
-            if not books:
-                yield (10303, (user.Name,), self._startUserCard)
-            else:
-                for i, book in enumerate(books):
-                    inc_user = (i == 0)
-                    if book.isNew():
-                        yield (10303, (user.Name,), self._execFirstPull, user, book, inc_user)
-                    else:
-                        yield (10303, (user.Name,), self._execPull, user, book, inc_user)
-
-            yield (10304, (user.Name,), self._noop)
-
-        yield (10301, (), self._execParseCard)
-        # Évalué uniquement après l'exécution de toute la Phase 1
-        yield (
-            10307,
-            (self.stats_card['users'], self.stats_card['pages'], self.stats_card['count']),
-            self._noop
-        )
-
-        # --- PHASE 2 : SYNCHRONISATION DES GROUPES ---
-        if self._provider.supportGroup():
-            yield (10401, (), self._noop)
-            for user in self._users.getUsers():
-                if user.isOffLine():
-                    yield (10402, (user.Name,), self._noop)
-                    continue
-
-                books = list(user.getBooks())
-                if not books:
-                    yield (10403, (user.Name,), self._startUserGroup)
-                else:
-                    for i, book in enumerate(books):
-                        inc_user = (i == 0)
-                        yield (10403, (user.Name,), self._execSyncGroup, user, book, inc_user)
-                        yield (10404, (user.Name,), self._execDbSyncGroup, user)
-
-            # Évalué uniquement après l'exécution de toute la Phase 2
-            yield (
-                10407,
-                (self.stats_group['users'], self.stats_group['pages'], self.stats_group['count']),
-                self._noop
-            )
-
-    # --- MÉTHODES D'EXÉCUTION DES ÉTAPES ---
-
-    def _init(self):
-        pass
-
-    def _noop(self):
-        sleep(0.05)
-
-    def _setStepsCount(self, total):
-        self.total += total
-
-    def _startUserCard(self):
-        self.stats_card['users'] += 1
-
-    def _startUserGroup(self):
-        self.stats_group['users'] += 1
-
-    def _execFirstPull(self, user, book, inc_user):
-        if inc_user:
-            self.stats_card['users'] += 1
-        p, c, args = self._provider.firstPullCard(
-            self._database, user, book, self.stats_card['pages'], self.stats_card['count']
-        )
-        if args:
-            raise UnoException(f'Erreur FirstPull : {args}')
-        self.stats_card['pages'] = p
-        self.stats_card['count'] = c
-        book.resetNew()
-
-    def _execPull(self, user, book, inc_user):
-        if inc_user:
-            self.stats_card['users'] += 1
-        p, c, args = self._provider.pullCard(
-            self._database, user, book, self.stats_card['pages'], self.stats_card['count']
-        )
-        if args:
-            raise UnoException(f'Erreur Pull : {args}')
-        self.stats_card['pages'] = p
-        self.stats_card['count'] = c
-        book.resetNew()
-
-    def _execParseCard(self):
-        if self.stats_card['count'] > 0:
-            self._provider.parseCard(self._database)
-
-    def _execSyncGroup(self, user, book, inc_user):
-        if inc_user:
-            self.stats_group['users'] += 1
-        p, c, args = self._provider.syncGroups(
-            self._database, user, book, self.stats_group['pages'], self.stats_group['count']
-        )
-        if args:
-            raise UnoException(f'Erreur SyncGroup : {args}')
-        self.stats_group['pages'] = p
-        self.stats_group['count'] = c
-
-    def _execDbSyncGroup(self, user):
-        self._database.syncGroups(user)
-
-    def getStepFinalize(self):
-        return (10204, (), self._finalize)
-
-    def _finalize(self):
+    def stepFinalize(self):
         if self._database:
             self._database.dispose()
         self._database = None
+        self._snapshot.clear()
+
+    def _getStepGetStepCount(self, ctx, size):
+        return 10201, (size, ), self.stepGetStepCount, ctx
+
+    def getStepFinalize(self):
+        return 10204, (), self.stepFinalize
+
+    def _getSubSteps(self):
+        if not self._hasConnectedUser():
+            yield 10203, (), self._noop
+        else:
+            # Cards synchronization
+            yield 10301, (), self._noop
+            for user, _, is_offline, books in self._snapshot:
+                if is_offline:
+                    yield 10302, (user.Name, ), self._noop
+                    continue
+
+                for book in books:
+                    if book.isNew():
+                        yield 10303, (book.Name, user.Name), self._execFirstPull, user, book
+                    else:
+                        yield 10303, (book.Name, user.Name), self._execPull, user, book
+
+                yield 10304, (user.Name, ), self._endUserCard
+
+            yield 10301, (), self._execParseCard
+            yield 10307, (self._card['users'], self._card['pages'], self._card['count']), self._noop
+
+            # Groups synchronization
+            if self._provider.supportGroup():
+                yield 10401, (), self._noop
+                for user, _, is_offline, books in self._snapshot:
+                    if is_offline:
+                        yield 10402, (user.Name, ), self._noop
+                        continue
+
+                    for book in books:
+                        yield 10403, (book.Name, user.Name), self._execSyncGroup, user, book
+                        yield 10404, (user.Name, ), self._execDbSyncGroup, user
+
+                    yield 10405, (user.Name, ), self._endUserGroup
+
+                yield 10407, (self._group['users'], self._group['pages'], self._group['count']), self._noop
+
+    # --- MÉTHODES D'EXÉCUTION DES ÉTAPES ---
+    def _endUserCard(self):
+        self._card['users'] += 1
+
+    def _endUserGroup(self):
+        self._group['users'] += 1
+
+    def _execFirstPull(self, user, book):
+        if user.isDisposed():
+            return
+        p, c, args = self._provider.firstPullCard(
+            self._database, user, book, self._card['pages'], self._card['count']
+        )
+        if args:
+            raise UnoException(f'Erreur FirstPull : {args}')
+        self._card['pages'] = p
+        self._card['count'] = c
+        book.resetNew()
+
+    def _execPull(self, user, book):
+        if user.isDisposed():
+            return
+        p, c, args = self._provider.pullCard(
+            self._database, user, book, self._card['pages'], self._card['count']
+        )
+        if args:
+            raise UnoException(f'Erreur Pull : {args}')
+        self._card['pages'] = p
+        self._card['count'] = c
+        book.resetNew()
+
+    def _execParseCard(self):
+        if self._card['count'] > 0:
+            self._provider.parseCard(self._database, self._logger)
+
+    def _execSyncGroup(self, user, book):
+        if user.isDisposed():
+            return
+        p, c, args = self._provider.syncGroups(
+            self._database, user, book, self._group['pages'], self._group['count']
+        )
+        if args:
+            raise UnoException(f'Erreur SyncGroup : {args}')
+        self._group['pages'] = p
+        self._group['count'] = c
+
+    def _execDbSyncGroup(self, user):
+        if user.isDisposed():
+            return
+        self._database.syncGroups(user)
+
+    def _hasConnectedUser(self):
+        return any(session for _, session, _, _ in self._snapshot)
+
+    def _noop(self):
+        sleep(0.05)

@@ -108,14 +108,14 @@ class LogModel():
         if name not in self._jloggers:
             return None, None
         _, level, handler = self._settings[name]
-        arguments = {'Level': level}
+        kwargs = {'Level': level}
         if isRollerHandler(handler):
             url = parseHandlerUrl(self._ctx, name, getRollerUrl())
-            arguments['RollerURL'] = url
+            kwargs['RollerURL'] = url
         else:
             url = parseHandlerUrl(self._ctx, name, getFileUrl())
-            arguments['FileURL'] = url
-        properties = getPropertyValueSet(arguments)
+            kwargs['FileURL'] = url
+        properties = getPropertyValueSet(**kwargs)
         return createService(self._ctx, handler, properties), url
 
     def getLoggerSetting(self, name):
@@ -184,7 +184,7 @@ class LogModel():
 
 # Private getter method
     def _getHandlerService(self, service, arguments):
-        return createService(self._ctx, service, getPropertyValueSet(arguments))
+        return createService(self._ctx, service, getPropertyValueSet(**arguments))
 
     def _getOldConfig(self, config):
         return self._getConfig(config, config.DefaultHandler)

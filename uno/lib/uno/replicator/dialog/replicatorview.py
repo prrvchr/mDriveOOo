@@ -44,7 +44,7 @@ from ...configuration import g_identifier
 
 
 class ReplicatorView():
-    def __init__(self, ctx, handler, listener, possize, title):
+    def __init__(self, ctx, handler, listener, possize, show, title):
         self._ctx = ctx
         self._frame = getTopWindow(ctx, g_replicator)
         window = self._frame.getContainerWindow()
@@ -56,6 +56,7 @@ class ReplicatorView():
         setWindowPosSize(ctx, window, self._window, possize)
         self._layout = Layout(self._window, **self._getLayouts())
         self._window.addWindowListener(self._layout)
+        self._getShow().State = int(show)
         self._frame.setTitle(title)
         self._window.setVisible(True)
         window.setVisible(True)
@@ -69,16 +70,26 @@ class ReplicatorView():
         return self._frame.getContainerWindow()
 
     def getIndicator(self):
+        self._layout.setSuspended(True)
         return self._indicator.createIndicator()
 
+    def getViewData(self):
+        return bool(self._getShow().State)
+
 # ReplicatorView setter methods
+    def toFront(self):
+        if self._getShow().State:
+            self._frame.getContainerWindow().toFront()
+
     def resetIndicator(self):
         self._indicator.resetIndicator()
+        self._layout.setSuspended(False, resize=True)
 
     def close(self):
         self._frame.close(True)
 
     def dispose(self):
+        print("ReplicatorView.dispose()")
         if self._frame:
             self._frame.setComponent(None, None)
             self._frame.getContainerWindow().dispose()
@@ -94,11 +105,21 @@ class ReplicatorView():
 
 # ReplicatorView private methods
     def _getLayouts(self):
-        return {'tops': (self._getLogButton(), self._getCloseButton())}
+        return {'rows': self._getRows(),
+                'tops': self._getTops()}
+
+    def _getRows(self):
+        yield self._getShow(), self._getLogButton()
+
+    def _getTops(self):
+        yield self._getCloseButton()
 
 # ReplicatorView private control methods
     def _getLabelState(self):
         return self._window.getControl('Label1')
+
+    def _getShow(self):
+        return self._window.getControl('CheckBox1')
 
     def _getLogButton(self):
         return self._window.getControl('CommandButton1')

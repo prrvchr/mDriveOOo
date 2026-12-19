@@ -79,51 +79,51 @@ class Runner(unohelper.Base,
                 total, step = payload
                 if self._indicators.hasIndicator():
                     msg = self._task.getMessage(2)
-                    self._indicators.start(msg, total)
-                    self._indicators.set(msg, step)
                     if self._logger:
                         self._logger.logp(INFO, 'Runner', 'extended', msg)
+                    self._indicators.start(msg, total)
+                    self._indicators.set(msg, step)
             elif action == 'step':
                 resource, options, step = payload
                 if self._indicators.hasIndicator():
                     msg = self._task.resolveString(resource, *options)
-                    self._indicators.set(msg, step)
                     if self._logger:
                         self._logger.logp(INFO, *self._getLogInfos(resource, msg))
+                    self._indicators.set(msg, step)
             elif action == 'value':
                 self._indicators.setValue(payload)
             elif action == 'skip':
                 if self._indicators.hasIndicator():
                     msg = self._task.getMessage(3)
-                    self._indicators.set(msg, payload)
                     if self._logger:
                         self._logger.logp(SEVERE, 'Runner', 'skipSteps', msg)
+                    self._indicators.set(msg, payload)
             elif action == 'finalize':
                 resource, options, total = payload
                 if self._indicators.hasIndicator():
                     msg = self._task.resolveString(resource, *options)
-                    self._indicators.set(msg, total)
                     if self._logger:
                         self._logger.logp(INFO, *self._getLogInfos(resource, msg))
+                    self._indicators.set(msg, total)
             elif action == 'stop':
                 if self._indicators.hasIndicator():
-                    self._indicators.end()
                     if self._logger:
                         self._logger.logp(INFO, 'Runner', 'stop', self._task.getMessage(4))
+                    self._indicators.end()
                 self._task.callback()
             elif action == 'cancel':
                 if self._indicators.hasIndicator():
-                    self._indicators.end()
                     if self._logger:
                         self._logger.logp(SEVERE, 'Runner', 'CancelException', self._task.getMessage(5))
+                    self._indicators.end()
                 self._task.callback(False)
             elif action == 'error':
                 err, cause, trace = payload
                 if self._indicators.hasIndicator():
-                    self._indicators.end()
                     if self._logger:
                         msg = self._task.getMessage(6, cause, trace)
                         self._logger.logp(SEVERE, 'Runner', err.__class__.__name__, msg)
+                    self._indicators.end()
                 self._task.callback(False, err)
         except Exception:
             print("Runner.notify() ERROR: %s" % traceback.format_exc())

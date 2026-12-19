@@ -64,9 +64,9 @@ from time import sleep
 
 
 class Synchronize(Task):
-    def __init__(self, ctx, callback):
-        super().__init__(ctx, 'Replicator', callback)
-        self._ctx = ctx
+    def __init__(self, ctx, callback, logger):
+        super().__init__(ctx, 'Synchronize', callback)
+        self._logger = logger
         self._cls = 'Replicator'
         self._users = Users()
         self._full = 2
@@ -271,8 +271,8 @@ class Synchronize(Task):
             return uno.Enum('com.sun.star.ucb.SynchronizePolicy', policy)
 
     def _getUploadSetting(self):
-        config = self._config.getByHierarchicalName('Settings/Upload')
-        return config.getByName('Chunk'), config.getByName('Retry'), config.getByName('Delay')
+        node = self._config.getByName('Upload')
+        return node.getByName('Chunk'), node.getByName('Retry'), node.getByName('Delay')
 
     def _getShareSetting(self):
         return self._config.getByName('SharedDocuments')

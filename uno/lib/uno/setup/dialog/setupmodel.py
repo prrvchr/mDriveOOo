@@ -64,14 +64,13 @@ class SetupModel():
         self._url = None
         self._mode = mode
         self._reports = []
-        self._possize = 'SetupPosSize'
         self._config = getConfiguration(ctx, g_identifier, True)
         self._resolver = getStringResource(ctx, g_identifier, g_dialog, 'SetupWindow')
         self._resources = {'Title': 'SetupWindow.Title',
                            'Header': 'SetupWindow.Label1.Label.%s'}
 
     def savePosSize(self, possize):
-        saveWindowPosSize(self._config, possize, self._possize)
+        saveWindowPosSize(self._config, self._config.Setup, possize)
 
     def getCancel(self):
         return self._cancel
@@ -139,7 +138,7 @@ class SetupModel():
         deregisterStartupJob(self._ctx, g_setup)
 
     def _getDialogPosition(self):
-        return Rectangle(*self._config.getByName(self._possize))
+        return Rectangle(*self._config.getByHierarchicalName('Setup/PosSize'))
 
 # SetupModel StringRessoure methods
     def _getTitle(self):

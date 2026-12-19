@@ -70,7 +70,7 @@ class AsyncJob(unohelper.Base,
             key = self._getManagerKey(kwargs)
             if key is not None:
                 if key in self._managers:
-                    self._managers[key].toFront()
+                    self._managers[key].wakeUp()
                     notifyDispatch(self, kwargs.get('dispatch'))
                 else:
                     manager = self._createManager(self._ctx, **kwargs)

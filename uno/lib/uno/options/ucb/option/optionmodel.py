@@ -41,7 +41,6 @@ from ...config.configuration import g_sep
 from ...configuration import g_extension
 from ...configuration import g_identifier
 from ...configuration import g_scheme
-import traceback
 
 
 class OptionModel():
@@ -78,18 +77,16 @@ class OptionModel():
 
     @property
     def _Timeout(self):
-        timeout = self._config.getByName('ReplicatorTimeout')
+        timeout = self._config.getByHierarchicalName('Replicator/Timeout')
         return timeout // self._factors['Timeout']
 
     @property
     def _Download(self):
-        config = self._config.getByName('Download')
-        return self._getSetting(config)
+        return self._getSetting(self._config.getByName('Download'))
 
     @property
     def _Upload(self):
-        config = self._config.getByName('Upload')
-        return self._getSetting(config)
+        return self._getSetting(self._config.getByName('Upload'))
 
     @property
     def _SupportShare(self):
@@ -101,7 +98,7 @@ class OptionModel():
 
     @property
     def _Setup(self):
-        return self._config.getByName('SetupUpdate')
+        return self._config.getByHierarchicalName('Setup/Update')
 
 # OptionsModel getter methods
     def getViewData(self):
@@ -186,23 +183,15 @@ class OptionModel():
 
     def _setTimeout(self, timeout):
         if timeout != self._Timeout:
-            self._config.replaceByName('ReplicatorTimeout', timeout * self._factors['Timeout'])
+            self._config.getByName('Replicator').replaceByName('Timeout', timeout * self._factors['Timeout'])
 
     def _setDownload(self, setting):
-        try:
-            if setting != self._Download:
-                config = self._config.getByName('Download')
-                self._setSetting(config, setting)
-        except Exception:
-            print("OptionModel._setDownload() ERROR: %s" % traceback.format_exc())
+        if setting != self._Download:
+            self._setSetting(self._config.getByName('Download'), setting)
 
     def _setUpload(self, setting):
-        try:
-            if setting != self._Upload:
-                config = self._config.getByName('Upload')
-                self._setSetting(config, setting)
-        except Exception:
-            print("OptionModel._setDownload() ERROR: %s" % traceback.format_exc())
+        if setting != self._Upload:
+            self._setSetting(self._config.getByName('Upload'), setting)
 
     def _setSetting(self, config, setting):
         for name, value in setting.items():

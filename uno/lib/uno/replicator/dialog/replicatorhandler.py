@@ -35,27 +35,26 @@ from com.sun.star.frame import XTerminateListener2
 
 from com.sun.star.util import XCloseListener
 
-import traceback
+from ...logger.decorator import log_exception
 
 
-class WindowHandler(unohelper.Base,
-                    XContainerWindowEventHandler):
-    def __init__(self, manager):
+class ReplicatorHandler(unohelper.Base,
+                        XContainerWindowEventHandler):
+    def __init__(self, ctx, manager):
+        self._ctx = ctx
         self._manager = manager
 
     # XContainerWindowEventHandler
+    @log_exception(10101, basename='Replicator', default=False)
     def callHandlerMethod(self, _dialog, _event, method):
-        try:
-            handled = False
-            if method == 'ViewLog':
-                self._manager.viewLog()
-                handled = True
-            elif method == 'CloseReplicator':
-                self._manager.closeReplicator()
-                handled = True
-            return handled
-        except Exception:
-            print("WindowHandler.callHandlerMethod() ERROR: %s" % traceback.format_exc())
+        handled = False
+        if method == 'ViewLog':
+            self._manager.viewLog()
+            handled = True
+        elif method == 'CloseReplicator':
+            self._manager.closeReplicator()
+            handled = True
+        return handled
 
     def getSupportedMethodNames(self):
         return ('ViewLog',
@@ -64,38 +63,39 @@ class WindowHandler(unohelper.Base,
 
 class CloseListener(unohelper.Base,
                     XCloseListener):
-    def __init__(self, manager):
+    def __init__(self, ctx, manager):
+        self._ctx = ctx
         self._manager = manager
 
     # XCloseListener
+    @log_exception(20101, basename='Replicator')
     def queryClosing(self, event, ownership):
         self._manager.queryClosing(event.Source, ownership)
 
+    @log_exception(20201, basename='Replicator')
     def notifyClosing(self, event):
         self._manager.notifyClosing(event.Source)
 
-    def disposing(self, event):
-        pass
+    def disposing(self, _event):
+        self._manager = None
 
 
 class TerminateListener(unohelper.Base,
                         XTerminateListener2):
-    def __init__(self, manager):
+    def __init__(self, ctx, manager):
+        self._ctx = ctx
         self._manager = manager
-        print("TerminateListener.__init__() 1")
 
+    # XTerminateListener2
     def cancelTermination(self, _event):
-        print("TerminateListener.cancelTermination() 1")
         pass
 
+    @log_exception(30101, basename='Replicator')
     def queryTermination(self, event):
-        print("TerminateListener.queryTermination() 1")
         self._manager.queryTermination(event.Source)
 
-    def notifyTermination(self, event):
-        print("TerminateListener.notifyTermination() 1")
-        self._manager.notifyTermination(event.Source)
+    def notifyTermination(self, _event):
+        pass
 
     def disposing(self, _event):
-        print("TerminateListener.disposing() 1")
-        pass
+        self._manager = None

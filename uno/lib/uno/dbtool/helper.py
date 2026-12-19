@@ -79,6 +79,8 @@ from ..logger.helper import getLogger
 
 from ..jdbcdriver.configuration import g_drivers
 
+from ..config.configuration import g_sep
+
 from ..configuration import g_errorlog
 from ..configuration import g_identifier
 
@@ -116,12 +118,12 @@ def getDriver(ctx, logger=None, level=2):
 
 
 def getConnection(driver, url, user='', pwd='', infos=None):
-    drvinfos = dict(infos) if infos else {}
+    kwargs = dict(infos) if infos else {}
     if user:
-        drvinfos['user'] = user
+        kwargs['user'] = user
     if pwd:
-        drvinfos['password'] = pwd
-    return driver.connect(getDataBaseUrl(url), getPropertyValueSet(drvinfos))
+        kwargs['password'] = pwd
+    return driver.connect(getDataBaseUrl(url), getPropertyValueSet(**kwargs))
 
 
 def getDriverConnection(ctx, url, user='', pwd='', logger=None, infos=None, level=2):
@@ -233,19 +235,17 @@ def executeQueries(ctx, statement, queries, name='%s', template=None):
 
 def getDataSourceClassPath(ctx, identifier):
     path = getResourceLocation(ctx, identifier, g_folder)
-    return '%s/%s' % (path, g_jar)
+    return path + g_sep + g_jar
 
 
 def getDataSourceJavaInfo(location):
-    info = {}
-    info['JavaDriverClass'] = g_class
-    info['JavaDriverClassPath'] = '%s/%s' % (location, g_jar)
-    return getPropertyValueSet(info)
+    path = location + g_sep + g_jar
+    return getPropertyValueSet(JavaDriverClass=g_class, JavaDriverClassPath=path)
 
 
 def getDataSourceInfo():
     info = getDataBaseInfo()
-    return getPropertyValueSet(info)
+    return getPropertyValueSet(**info)
 
 
 def getDriverPropertyInfos():
@@ -651,6 +651,8 @@ def getCreateTableInfos(connection, *options):
 
 def createViews(views, items):
     for catalog, schema, name, command, option in items:
+        if views.hasByName(f'{catalog}.{schema}.{name}'):
+            continue
         view = views.createDataDescriptor()
         view.setPropertyValue('CatalogName', catalog)
         view.setPropertyValue('SchemaName', schema)

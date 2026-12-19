@@ -51,7 +51,7 @@ class EditorManager():
     def dispose(self):
         self._view.dispose()
 
-    def toFront(self):
+    def wakeUp(self):
         self._view.toFront()
 
 # XCloseListener

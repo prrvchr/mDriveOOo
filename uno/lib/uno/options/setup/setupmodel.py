@@ -43,11 +43,11 @@ class SetupModel():
 
     @property
     def _setup(self):
-        return self._config.getByName('SetupUpdate')
+        return self._config.getByHierarchicalName('Setup/Update')
 
     @_setup.setter
     def _setup(self, setup):
-        self._config.replaceByName('SetupUpdate', setup)
+        self._config.getByName('Setup').replaceByName('Update', setup)
 
 # OptionsModel getter methods
     def getViewData(self):

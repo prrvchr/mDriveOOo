@@ -27,8 +27,6 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from com.sun.star.logging.LogLevel import INFO
-
 from com.sun.star.frame import TerminationVetoException
 
 from com.sun.star.util import CloseVetoException
@@ -38,12 +36,12 @@ from .replicatormodel import ReplicatorModel
 from .replicatorview import ReplicatorView
 
 from .replicatorhandler import CloseListener
-from .replicatorhandler import WindowHandler
+
+from .replicatorhandler import ReplicatorHandler
+
 from .replicatorhandler import TerminateListener
 
-from ...synchronize import Synchronize
-
-from ...dbsetup import DBSetup
+from ...lib.users import Users
 
 from ...logger.logwrapper import LogWrapper
 
@@ -53,33 +51,22 @@ from ...runner.cancel import Cancel
 
 from ...runner.runner import Runner
 
+from ...synchronize import Synchronize
+
 from ...unotool.callback import CallBack
-
-from ...setup.dialog.setupmanager import SetupManager
-
-from ...helper import getExtensions
 
 from ...logger.helper import showLogger
 
 from ...unotool.helper import getCallBack
 from ...unotool.helper import getDesktop
 
-from ...jdbcdriver.configuration import g_java
-from ...jdbcdriver.configuration import g_script
-
-from ...config.configuration import g_setup
-
-from ...configuration import g_extension
 from ...configuration import g_synclog
 
 from threading import Timer
-import traceback
 
 
 class ReplicatorManager():
     def __init__(self, ctx, job, dispatch=None, **_kwargs):
-        try:
-            print("ReplicatorManager.__init__() 1")
             self._ctx = ctx
             self._job = job
             self._dispatch = dispatch
@@ -88,80 +75,51 @@ class ReplicatorManager():
             self._pending = False
             self._cancel = Cancel()
             self._timer = None
-            self._closelistener = CloseListener(self)
-            self._view = ReplicatorView(ctx, WindowHandler(self), self._closelistener, *self._model.getViewData())
-            self._terminatelistener = TerminateListener(self)
-            getDesktop(ctx).addTerminateListener(self._terminatelistener)
+            self._owner = None
+            self._clistener = CloseListener(ctx, self)
+            self._view = ReplicatorView(ctx, ReplicatorHandler(ctx, self), self._clistener, *self._model.getViewData())
             self._logger = LogWrapper(ctx, g_synclog)
-            self._logger.logp(INFO, 'ReplicatorManager', '__init__', 'initialization completed')
-            self._delai = 60
-            self._java = g_extension, g_java, g_script
-            self._extensions = getExtensions()
-            print("ReplicatorManager.__init__() 2")
+            self._tlistener = TerminateListener(ctx, self)
+            getDesktop(ctx).addTerminateListener(self._tlistener)
             self._callback = CallBack(self._startReplicator)
-            self._asyncCall = getCallBack(self._ctx)
-            self._call()
-        except Exception:
-            print("ReplicatorManager.__init__() ERROR: %s" % traceback.format_exc())
-        # self._check = SetupCheck(ctx, self.notify, database=getDataSourceUrl(ctx), java=self._java, python=True, extensions=self._extensions)
-        # self._check.start()
-
-    def notify(self, state):
-        if not state.runnable:
-            database = DBSetup(self._ctx)
-            # parent = self._view.getWindow()
-            setup = SetupManager(self._ctx, None, database=database, java=self._java, python=True, extensions=self._extensions, parent=None, name=g_setup, state=state)
-            if not setup.isRunnable():
-                setup.dispose()
-                self._close()
-                return
-            setup.dispose()
-        if not self._cancel.isSet():
+            self._asyncCall = getCallBack(ctx)
             self._startReplicator()
-            self._model.initReplicator()
-            self._view.setToggleState(*self._model.initToggleState(0))
-            self._view.enableButtons(True)
 
-    def wakeUp(self, **_kwargs):
-        print("ReplicatorManager.wakeUp() 1")
+    def wakeUp(self):
+        self._view.toFront()
         if self._cancel.isSet():
             return
         if self._running:
-            # Une réplication tourne déjà : on demande un enchaînement immédiat à la fin
+            # A replication is already running, we are requesting
+            # an immediate follow-on process upon its completion.
             self._pending = True
         else:
-            # En attente sur le Timer : on l'annule et on lance immédiatement
+            # Waiting on the timer: cancel it and start immediately
             self._cancelTimer()
             self._call()
 
 # XCloseListener
-    def queryClosing(self, _source, ownership):
-        print("ReplicatorManager.queryClosing() ownership: %s" % ownership)
+    def queryClosing(self, _source, _ownership):
         self._shutDown()
-        if not ownership and self._running:
-            raise CloseVetoException()
+        if self._running:
+            raise CloseVetoException("Replication in progress", self._job)
         self._dispose()
 
     def notifyClosing(self, source):
-        print("ReplicatorManager.notifyClosing() *******************************************")
-        source.removeCloseListener(self._closelistener)
+        source.removeCloseListener(self._clistener)
+        desktop = getDesktop(self._ctx)
+        desktop.removeTerminateListener(self._tlistener)
         self._view.dispose()
+        if self._owner:
+            self._asyncCall.addCallback(CallBack(desktop.terminate), None)
 
 # XTerminateListener
     def queryTermination(self, _source):
-        print("ReplicatorManager.queryTermination() 1")
-        self._shutDown(True)
+        self._shutDown()
         if self._running:
-            print("ReplicatorManager.queryTermination() 2")
-            raise TerminationVetoException()
-        print("ReplicatorManager.queryTermination() 3")
-        self._dispose()
-
-    def notifyTermination(self, source):
-        print("ReplicatorManager.notifyTermination() 1")
-        source.removeTerminateListener(self._terminatelistener)
-        self._dispose()
-        print("ReplicatorManager.notifyTermination() 1")
+            self._owner = True
+            raise TerminationVetoException("Replication in progress", self._job)
+        self._close()
 
     def viewLog(self):
         logger = LoggerPool(self._ctx).getNamedLogger(g_synclog)
@@ -172,62 +130,57 @@ class ReplicatorManager():
         if not self._running:
             self._close()
 
-    def onReplicationEnd(self, success=True, _error=None):
-        try:
-            print("ReplicatorManager.onReplicationEnd() 1 success: %s" % success)
-            self._running = False
-            if self._cancel.isSet():
-                self._close()
-                if self._cancel.isDisposed():
-                    print("ReplicatorManager.onReplicationEnd() 2")
-                    getDesktop(self._ctx).terminate()
-            else:
-                print("ReplicatorManager.onReplicationEnd() 3")
-                self._view.resetIndicator()
-                self._view.setLabelState(self._model.getLabelState(0))
-                self._timer = Timer(self._delai, self._call)
+    def onReplicatorEnd(self, success=True, _error=None):
+        self._running = False
+        self._view.resetIndicator()
+        if self._cancel.isSet():
+            self._close()
+        else:
+            self._view.setLabelState(self._model.getLabelState(0))
+            if not success:
+                # Force window to front on error even if CheckBox1 is unchecked
+                self._view.getWindow().toFront()
+            if self._pending:
+                self._pending = False
+                self._call()
+            elif Users().hasSession():
+                self._timer = Timer(self._model.getDelay(), self._call)
+                self._timer.daemon = True
                 self._timer.start()
-                print("ReplicatorManager.onReplicationEnd() 4")
-        except Exception:
-            print("ReplicatorManager.onReplicationEnd() ERROR: %s" % traceback.format_exc())
+            else:
+                self.closeReplicator()
 
     def _startReplicator(self):
-        try:
-            print("ReplicatorManager._startReplicator() 1")
-            if self._running or self._cancel.isSet():
-                return
-            self._running = True
-            self._cancelTimer()
-            self._view.setLabelState(self._model.getLabelState(1))
-            indicator = self._view.getIndicator()
-            print("ReplicatorManager._startReplicator() 2")
-
-            task = Synchronize(self._ctx, self.onReplicationEnd)
-            runner = Runner(self._ctx, task, self._cancel, indicator, self._logger)
-            runner.start()
-        except Exception:
-            print("ReplicatorManager._startReplicator() ERROR: %s" % traceback.format_exc())
+        if self._running or self._cancel.isSet():
+            return
+        if not Users().hasSession():
+            self.closeReplicator()
+            return
+        self._running = True
+        self._cancelTimer()
+        self._view.setLabelState(self._model.getLabelState(1))
+        indicator = self._view.getIndicator()
+        task = Synchronize(self._ctx, self.onReplicatorEnd, self._logger)
+        runner = Runner(self._ctx, task, self._cancel, indicator, self._logger)
+        runner.start()
 
     def _close(self):
         self._view.close()
 
-    def _shutDown(self, terminate=False):
-        self._cancel.set(disposed=terminate)
+    def _shutDown(self):
+        if self._cancel.isSet():
+            return
+        self._cancel.set()
         self._view.setLabelState(self._model.getLabelState(2))
         self._cancelTimer()
 
     def _dispose(self):
-        try:
-            print("ReplicatorManager._dispose() 1")
-            self._view.enableButtons(False)
-            self._model.savePosSize(self._view.getWindowPosSize())
-            if self._job:
-                print("ReplicatorManager._dispose() 2 job._manager: %s" % self._job.__class__._manager)
-                self._job.resetManager()
-                print("ReplicatorManager._dispose() 3 job._manager: %s" % self._job.__class__._manager)
-                self._job = None
-        except Exception:
-            print("ReplicatorManager._dispose() ERROR: %s" % traceback.format_exc())
+        self._view.enableButtons(False)
+        self._model.savePosSize(self._view.getWindowPosSize())
+        self._model.saveSetting(self._view.getViewData())
+        if self._job:
+            self._job.removeManager()
+            self._job = None
 
     def _cancelTimer(self):
         if self._timer:

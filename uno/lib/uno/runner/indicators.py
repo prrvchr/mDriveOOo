@@ -65,25 +65,27 @@ class Indicators():
     def start(self, text, total):
         if self._cancel.isDisposed():
             return
-        for indicator in self._indicators:
+        for indicator in tuple(self._indicators):
             indicator.end()
             indicator.start(text, total)
 
     def set(self, text, value):
         if self._cancel.isDisposed():
             return
-        for indicator in self._indicators:
+        for indicator in tuple(self._indicators):
             indicator.setText(text)
             indicator.setValue(value)
 
     def setValue(self, value):
         if self._cancel.isDisposed():
             return
-        for indicator in self._indicators:
+        for indicator in tuple(self._indicators):
             indicator.setValue(value)
 
     def end(self):
+        indicators = tuple(self._indicators)
+        self._indicators.clear()
         if self._cancel.isDisposed():
             return
-        for indicator in self._indicators:
+        for indicator in indicators:
             indicator.end()

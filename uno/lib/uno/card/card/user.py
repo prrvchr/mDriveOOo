@@ -34,6 +34,8 @@ from com.sun.star.ucb.ConnectionMode import ONLINE
 
 from .base.book import Book
 
+from ..lib.user import User as UserBase
+
 from ..unotool.helper import getConnectionMode
 
 from .helper import getSqlException
@@ -43,10 +45,10 @@ from .helper import getUserSchema
 from ..configuration import g_extension
 
 
-class User():
+class User(UserBase):
     def __init__(self, ctx, source, logger, database, provider, scheme, url, server, name, pwd=''):
+        super().__init__(ctx)
         logger.logr(INFO, 60101, name)
-        self._ctx = ctx
         self._password = pwd
         self._sessions = []
         logger.logr(INFO, 60102, name)
@@ -153,9 +155,6 @@ class User():
 
     def unquoteUrl(self, url):
         return self.Request.unquoteUrl(url)
-
-    def dispose(self):
-        pass
 
     def _isOffLine(self, server):
         return getConnectionMode(self._ctx, server) != ONLINE

@@ -227,7 +227,7 @@ class Wizard(unohelper.Base,
         return self._view.getLayout()
 
 # AsyncJob pure Python methods
-    def toFront(self):
+    def wakeUp(self):
         self._view.toFront()
 
     def close(self):

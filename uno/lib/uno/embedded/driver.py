@@ -200,12 +200,12 @@ class Driver(unohelper.Base,
         crs = self._config.getByName('UseCachedRowSet')
         rstype = self._config.getByName('ResultSetType')
         system = self._config.getByName('ShowSystemTable')
-        newinfos = {'Url': g_url, 'UseCachedRowSet': crs, 'ResultSetType': rstype, 'ShowSystemTable': system}
+        kwargs = {'Url': g_url, 'UseCachedRowSet': crs, 'ResultSetType': rstype, 'ShowSystemTable': system}
         if g_user:
-            newinfos['user'] = g_user
+            kwargs['user'] = g_user
         if g_driver:
             path = getResourceLocation(self._ctx, g_identifier, g_driver)
-            newinfos['JavaDriverClassPath'] = path
+            kwargs['JavaDriverClassPath'] = path
         for info in infos:
             if info.Name == 'URL':
                 url = info.Value
@@ -214,8 +214,8 @@ class Driver(unohelper.Base,
             elif info.Name == 'Document':
                 document = info.Value
             else:
-                newinfos[info.Name] = info.Value
-        return getPropertyValueSet(newinfos), document, storage, url
+                kwargs[info.Name] = info.Value
+        return getPropertyValueSet(**kwargs), document, storage, url
 
     def _getHandler(self, location):
         document = None

@@ -29,6 +29,8 @@
 
 from com.sun.star.logging.LogLevel import SEVERE
 
+from com.sun.star.frame import TerminationVetoException
+
 from com.sun.star.util import CloseVetoException
 
 from .helper import getLogger
@@ -46,12 +48,15 @@ def log_exception(resource, basename=g_basename, default=None):
         def wrapper(self, *args, **kwargs):
             try:
                 return func(self, *args, **kwargs)
-            except CloseVetoException:
+            except (CloseVetoException, TerminationVetoException):
                 raise
             except Exception as e:
                 name = e.__class__.__name__
                 trace = traceback.format_exc()
-                getLogger(self._ctx, g_errorlog, basename).logr(SEVERE, resource, name, trace)
+                try:
+                    getLogger(self._ctx, g_errorlog, basename).logr(SEVERE, resource, name, trace)
+                except Exception:
+                    pass
                 return default
         return wrapper
     return decorator

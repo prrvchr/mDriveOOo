@@ -37,7 +37,7 @@ def getOAuth2UserName(ctx, source, url, message='', parent=None, context=''):
     username = ''
     handler = getInteractionHandler(ctx)
     if parent:
-        handler.initialize(getPropertyValueSet({'Parent': parent, 'Context': context}))
+        handler.initialize(getPropertyValueSet(Parent=parent, Context=context))
     interaction = InteractionRequest(source, url, '', '', message)
     if handler.handleInteractionRequest(interaction):
         continuation = interaction.getContinuations()[-1]
@@ -49,7 +49,7 @@ def getOAuth2Token(ctx, source, url, user, options='', parent=None, context=''):
     token = ''
     handler = getInteractionHandler(ctx)
     if parent:
-        handler.initialize(getPropertyValueSet({'Parent': parent, 'Context': context}))
+        handler.initialize(getPropertyValueSet(Parent=parent, Context=context))
     interaction = InteractionRequest(source, url, user, options, '')
     if handler.handleInteractionRequest(interaction):
         continuation = interaction.getContinuations()[-1]

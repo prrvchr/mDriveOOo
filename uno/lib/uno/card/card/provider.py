@@ -133,7 +133,7 @@ class Provider():
     def pullCard(self, database, user, book, pages, count):
         raise NotImplementedError
 
-    def parseCard(self, database):
+    def parseCard(self, database, logger=None):
         raise NotImplementedError
 
     def raiseForStatus(self, resource, response, user):

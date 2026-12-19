@@ -38,11 +38,10 @@ class Cancel():
 
     def set(self, disposed=False):
         self._cancel = True
-        self._disposed = disposed
+        self._disposed |= disposed
 
     def reset(self):
         self._cancel = False
-        self._disposed = False
 
     def isDisposed(self):
         return self._disposed

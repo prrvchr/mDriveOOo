@@ -305,5 +305,5 @@ class Provider():
 
     # Private method
     def _getDownloadSetting(self):
-        config = self._config.getByHierarchicalName('Settings/Download')
-        return config.getByName('Chunk'), config.getByName('Retry'), config.getByName('Delay')
+        node = self._config.getByName('Download')
+        return node.getByName('Chunk'), node.getByName('Retry'), node.getByName('Delay')
