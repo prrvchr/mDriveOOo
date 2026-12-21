@@ -37,14 +37,16 @@ from .loghandler import LogHandler
 
 from ..loghandler import ViewHandler
 
+from ...unotool.jobmanager import JobManager
+
 from ...config.restart import Restart
 
 from ...unotool.helper import notifyDispatch
 
 
-class LogManager():
+class LogManager(JobManager):
     def __init__(self, ctx, job, logger, handler=None, url=None, dispatch=None, **_kwargs):
-        self._ctx = ctx
+        super().__init__(ctx)
         self._job = job
         self._disposed = False
         self._dispatch = dispatch
@@ -81,10 +83,14 @@ class LogManager():
             return
         self._view.setRestartMsg(self._model.getRestartMsg())
 
+# ManagerJob methods
     def wakeUp(self):
         self._view.toFront()
 
-    # XCloseListener
+    def terminate(self, _desktop):
+        self._close()
+
+# XCloseListener
     def queryClosing(self, _source, _ownership):
         self._disposed = True
         self._dispose()
@@ -107,10 +113,10 @@ class LogManager():
         self._view.showOptions(state, msg)
 
     def closeLog(self):
-        self._disposed = True
         self._close()
 
     def _close(self):
+        self._disposed = True
         self._view.close()
 
     def _dispose(self):

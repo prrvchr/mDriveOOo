@@ -53,7 +53,7 @@ from .helper import getExceptionMessage
 from .helper import getExtensions
 from .helper import showWarning
 
-from .replicator.helper import startReplication
+from .replicator.helper import startReplicator
 
 from .unotool.helper import getDesktop
 from .unotool.helper import getUriFactory
@@ -177,7 +177,7 @@ class DataSource():
             if default:
                 self._default = name
             print("DataSource._getUser() 2")
-            startReplication(self._ctx)
+            startReplicator(self._ctx)
             return user, uri
         except Exception:
             print("DataSource._getUser() ERROR: %s" % traceback.format_exc())

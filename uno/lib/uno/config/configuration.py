@@ -36,18 +36,25 @@ g_offset = 11
 g_dialog = 'dialogs'
 g_resource = 'resource'
 g_requirements = 'requirements.txt'
+g_jobservice = 'vnd.sun.star.job:service='
 
-# Setup frame and Job name
-g_setup = f'{g_extension}.Setup'
+# Setup Job name
+g_setupjob = g_extension + '.Setup'
 
-# Logger frame and Job name
-g_logger = f'{g_extension}.Logger'
+# Setup service name
+g_setup = g_identifier + '.Setup'
 
-# RollerHandler service
-g_roller = f'{g_identifier}.RollerHandler'
+# Logger service name
+g_logger = g_identifier + '.Logger'
 
-# Replicator frame and Job name
-g_replicator = f'{g_extension}.Replicator'
+# Editor service name
+g_editor = g_identifier + '.Editor'
+
+# RollerHandler service name
+g_roller = g_identifier + '.RollerHandler'
+
+# Replicator service name
+g_replicator = g_identifier + '.Replicator'
 
 
 class State:

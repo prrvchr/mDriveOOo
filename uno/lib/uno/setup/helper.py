@@ -30,13 +30,15 @@
 from ..unotool.helper import executeDesktopDispatch
 from ..unotool.helper import getResourceLocation
 
+from ..config.configuration import g_jobservice
 from ..config.configuration import g_requirements
+from ..config.configuration import g_setup
 
 from ..configuration import g_identifier
 
 
 def showSetup(ctx, listener=None, /, **kwargs):  # noqa
-    url = f'vnd.sun.star.job:service={g_identifier}.Setup'
+    url = g_jobservice + g_setup
     executeDesktopDispatch(ctx, url, listener, **kwargs)
 
 

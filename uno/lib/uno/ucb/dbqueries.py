@@ -174,7 +174,7 @@ CREATE FUNCTION "GetIsFolder"(IN MIMETYPE VARCHAR(100))
   CONTAINS SQL
   BEGIN ATOMIC
     RETURN MIMETYPE = '%(UcpFolder)s';
-  END;''' % options
+  END''' % options
 
     elif name == 'createGetContentType':
         query = '''\
@@ -188,7 +188,7 @@ CREATE FUNCTION "GetContentType"(IN ISFOLDER BOOLEAN)
     ELSE
       RETURN '%(UcbFile)s';
     END IF;
-  END;''' % options
+  END''' % options
 
     elif name == 'createGetUniqueName':
         query = '''\
@@ -207,7 +207,7 @@ CREATE FUNCTION "GetUniqueName"(IN NAME VARCHAR(100),
     ELSE
       RETURN NAME || HINT;
     END IF;
-  END;''' % options
+  END''' % options
 
 # Create Procedure Query called by dbinit.py
     elif name == 'createUpdateNewItemId':
@@ -221,7 +221,7 @@ CREATE PROCEDURE "UpdateNewItemId"(IN USERID VARCHAR(320),
   MODIFIES SQL DATA
   BEGIN ATOMIC
     UPDATE "Items" SET "ItemId" = NEWID, "DateCreated" = CREATED, "DateModified" = MODIFIED WHERE "UserId" = USERID AND "ItemId" = OLDID;
-  END;''' % options
+  END''' % options
 
     elif name == 'createGetItem':
         query = '''\
@@ -248,7 +248,7 @@ CREATE PROCEDURE "GetItem"(IN USERID VARCHAR(320),
              (NOT ISPATH AND C."ItemId" = URI))
       FOR READ ONLY;
     OPEN "Result";
-  END;''' % options
+  END''' % options
 
     elif name == 'createInsertUser':
         query = '''\
@@ -271,7 +271,7 @@ CREATE PROCEDURE "InsertUser"(IN USERID VARCHAR(320),
     INSERT INTO "Users" ("UserId", "UserName", "DisplayName", "RootId", "ShareId", "DateCreated", "DateModified", "TimeStamp")
                  VALUES (USERID, USERNAME, DISPLAYNAME, ROOTID, SHAREID, DATECREATED, DATEMODIFIED, DATETIME);
     OPEN RSLT;
-  END;''' % options
+  END''' % options
 
     elif name == 'createUpdatePushItems':
         query = '''\
@@ -288,7 +288,7 @@ CREATE PROCEDURE "UpdatePushItems"(IN USERID VARCHAR(320),
         WHERE "UserId" = USERID AND "ItemId" IN (UNNEST(ITEMS));
     END IF;
     SET DATETIME = TS;
-  END;''' % options
+  END''' % options
 
 # System Time Period Procedure Queries
     elif name == 'createGetPushItems':
@@ -333,7 +333,7 @@ CREATE PROCEDURE "GetPushItems"(IN USERID VARCHAR(320),
         WHERE I2."ItemId" IS NULL AND I."UserId" = USERID)
       ORDER BY "TimeStamp" FOR READ ONLY;
     OPEN "Result";
-  END;''' % options
+  END''' % options
 
     elif name == 'createGetPushProperties':
         query = '''\
@@ -369,7 +369,7 @@ CREATE PROCEDURE "GetPushProperties"(IN USERID VARCHAR(320),
         AND I2."SyncMode" = 2 AND I."Trashed" <> I2."Trashed" GROUP BY "Properties"
       ORDER BY "TimeStamp" FOR READ ONLY;
     OPEN "Result";
-  END;''' % options
+  END''' % options
 
 # Get item parent id Procedure Queries
     elif name == 'createGetItemParentIds':
@@ -392,7 +392,7 @@ CREATE PROCEDURE "GetItemParentIds"(IN ITEMID VARCHAR(256),
       WHERE "ItemId" = ITEMID GROUP BY "ItemId";
     SET OLDPARENT = OLDIDS;
     SET NEWPARENT = NEWIDS;
-  END;''' % options
+  END''' % options
 
     elif name == 'createMergeItem':
         query = '''\
@@ -459,7 +459,7 @@ CREATE PROCEDURE "MergeItem"(IN USERID VARCHAR(320),
             VALUES vals.w, vals.x, vals.y, vals.z;
       SET IDX = IDX + 1;
     END WHILE;
-  END;''' % options
+  END''' % options
 
     elif name == 'createInsertItem':
         query = '''\
@@ -499,7 +499,7 @@ CREATE PROCEDURE "InsertItem"(IN USERID VARCHAR(320),
     INSERT INTO "Parents" ("UserId", "ItemId", "ParentId", "TimeStamp", "SyncMode")
                    VALUES (USERID, ITEMID, PARENTID, DATETIME, 1);
     OPEN "Result";
-  END;''' % options
+  END''' % options
 
 # Queries don't exist!!!
     else:

@@ -29,10 +29,10 @@
 
 from .dialog.logmanager import LogManager
 
-from ..unotool.asyncjob import AsyncJob
+from ..unotool.jobasync import JobAsync
 
 
-class LogJob(AsyncJob):
+class LogJob(JobAsync):
     def _getManagerKey(self, kwargs):
         return kwargs.get('name', None)
 

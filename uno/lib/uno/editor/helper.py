@@ -31,11 +31,12 @@ from .editorjob import EditorJob
 
 from ..unotool.helper import executeDesktopDispatch
 
-from ..configuration import g_identifier
+from ..config.configuration import g_editor
+from ..config.configuration import g_jobservice
 
 
 def showEditor(ctx, listener=None, /, validator=None, **kwargs):  # noqa
-    if callable(validator):
-        kwargs['Validator'] = EditorJob.registerCallable(validator)
-    url = f'vnd.sun.star.job:service={g_identifier}.Editor'
+    if validator:
+        kwargs['Arguments'] = EditorJob.registerArguments(validator)
+    url = g_jobservice + g_editor
     executeDesktopDispatch(ctx, url, listener, **kwargs)

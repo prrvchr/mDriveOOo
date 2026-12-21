@@ -29,17 +29,17 @@
 
 from .dialog.editormanager import EditorManager
 
-from ..unotool.asyncjob import AsyncJob
+from ..unotool.jobasync import JobAsync
 
 
-class EditorJob(AsyncJob):
+class EditorJob(JobAsync):
     _validators = {}
 
     def _getManagerKey(self, kwargs):
         return kwargs.get('url', None)
 
     def _createManager(self, ctx, **kwargs):
-        token = kwargs.pop('validator', None)
+        token = kwargs.pop('arguments', None)
         if token:
-            kwargs['validator'] = self.popCallable(token)
+            kwargs['arguments'] = self.popArguments(token)
         return EditorManager(ctx, self, **kwargs)

@@ -29,9 +29,9 @@
 
 from .dialog.setupmanager import SetupManager
 
-from ..unotool.asyncjob import AsyncJob
+from ..unotool.jobasync import JobAsync
 
 
-class SetupJob(AsyncJob):
-    def _createManager(self, ctx, **kwargs):# noqa
+class SetupJob(JobAsync):
+    def _createManager(self, ctx, **kwargs):  # noqa
         return SetupManager(ctx, self, **self._getSetupKwargs(), **kwargs)

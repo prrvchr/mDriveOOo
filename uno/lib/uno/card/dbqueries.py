@@ -116,7 +116,7 @@ SELECT "Name" FROM "Fields" WHERE "Table"='Loop' AND "Column"=1'''
 
 # Create Procedure Query
     elif name == 'createSelectUser':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "SelectUser"(IN SERVER VARCHAR(128),
                               IN NAME VARCHAR(128))
   SPECIFIC "SelectUser_1"
@@ -128,10 +128,10 @@ CREATE PROCEDURE "SelectUser"(IN SERVER VARCHAR(128),
       WHERE "Server" = SERVER AND "Name" = NAME
     FOR READ ONLY;
     OPEN RSLT;
-  END"""
+  END'''
 
     elif name == 'createSelectBooks':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "SelectBooks"(IN USERID INTEGER)
   SPECIFIC "SelectBooks_1"
   READS SQL DATA
@@ -146,10 +146,10 @@ CREATE PROCEDURE "SelectBooks"(IN USERID INTEGER)
       GROUP BY B."Book", B."Uri", B."Name", B."Tag", B."Token"
     FOR READ ONLY;
     OPEN RSLT;
-  END"""
+  END'''
 
     elif name == 'createInsertUser':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "InsertUser"(IN URI VARCHAR(256),
                               IN SCHEME VARCHAR(128),
                               IN SERVER VARCHAR(128),
@@ -161,10 +161,10 @@ CREATE PROCEDURE "InsertUser"(IN URI VARCHAR(256),
   BEGIN ATOMIC
     INSERT INTO "Users" ("Uri", "Scheme", "Server", "Path", "Name") VALUES (URI, SCHEME, SERVER, PATH, NAME);
     SET USERID = IDENTITY();
-  END"""
+  END'''
 
     elif name == 'createInsertBook':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "InsertBook"(IN UID INTEGER,
                               IN URI VARCHAR(256),
                               IN NAME VARCHAR(128),
@@ -176,20 +176,20 @@ CREATE PROCEDURE "InsertBook"(IN UID INTEGER,
   BEGIN ATOMIC
     INSERT INTO "Books" ("User", "Uri", "Name", "Tag", "Token") VALUES (UID, URI, NAME, TAG, TOKEN);
     SET BOOKID = IDENTITY();
-  END"""
+  END'''
 
     elif name == 'createUpdateBookName':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "UpdateBookName"(IN BOOKID INTEGER,
                                   IN NAME VARCHAR(128))
   SPECIFIC "UpdateBookName_1"
   MODIFIES SQL DATA
   BEGIN ATOMIC
     UPDATE "Books" SET "Name" = NAME WHERE "Book" = BOOKID;
-  END"""
+  END'''
 
     elif name == 'createMergeCardData':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "MergeCardData"(IN Labels VARCHAR(60) ARRAY,
                                  IN DateTime TIMESTAMP(6),
                                  IN Card INTEGER,
@@ -215,10 +215,10 @@ CREATE PROCEDURE "MergeCardData"(IN Labels VARCHAR(60) ARRAY,
           WHEN NOT MATCHED THEN INSERT ("Card","Column","Value","Created","Modified")
              VALUES vals.w,vals.x,vals.y,vals.z,vals.z;
     END IF;
-  END"""
+  END'''
 
     elif name == 'createMergeCard':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "MergeCard"(IN Book INTEGER,
                              IN Uri VARCHAR(256),
                              IN Tag VARCHAR(128),
@@ -244,19 +244,19 @@ CREATE PROCEDURE "MergeCard"(IN Book INTEGER,
               VALUES vals.y,vals.z;
       END IF;
     END IF;
-  END"""
+  END'''
 
     elif name == 'createDeleteCard':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "DeleteCard"(IN URIS VARCHAR(256) ARRAY)
   SPECIFIC "DeleteCard_1"
   MODIFIES SQL DATA
   BEGIN ATOMIC
     DELETE FROM "Cards" WHERE "Uri" IN (UNNEST(URIS));
-  END"""
+  END'''
 
     elif name == 'createGetLastBookSync':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "GetLastBookSync"(IN USERID INTEGER,
                                    OUT FIRST TIMESTAMP(6) WITH TIME ZONE)
   SPECIFIC "GetLastBookSync_1"
@@ -265,10 +265,10 @@ CREATE PROCEDURE "GetLastBookSync"(IN USERID INTEGER,
     DECLARE TMP TIMESTAMP(6) WITH TIME ZONE;
     SELECT "BookSync" INTO TMP FROM "Users" WHERE "User" = USERID;
     SET FIRST = TMP;
-  END"""
+  END'''
 
     elif name == 'createSelectChangedBooks':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "SelectChangedBooks"(IN UID INTEGER,
                                       IN FIRST TIMESTAMP(6) WITH TIME ZONE,
                                       IN LAST TIMESTAMP(6) WITH TIME ZONE)
@@ -306,20 +306,20 @@ CREATE PROCEDURE "SelectChangedBooks"(IN UID INTEGER,
       ORDER BY "Order"
       FOR READ ONLY;
     OPEN RSLT;
-  END"""
+  END'''
 
     elif name == 'createUpdateBookSync':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "UpdateBookSync"(IN USERID INTEGER,
                                   IN LAST TIMESTAMP(6) WITH TIME ZONE)
   SPECIFIC "UpdateBookSync_1"
   MODIFIES SQL DATA
   BEGIN ATOMIC
     UPDATE "Users" SET "BookSync" = LAST WHERE "User" = USERID;
-  END"""
+  END'''
 
     elif name == 'createGetLastGroupSync':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "GetLastGroupSync"(IN USERID INTEGER,
                                     OUT FIRST TIMESTAMP(6) WITH TIME ZONE)
   SPECIFIC "GetLastGroupSync_1"
@@ -328,10 +328,10 @@ CREATE PROCEDURE "GetLastGroupSync"(IN USERID INTEGER,
     DECLARE TMP TIMESTAMP(6) WITH TIME ZONE;
     SELECT "GroupSync" INTO TMP FROM "Users" WHERE "User" = USERID;
     SET FIRST = TMP;
-  END"""
+  END'''
 
     elif name == 'createSelectChangedGroups':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "SelectChangedGroups"(IN USERID INTEGER,
                                        IN FIRST TIMESTAMP(6) WITH TIME ZONE,
                                        IN LAST TIMESTAMP(6) WITH TIME ZONE)
@@ -369,20 +369,20 @@ CREATE PROCEDURE "SelectChangedGroups"(IN USERID INTEGER,
       ORDER BY "Order"
       FOR READ ONLY;
     OPEN RSLT;
-  END"""
+  END'''
 
     elif name == 'createUpdateGroupSync':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "UpdateGroupSync"(IN USERID INTEGER,
                                    IN LAST TIMESTAMP(6) WITH TIME ZONE)
   SPECIFIC "UpdateGroupSync_1"
   MODIFIES SQL DATA
   BEGIN ATOMIC
     UPDATE "Users" SET "GroupSync" = LAST WHERE "User" = USERID;
-  END"""
+  END'''
 
     elif name == 'createGetLastCardSync':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "GetLastCardSync"(OUT FIRST TIMESTAMP(6) WITH TIME ZONE)
   SPECIFIC "GetLastCardSync_1"
   READS SQL DATA
@@ -390,10 +390,10 @@ CREATE PROCEDURE "GetLastCardSync"(OUT FIRST TIMESTAMP(6) WITH TIME ZONE)
     DECLARE TMP TIMESTAMP(6) WITH TIME ZONE;
     SELECT MIN("CardSync") INTO TMP FROM "Users";
     SET FIRST = TMP;
-  END"""
+  END'''
 
     elif name == 'createSelectChangedCards':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "SelectChangedCards"(IN FIRST TIMESTAMP(6) WITH TIME ZONE,
                                       IN LAST TIMESTAMP(6) WITH TIME ZONE)
   SPECIFIC "SelectChangedCards_1"
@@ -429,19 +429,19 @@ CREATE PROCEDURE "SelectChangedCards"(IN FIRST TIMESTAMP(6) WITH TIME ZONE,
       ORDER BY "Order"
       FOR READ ONLY;
     OPEN RSLT;
-  END"""
+  END'''
 
     elif name == 'createUpdateCardSync':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "UpdateCardSync"(IN LAST TIMESTAMP(6) WITH TIME ZONE)
   SPECIFIC "UpdateCardSync_1"
   MODIFIES SQL DATA
   BEGIN ATOMIC
     UPDATE "Users" SET "CardSync" = LAST;
-  END"""
+  END'''
 
     elif name == 'createSelectCardProperties':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "SelectCardProperties"()
   SPECIFIC "SelectCardProperties_1"
   READS SQL DATA
@@ -460,11 +460,11 @@ CREATE PROCEDURE "SelectCardProperties"()
       GROUP BY R."Name", R."Path", "IsGroup", "IsTyped"
       FOR READ ONLY;
     OPEN RSLT;
-  END"""
+  END'''
 
     # The getColumnIds query allows to obtain all the columns available from parser properties.
     elif name == 'createSelectColumnIds':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "SelectColumnIds"()
   SPECIFIC "SelectColumnIds_1"
   READS SQL DATA
@@ -480,11 +480,11 @@ CREATE PROCEDURE "SelectColumnIds"()
       WHERE P."Name" IS NOT NULL
       FOR READ ONLY;
     OPEN Rslt;
-  END"""
+  END'''
 
     # The getColumns query allows to obtain all the columns available from parser properties.
     elif name == 'createSelectColumns':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "SelectColumns"()
   SPECIFIC "SelectColumns_1"
   READS SQL DATA
@@ -502,11 +502,11 @@ CREATE PROCEDURE "SelectColumns"()
       ORDER BY R."Resource", P."Property", T."Type"
       FOR READ ONLY;
     OPEN Rslt;
-  END"""
+  END'''
 
     # The getPaths query allows to obtain all the JSON paths of the simple properties (untyped)
     elif name == 'createSelectPaths':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "SelectPaths"()
   SPECIFIC "SelectPaths_1"
   READS SQL DATA
@@ -520,11 +520,11 @@ CREATE PROCEDURE "SelectPaths"()
       WHERE PT."Property" IS NULL AND P."Name" IS NOT NULL
       FOR READ ONLY;
     OPEN Rslt;
-  END"""
+  END'''
 
     # The getLits query allows to obtain all the JSON paths of the simple list properties (untyped)
     elif name == 'createSelectLists':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "SelectLists"()
   SPECIFIC "SelectLists_1"
   READS SQL DATA
@@ -536,11 +536,11 @@ CREATE PROCEDURE "SelectLists"()
       WHERE R."View" IS NULL
       FOR READ ONLY;
     OPEN Rslt;
-  END"""
+  END'''
 
     # The getMaps query allows to start and stop buffers (tmp var) when parsing typed properties
     elif name == 'createSelectMaps':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "SelectMaps"()
   SPECIFIC "SelectMaps_1"
   READS SQL DATA
@@ -555,11 +555,11 @@ CREATE PROCEDURE "SelectMaps"()
       GROUP BY R."Path", R."Name"
       FOR READ ONLY;
     OPEN Rslt;
-  END"""
+  END'''
 
     # The getTypes query allows to obtain the right label (column) for typed properties
     elif name == 'createSelectTypes':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "SelectTypes"(IN COMPOSE BOOLEAN)
   SPECIFIC "SelectTypes_1"
   READS SQL DATA
@@ -582,11 +582,11 @@ CREATE PROCEDURE "SelectTypes"(IN COMPOSE BOOLEAN)
       GROUP BY R."Path", R."Name", P."Path"
       FOR READ ONLY;
     OPEN Rslt;
-  END"""
+  END'''
 
     # The getTmps query allows to get the path for the typed properties
     elif name == 'createSelectTmps':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "SelectTmps"()
   SPECIFIC "SelectTmps_1"
   READS SQL DATA
@@ -600,10 +600,10 @@ CREATE PROCEDURE "SelectTmps"()
       GROUP BY R."Path", R."Name", P."Path"
       FOR READ ONLY;
     OPEN Rslt;
-  END"""
+  END'''
 
     elif name == 'createSelectFields':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "SelectFields"()
   SPECIFIC "SelectFields_1"
   READS SQL DATA
@@ -615,10 +615,10 @@ CREATE PROCEDURE "SelectFields"()
       LEFT JOIN "Properties" AS P ON R."Resource" = P."Resource" AND R."Name" IS NULL
       FOR READ ONLY;
     OPEN Rslt;
-  END"""
+  END'''
 
     elif name == 'createSelectGroups':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "SelectGroups"(IN BOOKID INTEGER)
   SPECIFIC "SelectGroups_1"
   READS SQL DATA
@@ -628,10 +628,10 @@ CREATE PROCEDURE "SelectGroups"(IN BOOKID INTEGER)
       SELECT "Group", "Uri" FROM "Groups" WHERE "Book" = BOOKID ORDER BY "Group"
       FOR READ ONLY;
     OPEN Rslt;
-  END"""
+  END'''
 
     elif name == 'createMergeGroup':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "MergeGroup"(IN BOOKID VARCHAR(100),
                               IN URI VARCHAR(100),
                               IN DELETED BOOLEAN,
@@ -650,10 +650,10 @@ CREATE PROCEDURE "MergeGroup"(IN BOOKID VARCHAR(100),
           WHEN NOT MATCHED THEN INSERT ("Book", "Uri", "Name", "Created", "Modified")
             VALUES vals.w, vals.x, vals.y, vals.z, vals.z;
     END IF;
-  END"""
+  END'''
 
     elif name == 'createMergeGroupMembers':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "MergeGroupMembers"(IN GROUPID INTEGER,
                                      IN DATETIME TIMESTAMP(6),
                                      IN MEMBERS VARCHAR(256) ARRAY)
@@ -674,10 +674,10 @@ CREATE PROCEDURE "MergeGroupMembers"(IN GROUPID INTEGER,
       END IF;
       SET INDEX = INDEX + 1;
     END WHILE;
-  END"""
+  END'''
 
     elif name == 'createMergeCardValue':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "MergeCardValue"(IN CARDID INTEGER,
                                   IN NAME INTEGER,
                                   IN VAL VARCHAR(256))
@@ -689,10 +689,10 @@ CREATE PROCEDURE "MergeCardValue"(IN CARDID INTEGER,
         WHEN MATCHED THEN UPDATE SET "Value" = vals.z
         WHEN NOT MATCHED THEN INSERT ("Card", "Column", "Value")
           VALUES vals.x, vals.y, vals.z;
-  END"""
+  END'''
 
     elif name == 'createSelectCardGroup':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "SelectCardGroup"()
   SPECIFIC "SelectCardGroup_1"
   READS SQL DATA
@@ -708,10 +708,10 @@ CREATE PROCEDURE "SelectCardGroup"()
       GROUP BY U."User"
       FOR READ ONLY;
     OPEN RSLT;
-  END"""
+  END'''
 
     elif name == 'createInitGroups':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "InitGroups"(IN Book INTEGER,
                               IN Uris VARCHAR(128) ARRAY,
                               IN Names VARCHAR(128) ARRAY,
@@ -735,10 +735,10 @@ CREATE PROCEDURE "InitGroups"(IN Book INTEGER,
     SELECT JSON_ARRAYAGG(JSON_OBJECT('NewName': "Name", 'Item':"Group")) INTO TmpToAdd FROM "Groups" WHERE "Book" = Book AND "Uri" IN(UNNEST(Uris));
     SET ViewToRemove = TmpToRemove;
     SET ViewToAdd = TmpToAdd;
-  END"""
+  END'''
 
     elif name == 'createInsertGroup':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "InsertGroup"(IN BOOKID INTEGER,
                                IN URI VARCHAR(128),
                                IN NAME VARCHAR(128),
@@ -748,10 +748,10 @@ CREATE PROCEDURE "InsertGroup"(IN BOOKID INTEGER,
   BEGIN ATOMIC
     INSERT INTO "Groups" ("Book", "Uri", "Name") VALUES (BOOKID, URI, NAME);
     SET GROUPID = IDENTITY();
-  END"""
+  END'''
 
     elif name == 'createMergeCardGroup':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "MergeCardGroup"(IN CARDID INTEGER,
                                   IN GROUPID INTEGER)
   SPECIFIC "MergeCardGroup_1"
@@ -759,10 +759,10 @@ CREATE PROCEDURE "MergeCardGroup"(IN CARDID INTEGER,
   BEGIN ATOMIC
     DELETE FROM "GroupCards" WHERE "Card" = CARDID;
     INSERT INTO "GroupCards" ("Group","Card") VALUES (GROUPID, CARDID);
-  END"""
+  END'''
 
     elif name == 'createMergeCardGroups':
-        query = """\
+        query = '''\
 CREATE PROCEDURE "MergeCardGroups"(IN BOOKID INTEGER,
                                    IN CARDID INTEGER,
                                    IN NAMES VARCHAR(128) ARRAY)
@@ -779,7 +779,7 @@ CREATE PROCEDURE "MergeCardGroups"(IN BOOKID INTEGER,
       END IF;
       SET INDEX = INDEX + 1;
     END WHILE;
-  END"""
+  END'''
 
 # Get Procedure Query
     elif name == 'selectUser':

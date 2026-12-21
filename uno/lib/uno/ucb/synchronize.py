@@ -66,6 +66,7 @@ from time import sleep
 class Synchronize(Task):
     def __init__(self, ctx, callback, logger):
         super().__init__(ctx, 'Synchronize', callback)
+        self._ctx = ctx
         self._logger = logger
         self._cls = 'Replicator'
         self._users = Users()

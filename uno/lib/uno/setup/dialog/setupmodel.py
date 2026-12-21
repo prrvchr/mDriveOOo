@@ -47,7 +47,7 @@ from ...unotool.helper import getStringResource
 from ...unotool.helper import saveWindowPosSize
 
 from ...config.configuration import g_dialog
-from ...config.configuration import g_setup
+from ...config.configuration import g_setupjob
 
 from ...configuration import g_extension
 from ...configuration import g_identifier
@@ -143,7 +143,7 @@ class SetupModel():
         return self._python
 
     def deregisterJob(self):
-        deregisterStartupJob(self._ctx, g_setup)
+        deregisterStartupJob(self._ctx, g_setupjob)
 
     def _getDialogPosition(self):
         return Rectangle(*self._config.getByHierarchicalName('Setup/PosSize'))

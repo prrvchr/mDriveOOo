@@ -47,12 +47,13 @@ from ..unotool.helper import getLastNamedParts
 from ..unotool.helper import getPathSubstitution
 from ..unotool.helper import getResourceLocation
 
+from ..config.configuration import g_jobservice
+from ..config.configuration import g_logger
 from ..config.configuration import g_roller
 from ..config.configuration import g_sep
 
 from ..configuration import g_basename
 from ..configuration import g_defaultlog
-from ..configuration import g_identifier
 
 import os
 import xml.etree.ElementTree as ET
@@ -82,7 +83,7 @@ def getLoggerPath(ctx, url, name):
 
 
 def showLogger(ctx, listener=None, /, **kwargs):  # noqa
-    url = f'vnd.sun.star.job:service={g_identifier}.Logger'
+    url = g_jobservice + g_logger
     executeDesktopDispatch(ctx, url, listener, **kwargs)
 
 

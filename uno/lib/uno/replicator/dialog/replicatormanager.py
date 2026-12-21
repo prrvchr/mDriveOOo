@@ -41,8 +41,6 @@ from .replicatorhandler import CloseListener
 
 from .replicatorhandler import ReplicatorHandler
 
-from .replicatorhandler import TerminateListener
-
 from ...lib.users import Users
 
 from ...logger.logwrapper import LogWrapper
@@ -57,40 +55,38 @@ from ...synchronize import Synchronize
 
 from ...unotool.callback import CallBack
 
+from ...unotool.jobmanager import JobManager
+
 from ...logger.helper import showLogger
 
 from ...unotool.helper import getCallBack
-from ...unotool.helper import getDesktop
 from ...unotool.helper import getWindowPosSize
 
 from ...configuration import g_synclog
 
 from threading import Timer
-import traceback
 
 
-class ReplicatorManager():
+class ReplicatorManager(JobManager):
     def __init__(self, ctx, job, dispatch=None, **_kwargs):
-            self._ctx = ctx
-            self._job = job
-            self._dispatch = dispatch
-            self._model = ReplicatorModel(ctx)
-            self._owner = False
-            self._running = False
-            self._pending = False
-            self._cancel = Cancel()
-            self._timer = None
-            self._indicator = None
-            self._closelistener = CloseListener(ctx, self)
-            self._terminatelistener = TerminateListener(ctx, self)
-            self._view = ReplicatorView(ctx, ReplicatorHandler(ctx, self), self._closelistener, *self._model.getViewData())
-            self._logger = LogWrapper(ctx, g_synclog, 'Replicator')
-            getDesktop(ctx).addTerminateListener(self._terminatelistener)
-            self._callback = CallBack(self._startReplicator)
-            self._asyncCall = getCallBack(ctx)
-            self._logger.logr(INFO, 10101)
-            self._startReplicator()
+        super().__init__(ctx)
+        self._job = job
+        self._dispatch = dispatch
+        self._model = ReplicatorModel(ctx)
+        self._running = False
+        self._pending = False
+        self._cancel = Cancel()
+        self._timer = None
+        self._indicator = None
+        self._closelistener = CloseListener(ctx, self)
+        self._view = ReplicatorView(ctx, ReplicatorHandler(ctx, self), self._closelistener, *self._model.getViewData())
+        self._logger = LogWrapper(ctx, g_synclog, 'Replicator')
+        self._callback = CallBack(self._startReplicator)
+        self._asyncCall = getCallBack(ctx)
+        self._logger.logr(INFO, 10101)
+        self._startReplicator()
 
+# ManagerJob methods
     def wakeUp(self):
         if self._cancel.isSet():
             return
@@ -104,6 +100,13 @@ class ReplicatorManager():
             self._cancelTimer()
             self._call()
 
+    def terminate(self, desktop):
+        self._shutDown()
+        if self._running:
+            self._desktop = desktop
+            raise TerminationVetoException("Replication in progress", self._job)
+        self._close()
+
 # XCloseListener
     def queryClosing(self, _source, _ownership):
         self._shutDown()
@@ -113,19 +116,11 @@ class ReplicatorManager():
 
     def notifyClosing(self, source):
         source.removeCloseListener(self._closelistener)
-        desktop = getDesktop(self._ctx)
-        desktop.removeTerminateListener(self._terminatelistener)
         self._view.dispose()
-        if self._owner:
+        if self._desktop:
+            desktop = self._desktop
+            self._desktop = None
             self._asyncCall.addCallback(CallBack(desktop.terminate), None)
-
-# XTerminateListener
-    def queryTermination(self, _source):
-        self._shutDown()
-        if self._running:
-            self._owner = True
-            raise TerminationVetoException("Replication in progress", self._job)
-        self._close()
 
     def viewLog(self):
         logger = LoggerPool(self._ctx).getNamedLogger(g_synclog)

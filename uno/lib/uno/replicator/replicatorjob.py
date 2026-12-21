@@ -29,9 +29,9 @@
 
 from .dialog.replicatormanager import ReplicatorManager
 
-from ..unotool.asyncjob import AsyncJob
+from ..unotool.jobasync import JobAsync
 
 
-class ReplicatorJob(AsyncJob):
+class ReplicatorJob(JobAsync):
     def _createManager(self, ctx, **kwargs):
         return ReplicatorManager(ctx, self, **kwargs)

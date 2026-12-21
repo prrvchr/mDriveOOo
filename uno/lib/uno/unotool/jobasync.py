@@ -42,7 +42,7 @@ import uuid
 import traceback
 
 
-class AsyncJob(unohelper.Base,
+class JobAsync(unohelper.Base,
                XServiceInfo,
                XAsyncJob):
     _implementation = ''
@@ -56,10 +56,10 @@ class AsyncJob(unohelper.Base,
         super().__init_subclass__(**kwargs)
         # Initializes a clean state only for the direct child classes (SetupJob, ControllerJob, etc.)
         # This ensures that the final subclass (the UNO services: Setup, Controller...) shares the exact same state!
-        if AsyncJob in cls.__bases__:
+        if JobAsync in cls.__bases__:
             cls._managers = {}
             cls._observers = []
-            cls._callables = {}
+            cls._arguments = {}
             cls._listener = None
             cls._ctx = None
 
@@ -105,9 +105,9 @@ class AsyncJob(unohelper.Base,
             cls._removeTerminateListener()
 
     @classmethod
-    def terminate(cls):
+    def terminate(cls, desktop):
         for manager in list(cls._managers.values()):
-            manager.close()
+            manager.terminate(desktop)
 
     @classmethod
     def addObserver(cls, callback):
@@ -125,14 +125,14 @@ class AsyncJob(unohelper.Base,
             observer(*args, **kwargs)
 
     @classmethod
-    def registerCallable(cls, func) -> str:
+    def registerArguments(cls, args) -> str:
         token = str(uuid.uuid4())
-        cls._callables[token] = func
+        cls._arguments[token] = args
         return token
 
     @classmethod
-    def popCallable(cls, token: str):
-        return cls._callables.pop(token, None)
+    def popArguments(cls, token: str):
+        return cls._arguments.pop(token, None)
 
     @classmethod
     def _addTerminateListener(cls, ctx):

@@ -34,25 +34,28 @@ from .editorview import EditorView
 from .editorhandler import CloseListener
 from .editorhandler import WindowHandler
 
+from ...unotool.jobmanager import JobManager
+
 from ...unotool.helper import notifyDispatch
 
 
-class EditorManager():
-    def __init__(self, ctx, job, /, url=None, parent=None, validator=None, callback=None, dispatch=None):  # noqa
-        self._ctx = ctx
+class EditorManager(JobManager):
+    def __init__(self, ctx, job, /, url=None, parent=None, arguments=None, callback=None, dispatch=None):  # noqa
+        super().__init__(ctx)
         self._job = job
         self._dispatch = dispatch
         self._callback = callback
-        self._model = EditorModel(ctx, url, validator)
+        self._model = EditorModel(ctx, url, arguments)
         self._listener = CloseListener(self)
         self._view = EditorView(ctx, parent, WindowHandler(self), self._listener, *self._model.getViewData())
         self._view.setTextContent(*self._model.getFileContent())
 
-    def dispose(self):
-        self._view.dispose()
-
+# ManagerJob methods
     def wakeUp(self):
         self._view.toFront()
+
+    def terminate(self, _desktop):
+        self._close()
 
 # XCloseListener
     def queryClosing(self, _source, _ownership):

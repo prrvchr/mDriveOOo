@@ -29,9 +29,10 @@
 
 from ..unotool.helper import executeDesktopDispatch
 
-from ..configuration import g_identifier
+from ..config.configuration import g_jobservice
+from ..config.configuration import g_replicator
 
 
 def startReplicator(ctx, listener=None, /, **kwargs):  # noqa
-    url = f'vnd.sun.star.job:service={g_identifier}.Replicator'
+    url = g_jobservice + g_replicator
     executeDesktopDispatch(ctx, url, listener, **kwargs)

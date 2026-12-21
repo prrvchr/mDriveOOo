@@ -107,12 +107,12 @@ class TerminateListener(unohelper.Base,
         self._job = job
 
     # XTerminateListener
-    def queryTermination(self, _event):
-        pass
+    def queryTermination(self, event):
+        if self._job:
+            self._job.terminate(event.Source)
 
     def notifyTermination(self, _event):
-        if self._job:
-            self._job.terminate()
+        pass
 
     def disposing(self, _event):
         self._job = None
