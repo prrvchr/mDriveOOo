@@ -49,7 +49,7 @@ from .card.listener import TerminateListener
 
 from .card.helper import getSqlException
 
-from .replicator.helper import startReplication
+from .replicator.helper import startReplicator
 
 from .unotool.helper import getDesktop
 
@@ -62,8 +62,6 @@ from .jdbcdriver.configuration import g_script
 
 from .configuration import g_extension
 from .configuration import g_protocol
-
-import traceback
 
 
 class DataSource():
@@ -129,7 +127,7 @@ class DataSource():
         # User and/or AddressBooks has been initialized and the connection to the database is done...
         # We can start the database replication in a background task.
         connection.addEventListener(EventListener(name, session, self.closeConnection))
-        startReplication(self._ctx)
+        startReplicator(self._ctx)
         return connection
 
     def _getUserInfos(self, user):
@@ -137,16 +135,12 @@ class DataSource():
 
     # called from XTerminateListener
     def dispose(self):
-        try:
-            print("DataSource.dispose() 1")
-            if self._listener:
-                getDesktop(self._ctx).removeTerminateListener(self._listener)
-                self._listener = None
-            for user in self._users.getUsers():
-                user.dispose()
-            self.DataBase.shutdownDataBase()
-        except Exception:
-            print("DataSource.dispose() ERROR: %s" % traceback.format_exc())
+        if self._listener:
+            getDesktop(self._ctx).removeTerminateListener(self._listener)
+            self._listener = None
+        for user in self._users.getUsers():
+            user.dispose()
+        self.DataBase.shutdownDataBase()
 
     @classmethod
     def checkSetup(cls, ctx, source):

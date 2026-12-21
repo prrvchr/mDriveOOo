@@ -171,7 +171,7 @@ class LogModel():
             self._listener = None
 
     def saveWindowPosSize(self, possize):
-        saveWindowPosSizes(self._config, self._config.Logs, self._name, possize)
+        saveWindowPosSizes(self._config, possize, 'Logs', self._name)
 
     def logInfos(self):
         level = self._info

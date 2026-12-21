@@ -45,7 +45,7 @@ class ReplicatorHandler(unohelper.Base,
         self._manager = manager
 
     # XContainerWindowEventHandler
-    @log_exception(10101, basename='Replicator', default=False)
+    @log_exception(50101, basename='Replicator', default=False)
     def callHandlerMethod(self, _dialog, _event, method):
         handled = False
         if method == 'ViewLog':
@@ -68,11 +68,11 @@ class CloseListener(unohelper.Base,
         self._manager = manager
 
     # XCloseListener
-    @log_exception(20101, basename='Replicator')
+    @log_exception(60101, basename='Replicator')
     def queryClosing(self, event, ownership):
         self._manager.queryClosing(event.Source, ownership)
 
-    @log_exception(20201, basename='Replicator')
+    @log_exception(60201, basename='Replicator')
     def notifyClosing(self, event):
         self._manager.notifyClosing(event.Source)
 
@@ -90,7 +90,7 @@ class TerminateListener(unohelper.Base,
     def cancelTermination(self, _event):
         pass
 
-    @log_exception(30101, basename='Replicator')
+    @log_exception(70101, basename='Replicator')
     def queryTermination(self, event):
         self._manager.queryTermination(event.Source)
 

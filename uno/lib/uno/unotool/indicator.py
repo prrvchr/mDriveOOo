@@ -27,11 +27,6 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-import unohelper
-
-from com.sun.star.task import XStatusIndicator
-
-from .helper import findFrame
 from .helper import getWindowHeight
 from .helper import setWindowHeight
 
@@ -39,48 +34,24 @@ from ..config.configuration import g_offset
 
 
 class Factory():
-    def __init__(self, ctx=None, name=None, frame=None, height=None):
-        self._ctx = ctx
-        self._name = name
-        self._frame = frame if frame is not None else findFrame(ctx, name)
-        self._point = getWindowHeight(self._frame, height, g_offset)
-        self._indicators = set()
+    def __init__(self, frame, layout):
+        self._frame = frame
+        self._point = getWindowHeight(frame, layout.size.Height, g_offset)
+        self._indicators = []
 
     def createIndicator(self):
-        indicator = Wrapper(self._frame.createStatusIndicator())
-        self._indicators.add(indicator)
+        indicator = self._frame.createStatusIndicator()
+        self._indicators.append(indicator)
         setWindowHeight(self._frame, self._point)
         return indicator
 
-    def resetIndicator(self):
-        indicator = self._getFinishedIndicator()
-        if indicator:
-            setWindowHeight(self._frame, self._point, - 1)
+    def resetIndicator(self, indicator):
+        if indicator in self._indicators:
             self._indicators.remove(indicator)
+            setWindowHeight(self._frame, self._point, -1)
 
-    def _getFinishedIndicator(self):
+    def dispose(self):
         for indicator in self._indicators:
-            if indicator.state is None:
-                return indicator
-        return None
-
-
-class Wrapper(unohelper.Base,
-              XStatusIndicator):
-    def __init__(self, indicator):
-        self._indicator = indicator
-        self.state = False
-
-    def start(self, text, total):
-        self.state = True
-        self._indicator.start(text, total)
-
-    def setValue(self, value):
-        self._indicator.setValue(value)
-
-    def setText(self, text):
-        self._indicator.setText(text)
-
-    def end(self):
-        self.state = None
-        self._indicator.end()
+            indicator.end()
+        self._indicators.clear()
+        self._frame = None

@@ -30,6 +30,8 @@
 from ..unotool.helper import getStringResource
 from ..unotool.helper import hasInterface
 
+from ..config.configuration import g_dialog
+
 from ..configuration import g_identifier
 
 
@@ -39,7 +41,7 @@ class WizardModel():
         self._currentPageId = -1
         self._disabledPages = []
         self._roadmap = None
-        self._resolver = getStringResource(ctx, g_identifier, 'dialogs', 'Wizard')
+        self._resolver = getStringResource(ctx, g_identifier, g_dialog, 'Wizard')
         self._resources = {'Roadmap': 'Wizard.Roadmap.Text'}
 
     def dispose(self):

@@ -223,10 +223,13 @@ class Wizard(unohelper.Base,
         else:
             self._tryToClose()
 
+# AsyncJob pure Python methods
     def getLayout(self):
         return self._view.getLayout()
 
-# AsyncJob pure Python methods
+    def getFrame(self):
+        return self._view.getFrame()
+
     def wakeUp(self):
         self._view.toFront()
 

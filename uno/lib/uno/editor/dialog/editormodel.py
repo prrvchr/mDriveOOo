@@ -90,7 +90,7 @@ class EditorModel():
         self._content = text
 
     def saveWindowPosSize(self, possize):
-        saveWindowPosSizes(self._config, self._config.Editors, self.url, possize)
+        saveWindowPosSizes(self._config, possize, 'Editors', self.url)
 
     def _getWindowPosSize(self):
         return getWindowPosSizes(self._config.Editors, self.url)

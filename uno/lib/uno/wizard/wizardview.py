@@ -73,13 +73,19 @@ class WizardView():
         self._setRoadmap(title, 1)
         self._buttons = {HELP: 1, PREVIOUS: 2, NEXT: 3, FINISH: 4, CANCEL: 5}
         self._layout = None
-        if not self.isModal() and not resize:
+        self._indicator = None
+        if self.isModal():
+            self._window.setVisible(True)
+        elif not resize:
             self._layout = self._getLayout()
             self._window.addWindowListener(self._layout)
             window.setVisible(True)
             self._window.setVisible(True)
 
 # WizardView getter methods
+    def getFrame(self):
+        return self._frame
+
     def getLayout(self):
         return self._layout
 
@@ -155,8 +161,8 @@ class WizardView():
             window = self._frame.getContainerWindow()
         size = self._window.convertSizeToPixel(Size(dialog.Width, dialog.Height), APPFONT)
         window.setPosSize(0, 0, size.Width, size.Height, SIZE)
-        self._layout = self._getLayout()
         if not self.isModal():
+            self._layout = self._getLayout()
             self._window.addWindowListener(self._layout)
         # XXX: Visibility should be done after size adjustment
         window.setVisible(True)

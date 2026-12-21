@@ -41,6 +41,8 @@ from ...unotool.helper import createService
 from ...unotool.helper import getConfiguration
 from ...unotool.helper import getPropertyValue
 
+from ...config.configuration import g_sep
+
 from ...configuration import g_identifier
 
 import json
@@ -58,9 +60,9 @@ class GridManager():
             self._resolver, self._resource = resources
         self._setting = setting
         self._config = getConfiguration(ctx, g_identifier, True)
-        widths = self._config.getByName(self._getConfigWidthName())
+        widths = self._config.getByHierarchicalName(self._getConfigWidthName())
         self._widths = json.loads(widths, object_pairs_hook=OrderedDict)
-        orders = self._config.getByName(self._getConfigOrderName())
+        orders = self._config.getByHierarchicalName(self._getConfigOrderName())
         self._orders = json.loads(orders)
         self._max = maxi
         self._multi = multi
@@ -219,15 +221,15 @@ class GridManager():
     def saveColumnWidths(self):
         self._saveWidths()
         name = self._getConfigWidthName()
-        widths = json.dumps(self._widths)
-        self._config.replaceByName(name, widths)
+        value = json.dumps(self._widths)
+        self._saveConfigValue(name, value)
         self._config.commitChanges()
 
     def saveColumnOrders(self):
         self._saveOrders()
         name = self._getConfigOrderName()
-        orders = json.dumps(self._orders)
-        self._config.replaceByName(name, orders)
+        value = json.dumps(self._orders)
+        self._saveConfigValue(name, value)
         self._config.commitChanges()
 
     def setColumn(self, index):
@@ -261,6 +263,11 @@ class GridManager():
                 self._createColumn(identifier)
             self._setDefaultWidths()
         return identifiers
+
+    def _saveConfigValue(self, path, value):
+        parent, _, name = path.rpartition(g_sep)
+        node = self._config.getByHierarchicalName(parent) if parent else self._config
+        node.replaceByName(name, value)
 
     def _saveWidths(self):
         widths = self._getColumnWidths()
@@ -306,11 +313,6 @@ class GridManager():
                 identifiers.remove(identifier)
                 modified = True
         return modified
-
-    def _saveConfigOrder(self, order):
-        name = self._getConfigOrderName()
-        self._config.replaceByName(name, order)
-        self._config.commitChanges()
 
     def _getSavedWidths(self, datasource, table):
         widths = {}
@@ -411,7 +413,7 @@ class GridManager():
         return title
 
     def _getConfigWidthName(self):
-        return '%s%s' % (self._setting, 'Columns')
+        return self._setting + 'Columns'
 
     def _getConfigOrderName(self):
-        return '%s%s' % (self._setting, 'Orders')
+        return self._setting + 'Orders'

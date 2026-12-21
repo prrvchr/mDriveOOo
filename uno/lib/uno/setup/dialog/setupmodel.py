@@ -29,6 +29,8 @@
 
 from com.sun.star.awt import Rectangle
 
+from ..setupstate import SetupState
+
 from ..task.conflict import Conflict
 from ..task.extension import Extension
 from ..task.java import Java
@@ -69,8 +71,14 @@ class SetupModel():
         self._resources = {'Title': 'SetupWindow.Title',
                            'Header': 'SetupWindow.Label1.Label.%s'}
 
+    def getDefaultState(self):
+        return SetupState(database=self._database is None,
+                          jcode=6 if self._java else 0,
+                          pcode=2 if self._python else 0,
+                          extension=not bool(self._extensions))
+
     def savePosSize(self, possize):
-        saveWindowPosSize(self._config, self._config.Setup, possize)
+        saveWindowPosSize(self._config, possize, 'Setup')
 
     def getCancel(self):
         return self._cancel

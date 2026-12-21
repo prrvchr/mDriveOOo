@@ -227,10 +227,17 @@ def checkDataBase(ctx, connection):
     return version, error
 
 
-def executeQueries(ctx, statement, queries, name='%s', template=None):
+def executeQueries(ctx, statement, name, items, query, options=None):
+    kwargs = dict(options) if options else {}
+    for item in items:
+        kwargs[name] = item
+        statement.executeQuery(getSqlQuery(ctx, query, kwargs))
+
+
+def executeNamedQueries(ctx, statement, queries, name='%s', options=None):
     for item in queries:
         query = name % item
-        statement.executeQuery(getSqlQuery(ctx, query, template))
+        statement.executeQuery(getSqlQuery(ctx, query, options))
 
 
 def getDataSourceClassPath(ctx, identifier):

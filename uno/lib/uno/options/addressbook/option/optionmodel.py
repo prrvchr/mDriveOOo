@@ -32,6 +32,8 @@ from ...unotool.helper import getStringResource
 
 from ...dbinit import getDataSourceUrl
 
+from ...config.configuration import g_dialog
+
 from ...configuration import g_extension
 from ...configuration import g_identifier
 from ...configuration import g_implementation
@@ -43,17 +45,17 @@ class OptionModel():
         self._config = config
         self._url = getDataSourceUrl(ctx)
         self._factor = 60
-        self._resolver = getStringResource(ctx, g_identifier, 'dialogs', 'OptionDialog')
+        self._resolver = getStringResource(ctx, g_identifier, g_dialog, 'OptionDialog')
         self._resources = {'Title': 'OptionDialog.FixedLine1.Label'}
 
     @property
-    def _delay(self):
-        delay = self._config.getByName('ReplicatorDelay')
-        return delay // self._factor
+    def _timeout(self):
+        timeout = self._config.getByHierarchicalName('Replicator/Timeout')
+        return timeout // self._factor
 
-    @_delay.setter
-    def _delay(self, delay):
-        self._config.replaceByName('ReplicatorDelay', delay * self._factor)
+    @_timeout.setter
+    def _timeout(self, timeout):
+        self._config.getByName('Replicator').replaceByName('Timeout', timeout * self._factor)
 
     @property
     def _view(self):
@@ -68,7 +70,7 @@ class OptionModel():
         return self._getTitle()
 
     def getInitData(self, state):
-        return self._delay, self._view, state
+        return self._timeout, self._view, state
 
     def getDataSourceUrl(self):
         return self._url
@@ -82,9 +84,9 @@ class OptionModel():
             pass
 
 # OptionModel getter methods
-    def saveSetting(self, delay, view):
-        if delay != self._delay:
-            self._delay = delay
+    def saveSetting(self, timeout, view):
+        if timeout != self._timeout:
+            self._timeout = timeout
         if view != self._view:
             self._view = view
         if self._config.hasPendingChanges():

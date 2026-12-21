@@ -38,8 +38,6 @@ from .setuphandler import WindowHandler
 
 from ..setupcheck import SetupCheck
 
-from ..setupstate import SetupState
-
 from ...config.configuration import State
 
 from ...runner.cancel import Cancel
@@ -56,15 +54,12 @@ class SetupManager():
         self._job = job
         self._dispatch = dispatch
         self._cancel = Cancel()
-        self._state = SetupState(database=database is None,
-                                 jcode=6 if java else 0,
-                                 pcode=2 if python else 0,
-                                 extension=not bool(extensions))
         self._running = True
         self._step = 0
         self._steps = None
         self._reported = False
         self._model = SetupModel(ctx, database, java, agent, python, extensions, mode)
+        self._state = self._model.getDefaultState()
         self._listener = CloseListener(self)
         self._view = SetupView(ctx, parent, WindowHandler(self), self._listener, *self._model.getViewData())
         if state:

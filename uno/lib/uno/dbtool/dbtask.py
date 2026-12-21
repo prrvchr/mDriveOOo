@@ -33,6 +33,8 @@ from ..runner.error import RunnerException
 
 from ..runner.task import Task
 
+from ..setup.setupstate import SetupState
+
 from .dbinit import createStaticTables
 from .dbinit import createStaticIndexes
 from .dbinit import createStaticForeignKeys
@@ -50,6 +52,7 @@ from .helper import createIndexes
 from .helper import createOdbDocument
 from .helper import createRoleAndPrivileges
 from .helper import createViews
+from .helper import executeNamedQueries
 from .helper import executeQueries
 from .helper import getConnection
 from .helper import getCreateTableInfos
@@ -98,9 +101,9 @@ class DBTask(Task):
     def getPath(self):
         return self._odb
 
-    def withCallback(self, callback, state):
+    def withCallback(self, callback, state=None):
         self._callback = callback
-        self._state = state
+        self._state = state if state else SetupState(database=False)
         return self
 
     def getHeader(self, **kwargs):
@@ -241,7 +244,14 @@ class DBTask(Task):
 
     def stepCreateFunctions(self, ctx, functions, *options):
         try:
-            executeQueries(ctx, self._statement, functions, 'create%s', *options)
+            executeNamedQueries(ctx, self._statement, functions, 'create%s', *options)
+        except Exception as e:
+            trace = traceback.format_exc()
+            raise RunnerException(e, trace)
+
+    def stepGrantFunctionPrivileges(self, ctx, functions, *options):
+        try:
+            executeQueries(ctx, self._statement, 'Routine', functions, 'grantRoutinePrivileges', *options)
         except Exception as e:
             trace = traceback.format_exc()
             raise RunnerException(e, trace)
@@ -255,7 +265,14 @@ class DBTask(Task):
 
     def stepCreateProcedures(self, ctx, procedures, *options):
         try:
-            executeQueries(ctx, self._statement, procedures, 'create%s', *options)
+            executeNamedQueries(ctx, self._statement, procedures, 'create%s', *options)
+        except Exception as e:
+            trace = traceback.format_exc()
+            raise RunnerException(e, trace)
+
+    def stepGrantProcedurePrivileges(self, ctx, procedures, *options):
+        try:
+            executeQueries(ctx, self._statement, 'Routine', procedures, 'grantRoutinePrivileges', *options)
         except Exception as e:
             trace = traceback.format_exc()
             raise RunnerException(e, trace)
@@ -313,22 +330,28 @@ class DBTask(Task):
     def _getStepCreateFunctions(self, ctx, functions, *options):
         return 11501, (), self.stepCreateFunctions, ctx, functions, *options
 
+    def _getStepGrantFunctionPrivileges(self, ctx, functions, *options):
+        return 11601, (), self.stepGrantFunctionPrivileges, ctx, functions, *options
+
     def _getStepCreateViews(self, ctx, views):
-        return 11601, (), self.stepCreateViews, ctx, views
+        return 11701, (), self.stepCreateViews, ctx, views
 
     def _getStepCreateProcedures(self, ctx, procedures, *options):
-        return 11701, (), self.stepCreateProcedures, ctx, procedures, *options
+        return 11801, (), self.stepCreateProcedures, ctx, procedures, *options
+
+    def _getStepGrantProcedurePrivileges(self, ctx, procedures, *options):
+        return 11901, (), self.stepGrantProcedurePrivileges, ctx, procedures, *options
 
     def _getStepFinalize(self, ctx):
-        return 11801, (), self.stepFinalize, ctx
+        return 12001, (), self.stepFinalize, ctx
 
     def _getResult(self):
         if not self._connected:
-            code = 11901 if checkVersion(self._version, g_version) else 11902
+            code = 12101 if checkVersion(self._version, g_version) else 12102
         elif self._success:
-            code = 11903 if self._exists else 11904
+            code = 12103 if self._exists else 12104
         else:
-            code = 11905
+            code = 12105
         return self._resolver.resolveString(code)
 
     def _getSuccess(self, success):

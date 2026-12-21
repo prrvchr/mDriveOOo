@@ -27,6 +27,8 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
+from com.sun.star.logging.LogLevel import INFO
+
 from com.sun.star.frame import TerminationVetoException
 
 from com.sun.star.util import CloseVetoException
@@ -59,10 +61,12 @@ from ...logger.helper import showLogger
 
 from ...unotool.helper import getCallBack
 from ...unotool.helper import getDesktop
+from ...unotool.helper import getWindowPosSize
 
 from ...configuration import g_synclog
 
 from threading import Timer
+import traceback
 
 
 class ReplicatorManager():
@@ -71,24 +75,26 @@ class ReplicatorManager():
             self._job = job
             self._dispatch = dispatch
             self._model = ReplicatorModel(ctx)
+            self._owner = False
             self._running = False
             self._pending = False
             self._cancel = Cancel()
             self._timer = None
-            self._owner = None
-            self._clistener = CloseListener(ctx, self)
-            self._view = ReplicatorView(ctx, ReplicatorHandler(ctx, self), self._clistener, *self._model.getViewData())
-            self._logger = LogWrapper(ctx, g_synclog)
-            self._tlistener = TerminateListener(ctx, self)
-            getDesktop(ctx).addTerminateListener(self._tlistener)
+            self._indicator = None
+            self._closelistener = CloseListener(ctx, self)
+            self._terminatelistener = TerminateListener(ctx, self)
+            self._view = ReplicatorView(ctx, ReplicatorHandler(ctx, self), self._closelistener, *self._model.getViewData())
+            self._logger = LogWrapper(ctx, g_synclog, 'Replicator')
+            getDesktop(ctx).addTerminateListener(self._terminatelistener)
             self._callback = CallBack(self._startReplicator)
             self._asyncCall = getCallBack(ctx)
+            self._logger.logr(INFO, 10101)
             self._startReplicator()
 
     def wakeUp(self):
-        self._view.toFront()
         if self._cancel.isSet():
             return
+        self._view.toFront()
         if self._running:
             # A replication is already running, we are requesting
             # an immediate follow-on process upon its completion.
@@ -106,9 +112,9 @@ class ReplicatorManager():
         self._dispose()
 
     def notifyClosing(self, source):
-        source.removeCloseListener(self._clistener)
+        source.removeCloseListener(self._closelistener)
         desktop = getDesktop(self._ctx)
-        desktop.removeTerminateListener(self._tlistener)
+        desktop.removeTerminateListener(self._terminatelistener)
         self._view.dispose()
         if self._owner:
             self._asyncCall.addCallback(CallBack(desktop.terminate), None)
@@ -132,7 +138,9 @@ class ReplicatorManager():
 
     def onReplicatorEnd(self, success=True, _error=None):
         self._running = False
-        self._view.resetIndicator()
+        if self._indicator:
+            self._view.resetIndicator(self._indicator)
+            self._indicator = None
         if self._cancel.isSet():
             self._close()
         else:
@@ -144,7 +152,7 @@ class ReplicatorManager():
                 self._pending = False
                 self._call()
             elif Users().hasSession():
-                self._timer = Timer(self._model.getDelay(), self._call)
+                self._timer = Timer(self._model.getTimeout(), self._call)
                 self._timer.daemon = True
                 self._timer.start()
             else:
@@ -159,9 +167,9 @@ class ReplicatorManager():
         self._running = True
         self._cancelTimer()
         self._view.setLabelState(self._model.getLabelState(1))
-        indicator = self._view.getIndicator()
+        self._indicator = self._view.getIndicator()
         task = Synchronize(self._ctx, self.onReplicatorEnd, self._logger)
-        runner = Runner(self._ctx, task, self._cancel, indicator, self._logger)
+        runner = Runner(self._ctx, task, self._cancel, self._indicator, self._logger)
         runner.start()
 
     def _close(self):
@@ -171,12 +179,13 @@ class ReplicatorManager():
         if self._cancel.isSet():
             return
         self._cancel.set()
+        self._view.enableButtons(False)
         self._view.setLabelState(self._model.getLabelState(2))
         self._cancelTimer()
 
     def _dispose(self):
-        self._view.enableButtons(False)
-        self._model.savePosSize(self._view.getWindowPosSize())
+        self._logger.logr(INFO, 10201)
+        self._model.savePosSize(getWindowPosSize(self._view.getWindow()))
         self._model.saveSetting(self._view.getViewData())
         if self._job:
             self._job.removeManager()

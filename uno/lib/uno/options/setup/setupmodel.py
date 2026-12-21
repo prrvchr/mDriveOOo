@@ -30,6 +30,8 @@
 from ...unotool.helper import canUpdatePackages
 from ...unotool.helper import getStringResource
 
+from ...config.configuration import g_dialog
+
 from ...configuration import g_extension
 from ...configuration import g_identifier
 
@@ -38,7 +40,7 @@ class SetupModel():
     def __init__(self, ctx, config):
         self._config = config
         self._update = canUpdatePackages()
-        self._resolver = getStringResource(ctx, g_identifier, 'dialogs', 'SetupOption')
+        self._resolver = getStringResource(ctx, g_identifier, g_dialog, 'SetupOption')
         self._resources = {'Title': 'SetupOption.FixedLine1.Label'}
 
     @property

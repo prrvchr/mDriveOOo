@@ -33,6 +33,8 @@ from ...unotool.helper import getConfiguration
 from ...unotool.helper import getStringResource
 from ...unotool.helper import saveWindowPosSize
 
+from ...config.configuration import g_dialog
+
 from ...configuration import g_extension
 from ...configuration import g_identifier
 
@@ -41,7 +43,7 @@ class ReplicatorModel():
     def __init__(self, ctx):
         self._ctx = ctx
         self._config = getConfiguration(ctx, g_identifier, True)
-        self._resolver = getStringResource(ctx, g_identifier, 'dialogs', 'Replicator')
+        self._resolver = getStringResource(ctx, g_identifier, g_dialog, 'Replicator')
         self._resources = {'Title': 'Replicator.Title',
                            'Label': 'Replicator.Label1.Label.%s'}
 
@@ -57,15 +59,15 @@ class ReplicatorModel():
     def getViewData(self):
         return self._getDialogPosition(), self._show, self._getDialogTitle()
 
-    def getDelay(self):
-        return self._config.getByHierarchicalName('Replicator/Delay')
+    def getTimeout(self):
+        return self._config.getByHierarchicalName('Replicator/Timeout')
 
     def getLabelState(self, state):
         return self._getLabelState(state)
 
 # ReplicatorModel setter methods
     def savePosSize(self, possize):
-        saveWindowPosSize(self._config, self._config.Replicator, possize)
+        saveWindowPosSize(self._config, possize, 'Replicator')
 
     def saveSetting(self, show):
         if show != self._show:

@@ -117,7 +117,7 @@ def getDefaultPrivileges(statement):
 
 
 def getViews(ctx, _connection):
-    yield from _getViews(ctx, _getViewNames(), 'get%sViewCommand', getQueries(), CheckOption.CASCADE)
+    yield from _getViews(ctx, _getViewNames(), 'get%sViewCommand', getOptions(), CheckOption.CASCADE)
 
 
 def getViewPrivileges(_statement):
@@ -137,7 +137,7 @@ def getProcedures():
         yield name
 
 
-def getQueries():
+def getOptions():
     return {'Users':     f'{g_catalog}.{g_schema}."Users"',        # noqa
             'Items':     f'{g_catalog}.{g_schema}."Items"',        # noqa
             'Parents':   f'{g_catalog}.{g_schema}."Parents"',      # noqa

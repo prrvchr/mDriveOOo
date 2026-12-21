@@ -25,7 +25,7 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 -->
 <!DOCTYPE dlg:window PUBLIC "-//OpenOffice.org//DTD OfficeDocument 1.0//EN" "dialog.dtd">
-<dlg:window xmlns:dlg="http://openoffice.org/2000/dialog" xmlns:script="http://openoffice.org/2000/script" dlg:id="SetupWindow" dlg:page="1" dlg:left="0" dlg:top="0" dlg:width="320" dlg:height="160" dlg:help-text="&amp;SetupWindow.HelpText" dlg:closeable="true" dlg:moveable="true" dlg:title="&amp;SetupWindow.Title" dlg:withtitlebar="false">
+<dlg:window xmlns:dlg="http://openoffice.org/2000/dialog" xmlns:script="http://openoffice.org/2000/script" dlg:id="SetupWindow" dlg:page="1" dlg:left="0" dlg:top="0" dlg:width="325" dlg:height="160" dlg:help-text="&amp;SetupWindow.HelpText" dlg:closeable="true" dlg:moveable="true" dlg:title="&amp;SetupWindow.Title" dlg:withtitlebar="false">
   <dlg:styles>
     <dlg:style dlg:style-id="0" dlg:font-weight="150"/>
   </dlg:styles>
@@ -41,10 +41,10 @@
     <dlg:button dlg:id="CommandButton1" dlg:tab-index="2" dlg:left="10" dlg:top="140" dlg:width="45" dlg:height="15" dlg:help-text="&amp;SetupWindow.CommandButton1.HelpText" dlg:value="&amp;SetupWindow.CommandButton1.Label" dlg:page="4">
       <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.UNO:Copy" script:language="UNO"/>
     </dlg:button>
-    <dlg:button dlg:id="CommandButton2" dlg:disabled="true" dlg:tab-index="3" dlg:left="220" dlg:top="140" dlg:width="45" dlg:height="15" dlg:help-text="&amp;SetupWindow.CommandButton2.HelpText" dlg:value="&amp;SetupWindow.CommandButton2.Label">
+    <dlg:button dlg:id="CommandButton2" dlg:disabled="true" dlg:tab-index="3" dlg:left="225" dlg:top="140" dlg:width="45" dlg:height="15" dlg:help-text="&amp;SetupWindow.CommandButton2.HelpText" dlg:value="&amp;SetupWindow.CommandButton2.Label">
       <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.UNO:Cancel" script:language="UNO"/>
     </dlg:button>
-    <dlg:button dlg:id="CommandButton3" dlg:disabled="true" dlg:tab-index="4" dlg:left="270" dlg:top="140" dlg:width="45" dlg:height="15" dlg:help-text="&amp;SetupWindow.CommandButton3.HelpText" dlg:value="&amp;SetupWindow.CommandButton3.Label">
+    <dlg:button dlg:id="CommandButton3" dlg:disabled="true" dlg:tab-index="4" dlg:left="275" dlg:top="140" dlg:width="45" dlg:height="15" dlg:help-text="&amp;SetupWindow.CommandButton3.HelpText" dlg:value="&amp;SetupWindow.CommandButton3.Label">
       <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.UNO:Next" script:language="UNO"/>
     </dlg:button>
   </dlg:bulletinboard>

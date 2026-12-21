@@ -36,14 +36,14 @@ from .logger.helper import getLogger
 g_basename = 'dbqueries'
 
 
-def getSqlQuery(ctx, name, template=None):
+def getSqlQuery(ctx, name, options=None):
 
     # Create User and Schema Query
     if name == 'createUserSchema':
-        query = 'CREATE SCHEMA "%(Schema)s" AUTHORIZATION "%(Name)s"' % template
+        query = 'CREATE SCHEMA "%(Schema)s" AUTHORIZATION "%(Name)s"' % options
 
     elif name == 'setUserSchema':
-        query = 'ALTER USER "%(Name)s" SET INITIAL SCHEMA "%(Schema)s"' % template
+        query = 'ALTER USER "%(Name)s" SET INITIAL SCHEMA "%(Schema)s"' % options
 
     # Create Dynamic View Queries
     elif name == 'getUserViewCommand':
@@ -53,9 +53,9 @@ SELECT V.*
   INNER JOIN %(Catalog)s.%(Schema)s."BookCards" AS C ON V."Card" = C."Card"
   INNER JOIN %(Catalog)s.%(Schema)s."Books" AS B ON C."Book" = B."Book"
   WHERE B."User" = %(User)s
-  ORDER BY V."Created";
+  ORDER BY V."Created"
 '''
-        query = command % template
+        query = command % options
 
     elif name == 'getBookViewCommand':
         command = '''\
@@ -64,9 +64,9 @@ SELECT V.*
   INNER JOIN %(Catalog)s.%(Schema)s."BookCards" AS C ON V."Card" = C."Card"
   INNER JOIN %(Catalog)s.%(Schema)s."Books" AS B ON C."Book" = B."Book"
   WHERE B."Book" = %(ItemId)s
-  ORDER BY V."Created";
+  ORDER BY V."Created"
 '''
-        query = command % template
+        query = command % options
 
     elif name == 'getGroupViewCommand':
         command = '''\
@@ -75,9 +75,9 @@ SELECT V.*
   INNER JOIN %(Catalog)s.%(Schema)s."GroupCards" AS C ON V."Card" = C."Card"
   INNER JOIN %(Catalog)s.%(Schema)s."Groups" AS G ON C."Group" = G."Group"
   WHERE G."Group" = %(ItemId)s
-  ORDER BY V."Created";
+  ORDER BY V."Created"
 '''
-        query = command % template
+        query = command % options
 
 # Select Queries
     elif name == 'getViews':
@@ -853,21 +853,21 @@ CREATE PROCEDURE "MergeCardGroups"(IN BOOKID INTEGER,
 
 # Logging Changes Queries
     elif name == 'loggingChanges':
-        if template:
+        if options:
             query = 'SET FILES LOG TRUE'
         else:
             query = 'SET FILES LOG FALSE'
 
 # Saves Changes Queries
     elif name == 'saveChanges':
-        if template:
+        if options:
             query = 'CHECKPOINT DEFRAG'
         else:
             query = 'CHECKPOINT'
 
 # ShutDown Queries
     elif name == 'shutdown':
-        if template:
+        if options:
             query = 'SHUTDOWN COMPACT'
         else:
             query = 'SHUTDOWN'

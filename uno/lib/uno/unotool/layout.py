@@ -39,9 +39,6 @@ from com.sun.star.awt import Point
 from com.sun.star.awt import Rectangle
 from com.sun.star.awt import XWindowListener
 
-from contextlib import contextmanager
-from threading import Timer
-
 
 class Layout(unohelper.Base,
              XWindowListener):
@@ -93,7 +90,6 @@ class Layout(unohelper.Base,
     def __init__(self, window, /, size=None, controls=(), columns=(), rows=(), links=(), horizontals=(), verticals=(), tops=(), lefts=(), bottoms=(), footers=()):  # noqa
         self.window = window
         self.size = window.convertSizeToPixel(size, APPFONT) if size else window.getPosSize()
-        self._suspended = False
         self._disposed = False
         controls = list(controls)
         columns = list(columns)
@@ -188,32 +184,8 @@ class Layout(unohelper.Base,
                 self._statics.append((ctrl, Point(pos.X, pos.Y)))
 
     @property
-    def isSuspended(self):
-        return self._suspended
-
-    @property
     def isDisposed(self):
         return self._disposed
-
-    @contextmanager
-    def suspended(self, delay=0.05, resize=False):
-        self.setSuspended(True)
-        try:
-            yield
-        finally:
-            if delay > 0:
-                timer = Timer(delay, self.setSuspended, args=(False, resize))
-                timer.daemon = True
-                timer.start()
-            else:
-                self.setSuspended(False, resize)
-
-    def setSuspended(self, suspended, resize=False):
-        if self._disposed:
-            return
-        self._suspended = suspended
-        if not suspended and resize:
-            self._resize(self.window.getPosSize())
 
     def updateControl(self, control):
         """Recalculates and updates stored anchor margins for a dynamically modified control.
@@ -241,7 +213,6 @@ class Layout(unohelper.Base,
         if self._disposed:
             return
         self._disposed = True
-        self._suspended = True
         if self.window:
             self.window.removeWindowListener(self)
             self.window = None
@@ -252,7 +223,7 @@ class Layout(unohelper.Base,
         Args:
             event (WindowEvent): The UNO window resize event.
         """
-        if self._disposed or self._suspended:
+        if self._disposed:
             return
         size = event.Source.getPosSize()
 

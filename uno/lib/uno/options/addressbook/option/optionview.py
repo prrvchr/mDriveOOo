@@ -51,7 +51,7 @@ class OptionView():
         return self._getFrame()
 
     def getViewData(self):
-        return int(self._getDelay().Value), self._getViewName().Text
+        return int(self._getTimeout().Value), self._getViewName().Text
 
 # OptionView setter methods
     def dispose(self):
@@ -59,8 +59,8 @@ class OptionView():
             self._layout.dispose()
             self._layout = None
 
-    def initView(self, delay, view, state):
-        self._getDelay().Value = delay
+    def initView(self, timeout, view, state):
+        self._getTimeout().Value = timeout
         self._getViewName().Text = view
         self.refreshView(state)
 
@@ -78,7 +78,7 @@ class OptionView():
         yield self._getViewName()
 
     def _getTops(self):
-        yield self._getDelay()
+        yield self._getTimeout()
         yield self._getDatasource()
 
 # OptionView private control methods
@@ -88,7 +88,7 @@ class OptionView():
     def _getTitle(self):
         return self._window.getControl('FixedLine1')
 
-    def _getDelay(self):
+    def _getTimeout(self):
         return self._window.getControl('NumericField1')
 
     def _getDatasource(self):

@@ -544,13 +544,15 @@ def getDialogSize(ctx, extension, xdl, point=None, unit=APPFONT):
     return Rectangle(point.X, point.Y, size.Width, size.Height)
 
 
-def saveWindowPosSize(config, node, possize, prop='PosSize'):
+def saveWindowPosSize(config, possize, path=None, prop='PosSize'):
+    node = config.getByHierarchicalName(path) if path else config
     if node.hasByName(prop):
         _saveWindowPosSize(node, possize, prop)
         config.commitChanges()
 
 
-def saveWindowPosSizes(config, node, name, possize, prop='PosSize'):
+def saveWindowPosSizes(config, possize, parent, name, prop='PosSize'):
+    node = config.getByHierarchicalName(parent)
     if not node.hasByName(name):
         node.insertByName(name, node.createInstance())
     _saveWindowPosSize(node.getByName(name), possize, prop)

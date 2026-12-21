@@ -40,52 +40,52 @@ def getSqlQuery(ctx, name, options=None):
 
     # Select Queries
     if name == 'getUser':
-        query = 'SELECT "UserId", "UserName", "RootId", "ShareId", "Token", "DateCreated", "DateModified", "TimeStamp" FROM "Users" WHERE "UserName" = ?;'
+        query = 'SELECT "UserId", "UserName", "RootId", "ShareId", "Token", "DateCreated", "DateModified", "TimeStamp" FROM "Users" WHERE "UserName" = ?'
 
     elif name == 'getChildren':
-        query = 'SELECT %(Columns)s FROM %(Children)s AS C WHERE C."UserId" = ? AND C."Path" = ? AND (C."IsFolder" = TRUE OR ABS(C."ConnectionMode") >= ?);' % options
+        query = 'SELECT %(Columns)s FROM %(Children)s AS C WHERE C."UserId" = ? AND C."Path" = ? AND (C."IsFolder" = TRUE OR ABS(C."ConnectionMode") >= ?)' % options
 
     elif name == 'getChildId':
-        query = 'SELECT "ItemId" FROM "Children" WHERE "ParentId" = ? AND "Path" = ? AND "Title" = ?;'
+        query = 'SELECT "ItemId" FROM "Children" WHERE "ParentId" = ? AND "Path" = ? AND "Title" = ?'
 
     elif name == 'getNewIdentifier':
-        query = 'SELECT "ItemId" FROM "Identifiers" WHERE "UserId" = ? ORDER BY "TimeStamp","ItemId" LIMIT 1;'
+        query = 'SELECT "ItemId" FROM "Identifiers" WHERE "UserId" = ? ORDER BY "TimeStamp","ItemId" LIMIT 1'
 
     elif name == 'countNewIdentifier':
-        query = 'SELECT COUNT("ItemId") "Ids" FROM "Identifiers" WHERE "UserId" = ?;'
+        query = 'SELECT COUNT("ItemId") "Ids" FROM "Identifiers" WHERE "UserId" = ?'
 
     elif name == 'hasTitle':
-        query = 'SELECT COUNT("Name") > 0 FROM "Child" WHERE "UserId" = ? AND "ParentId" = ? AND "Name" = ?;'
+        query = 'SELECT COUNT("Name") > 0 FROM "Child" WHERE "UserId" = ? AND "ParentId" = ? AND "Name" = ?'
 
 # Insert Queries
     elif name == 'insertNewIdentifier':
-        query = 'INSERT INTO "Identifiers"("UserId", "ItemId") VALUES (?, ?);'
+        query = 'INSERT INTO "Identifiers"("UserId", "ItemId") VALUES (?, ?)'
 
 # Update Queries
     elif name == 'updateToken':
-        query = 'UPDATE "Users" SET "Token" = ? WHERE "UserId" = ?;'
+        query = 'UPDATE "Users" SET "Token" = ? WHERE "UserId" = ?'
 
     elif name == 'updateName':
-        query = 'UPDATE "Items" SET "TimeStamp" = ?, "Name" = ?, "SyncMode" = 2 WHERE "UserId" = ? AND "ItemId" = ?;'
+        query = 'UPDATE "Items" SET "TimeStamp" = ?, "Name" = ?, "SyncMode" = 2 WHERE "UserId" = ? AND "ItemId" = ?'
 
     elif name == 'updateSize':
-        query = 'UPDATE "Items" SET "TimeStamp" = ?, "Size" = ?, "DateModified" = ?, "SyncMode" = 2 WHERE "UserId" = ? AND "ItemId" = ?;'
+        query = 'UPDATE "Items" SET "TimeStamp" = ?, "Size" = ?, "DateModified" = ?, "SyncMode" = 2 WHERE "UserId" = ? AND "ItemId" = ?'
 
     elif name == 'updateTrashed':
-        query = 'UPDATE "Items" SET "TimeStamp" = ?, "Trashed" = ?, "SyncMode" = 2 WHERE "UserId" = ? AND "ItemId" = ?;'
+        query = 'UPDATE "Items" SET "TimeStamp" = ?, "Trashed" = ?, "SyncMode" = 2 WHERE "UserId" = ? AND "ItemId" = ?'
 
     elif name == 'updateConnectionMode':
-        query = 'UPDATE "Items" SET "ConnectionMode" = ? WHERE "UserId" = ? AND "ItemId" = ?;'
+        query = 'UPDATE "Items" SET "ConnectionMode" = ? WHERE "UserId" = ? AND "ItemId" = ?'
 
     elif name == 'updateItemId':
-        query = 'UPDATE "Items" SET "ItemId" = ? WHERE "UserId" = ? AND "ItemId" = ?;'
+        query = 'UPDATE "Items" SET "ItemId" = ? WHERE "UserId" = ? AND "ItemId" = ?'
 
     elif name == 'updateTimeStamp':
-        query = 'UPDATE "Users" SET "TimeStamp" = ? WHERE "UserId" = ?;'
+        query = 'UPDATE "Users" SET "TimeStamp" = ? WHERE "UserId" = ?'
 
 # Delete Queries
     elif name == 'deleteNewIdentifier':
-        query = 'DELETE FROM "Identifiers" WHERE "UserId" = ? AND "ItemId" = ?;'
+        query = 'DELETE FROM "Identifiers" WHERE "UserId" = ? AND "ItemId" = ?'
 
 # Call Procedure Query
     elif name == 'getItem':
@@ -109,9 +109,9 @@ def getSqlQuery(ctx, name, options=None):
 
 # ShutDown Queries
     elif name == 'shutdown':
-        query = 'SHUTDOWN;'
+        query = 'SHUTDOWN'
     elif name == 'shutdownCompact':
-        query = 'SHUTDOWN COMPACT;'
+        query = 'SHUTDOWN COMPACT'
 
 # Create View Command called by dbinit.py
     elif name == 'getChildViewCommand':
@@ -119,20 +119,20 @@ def getSqlQuery(ctx, name, options=None):
 SELECT I."UserId", P."ParentId", I."ItemId", I."Name", I."DateCreated", I."DateModified"
   FROM %(Items)s AS I
   INNER JOIN %(Parents)s AS P ON I."ItemId" = P."ItemId"
-  WHERE I."Trashed" = FALSE;''' % options
+  WHERE I."Trashed" = FALSE''' % options
 
     elif name == 'getTwinViewCommand':
         query = '''\
 SELECT C."UserId", C."ParentId", C."Name", ARRAY_AGG(C."ItemId" ORDER BY C."DateCreated", C."DateModified") AS "Indexes"
   FROM %(Child)s AS C
   GROUP BY C."UserId", C."ParentId", C."Name"
-  HAVING COUNT(*) > 1;''' % options
+  HAVING COUNT(*) > 1''' % options
 
     elif name == 'getDuplicateViewCommand':
         query = '''\
 SELECT T."UserId", T."ParentId", C."ItemId", "GetUniqueName"(T."Name", POSITION_ARRAY(C."ItemId" IN T."Indexes")) AS "Name"
   FROM %(Twin)s AS T
-  JOIN %(Child)s AS C ON T."Name" = C."Name" AND T."ParentId" = C."ParentId";''' % options
+  JOIN %(Child)s AS C ON T."Name" = C."Name" AND T."ParentId" = C."ParentId"''' % options
 
     elif name == 'getPathViewCommand':
         query = '''\
@@ -148,7 +148,7 @@ WITH RECURSIVE TREE ("UserId", "ParentId", "ItemId", "Name", "Path", "Title") AS
     INNER JOIN TREE AS T ON T."UserId" = C1."UserId" AND T."ItemId" = C1."ParentId"
     LEFT JOIN %(Duplicate)s AS D1 ON C1."UserId" = D1."UserId" AND C1."ParentId" = D1."ParentId" AND C1."ItemId" = D1."ItemId"
   )
-  SELECT "UserId", "ParentId", "ItemId", "Name", "Path", "Title" FROM TREE;''' % options
+  SELECT "UserId", "ParentId", "ItemId", "Name", "Path", "Title" FROM TREE''' % options
 
     elif name == 'getChildrenViewCommand':
         query = '''\
@@ -158,7 +158,12 @@ SELECT C."UserId", C."ItemId", C."ParentId", P."Name", P."Path",
        I."Size", I."ConnectionMode"
   FROM %(Path)s AS P
   INNER JOIN %(Child)s AS C ON P."ItemId" = C."ItemId" AND P."ParentId" = C."ParentId"
-  INNER JOIN %(Items)s AS I ON C."ItemId" = I."ItemId";''' % options
+  INNER JOIN %(Items)s AS I ON C."ItemId" = I."ItemId"''' % options
+
+# Grant routine privileges Query called by dbinit.py
+    elif name == 'grantRoutinePrivileges':
+        query = '''\
+GRANT EXECUTE ON SPECIFIC ROUTINE "%(Routine)s_1" TO "%(Role)s"''' % options
 
 # Create Function Queries called by dbinit.py
     elif name == 'createGetIsFolder':
@@ -169,8 +174,7 @@ CREATE FUNCTION "GetIsFolder"(IN MIMETYPE VARCHAR(100))
   CONTAINS SQL
   BEGIN ATOMIC
     RETURN MIMETYPE = '%(UcpFolder)s';
-  END;
-GRANT EXECUTE ON SPECIFIC ROUTINE "GetIsFolder_1" TO "%(Role)s";''' % options
+  END;''' % options
 
     elif name == 'createGetContentType':
         query = '''\
@@ -184,8 +188,7 @@ CREATE FUNCTION "GetContentType"(IN ISFOLDER BOOLEAN)
     ELSE
       RETURN '%(UcbFile)s';
     END IF;
-  END;
-GRANT EXECUTE ON SPECIFIC ROUTINE "GetContentType_1" TO "%(Role)s";''' % options
+  END;''' % options
 
     elif name == 'createGetUniqueName':
         query = '''\
@@ -204,8 +207,7 @@ CREATE FUNCTION "GetUniqueName"(IN NAME VARCHAR(100),
     ELSE
       RETURN NAME || HINT;
     END IF;
-  END;
-GRANT EXECUTE ON SPECIFIC ROUTINE "GetUniqueName_1" TO "%(Role)s";''' % options
+  END;''' % options
 
 # Create Procedure Query called by dbinit.py
     elif name == 'createUpdateNewItemId':
@@ -219,8 +221,7 @@ CREATE PROCEDURE "UpdateNewItemId"(IN USERID VARCHAR(320),
   MODIFIES SQL DATA
   BEGIN ATOMIC
     UPDATE "Items" SET "ItemId" = NEWID, "DateCreated" = CREATED, "DateModified" = MODIFIED WHERE "UserId" = USERID AND "ItemId" = OLDID;
-  END;
-GRANT EXECUTE ON SPECIFIC ROUTINE "UpdateNewItemId_1" TO "%(Role)s";''' % options
+  END;''' % options
 
     elif name == 'createGetItem':
         query = '''\
@@ -247,8 +248,7 @@ CREATE PROCEDURE "GetItem"(IN USERID VARCHAR(320),
              (NOT ISPATH AND C."ItemId" = URI))
       FOR READ ONLY;
     OPEN "Result";
-  END;
-GRANT EXECUTE ON SPECIFIC ROUTINE "GetItem_1" TO "%(Role)s";''' % options
+  END;''' % options
 
     elif name == 'createInsertUser':
         query = '''\
@@ -271,8 +271,7 @@ CREATE PROCEDURE "InsertUser"(IN USERID VARCHAR(320),
     INSERT INTO "Users" ("UserId", "UserName", "DisplayName", "RootId", "ShareId", "DateCreated", "DateModified", "TimeStamp")
                  VALUES (USERID, USERNAME, DISPLAYNAME, ROOTID, SHAREID, DATECREATED, DATEMODIFIED, DATETIME);
     OPEN RSLT;
-  END;
-GRANT EXECUTE ON SPECIFIC ROUTINE "InsertUser_1" TO "%(Role)s";''' % options
+  END;''' % options
 
     elif name == 'createUpdatePushItems':
         query = '''\
@@ -289,8 +288,7 @@ CREATE PROCEDURE "UpdatePushItems"(IN USERID VARCHAR(320),
         WHERE "UserId" = USERID AND "ItemId" IN (UNNEST(ITEMS));
     END IF;
     SET DATETIME = TS;
-  END;
-GRANT EXECUTE ON SPECIFIC ROUTINE "UpdatePushItems_1" TO "%(Role)s";''' % options
+  END;''' % options
 
 # System Time Period Procedure Queries
     elif name == 'createGetPushItems':
@@ -335,8 +333,7 @@ CREATE PROCEDURE "GetPushItems"(IN USERID VARCHAR(320),
         WHERE I2."ItemId" IS NULL AND I."UserId" = USERID)
       ORDER BY "TimeStamp" FOR READ ONLY;
     OPEN "Result";
-  END;
-GRANT EXECUTE ON SPECIFIC ROUTINE "GetPushItems_1" TO "%(Role)s";''' % options
+  END;''' % options
 
     elif name == 'createGetPushProperties':
         query = '''\
@@ -372,8 +369,7 @@ CREATE PROCEDURE "GetPushProperties"(IN USERID VARCHAR(320),
         AND I2."SyncMode" = 2 AND I."Trashed" <> I2."Trashed" GROUP BY "Properties"
       ORDER BY "TimeStamp" FOR READ ONLY;
     OPEN "Result";
-  END;
-GRANT EXECUTE ON SPECIFIC ROUTINE "GetPushProperties_1" TO "%(Role)s";''' % options
+  END;''' % options
 
 # Get item parent id Procedure Queries
     elif name == 'createGetItemParentIds':
@@ -396,8 +392,7 @@ CREATE PROCEDURE "GetItemParentIds"(IN ITEMID VARCHAR(256),
       WHERE "ItemId" = ITEMID GROUP BY "ItemId";
     SET OLDPARENT = OLDIDS;
     SET NEWPARENT = NEWIDS;
-  END;
-GRANT EXECUTE ON SPECIFIC ROUTINE "GetItemParentIds_1" TO "%(Role)s";''' % options
+  END;''' % options
 
     elif name == 'createMergeItem':
         query = '''\
@@ -464,8 +459,7 @@ CREATE PROCEDURE "MergeItem"(IN USERID VARCHAR(320),
             VALUES vals.w, vals.x, vals.y, vals.z;
       SET IDX = IDX + 1;
     END WHILE;
-  END;
-GRANT EXECUTE ON SPECIFIC ROUTINE "MergeItem_1" TO "%(Role)s";''' % options
+  END;''' % options
 
     elif name == 'createInsertItem':
         query = '''\
@@ -505,8 +499,7 @@ CREATE PROCEDURE "InsertItem"(IN USERID VARCHAR(320),
     INSERT INTO "Parents" ("UserId", "ItemId", "ParentId", "TimeStamp", "SyncMode")
                    VALUES (USERID, ITEMID, PARENTID, DATETIME, 1);
     OPEN "Result";
-  END;
-GRANT EXECUTE ON SPECIFIC ROUTINE "InsertItem_1" TO "%(Role)s";''' % options
+  END;''' % options
 
 # Queries don't exist!!!
     else:
